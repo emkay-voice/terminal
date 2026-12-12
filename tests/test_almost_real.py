@@ -34,7 +34,7 @@ class BrowserHost(Host):
 
     def device(self):
         return {"platform": "Chrome on Linux", "cores": 2,
-                "memory": {"python": {"total": 4 << 30, "used": 1 << 30}}}
+                "memory": {"python": {"total": 4 << 30, "used": 1 << 30}, "device": {"total": 16 << 30, "used": 0}}}
 
     def mounts(self):
         return [{"source": "IDBFS", "path": "/home/pyodide/.local", "type": "idbfs", "options": "rw", "note": "kept"},
@@ -106,6 +106,7 @@ def test_uname(term):
     assert term.run("uname -n").split()[0] == "app"
     out = term.run("uname -a")
     assert out.startswith(platform.uname().system + " app ") and platform.uname().machine in out
+    assert out.splitlines()[0].split()[-1] in ("GNU/Linux", "Emkay")
 
 
 def test_mount_lists_and_umount_takes_away(term):

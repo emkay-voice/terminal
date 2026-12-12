@@ -107,7 +107,8 @@ def uname(ctx, args):
         raise UsageError(rest[0])
     u = platform.uname()
     node = sysfiles.hostname(ctx.host) if sysfiles.here(ctx.host) else u.node
-    other = "GNU/Linux" if u.system == "Linux" else (ctx.host.device().get("platform") or u.system)
+    release = (ctx.host.os_release() if hasattr(ctx.host, "os_release") else None) or {}
+    other = "GNU/Linux" if u.system == "Linux" else (release.get("NAME") or u.system)
     fields = {"s": u.system, "n": node, "r": u.release, "v": u.version, "m": u.machine, "o": other}
     want = "snrvmo" if opts.get("a") else ("".join(k for k in "snrvmo" if opts.get(k)) or "s")
     ctx.out(" ".join(fields[k] for k in want if fields[k]) + "\n")

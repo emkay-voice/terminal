@@ -77,7 +77,7 @@ def _walk(fs, vpath):
 
 # -- ls ----------------------------------------------------------------------------------
 
-@command("ls", group="files", usage="ls [-la1h] [path…]")
+@command("ls", group="files", usage="ls [-la1h] [path…]", h_flag=True)
 def ls(ctx, args):
     opts, paths = options(args, flags="la1hA")
     fs = ctx.fs

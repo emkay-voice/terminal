@@ -231,5 +231,6 @@
   "ip.connection": "Verbindung",
   "ip.addresses": "Adresse",
   "ip.browser": "Im Browser gehört das Netzwerk dem Browser – hier gibt es keine eigene Adresse.",
-  "watch.head": "Alle {seconds}s: {line}"
+  "watch.head": "Alle {seconds}s: {line}",
+  "help_hint": "Mehr mit: {cmd} --help"
 }

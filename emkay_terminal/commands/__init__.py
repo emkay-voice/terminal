@@ -22,13 +22,15 @@ class Command:
     aliases: tuple = ()
     #: a line for help when the terminal's own words have none (a command from a plugin)
     help: str = ""
+    #: -h is one of its own options (df -h, free -h): only --help shows the help
+    h_flag: bool = False
 
 
-def command(name, group="other", usage="", aliases=(), help=""):
+def command(name, group="other", usage="", aliases=(), help="", h_flag=False):
     """Register a command. Skills and plugins use this too, from a module named in
     their `emkay.terminal.command` entry point (terminal#6)."""
     def wrap(fn):
-        cmd = Command(name, fn, group, usage or name, tuple(aliases), help)
+        cmd = Command(name, fn, group, usage or name, tuple(aliases), help, h_flag)
         REGISTRY[name] = cmd
         for a in aliases:
             REGISTRY[a] = cmd

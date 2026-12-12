@@ -149,3 +149,12 @@ def test_a_plugin_command(term, monkeypatch):
         assert "say hello from a plugin" in term.run("help")
     finally:
         REGISTRY.pop("hello-plugin", None)
+
+
+def test_help_with_dash_dash_help_and_dash_h(t):
+    out = t.run("sort --help")
+    assert "sort" in out and "Usage: sort" in out
+    assert "Usage: jq" in t.run("jq -h")
+    assert "Usage: df" not in t.run("df -h")            # -h is df's own: sizes for people
+    assert "Usage: df" in t.run("df --help")
+    assert "sort --help" in t.run("sort --nope")         # a wrong option points to the help

@@ -231,5 +231,6 @@
   "ip.connection": "Forbindelse",
   "ip.addresses": "Adresse",
   "ip.browser": "I en browser er netværket browserens – den har ingen egen adresse her.",
-  "watch.head": "Hvert {seconds}s: {line}"
+  "watch.head": "Hvert {seconds}s: {line}",
+  "help_hint": "Mere med: {cmd} --help"
 }

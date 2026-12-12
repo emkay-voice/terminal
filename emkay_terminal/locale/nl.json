@@ -231,5 +231,6 @@
   "ip.connection": "Verbinding",
   "ip.addresses": "Adres",
   "ip.browser": "In een browser is het netwerk van de browser – hier is geen eigen adres.",
-  "watch.head": "Elke {seconds}s: {line}"
+  "watch.head": "Elke {seconds}s: {line}",
+  "help_hint": "Meer met: {cmd} --help"
 }

@@ -231,5 +231,6 @@
   "ip.connection": "Anslutning",
   "ip.addresses": "Adress",
   "ip.browser": "I en webbläsare är nätverket webbläsarens – den har ingen egen adress här.",
-  "watch.head": "Var {seconds}:e s: {line}"
+  "watch.head": "Var {seconds}:e s: {line}",
+  "help_hint": "Mer med: {cmd} --help"
 }

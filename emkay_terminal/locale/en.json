@@ -231,5 +231,6 @@
   "ip.connection": "Connection",
   "ip.addresses": "Address",
   "ip.browser": "In a browser the network is the browser's – it has no address of its own here.",
-  "watch.head": "Every {seconds}s: {line}"
+  "watch.head": "Every {seconds}s: {line}",
+  "help_hint": "More with: {cmd} --help"
 }

@@ -37,9 +37,9 @@ It is the same terminal everywhere: one Python `Session` that reads keystrokes a
 | **Text** | `clip` `paste` `head` `tail [-f]` `grep [-rinvc]` `wc` `diff` `echo` `sort` `uniq` `cut` `tr` `sed` `nl` `tee` `rev` `column -t` `jq` |
 | **OpenVoiceOS** (as on raspOVOS) | `ovos-say-to "…"` `ovos-speak "…"` `ovos-listen` `ovos-config show/get/set` `ologs [-f] [-l level] [word]` `ls-skills` `ovos-commands` `docs-community` |
 | **What's going on** | `df` `free` (`mem`) `top` `ps` `uptime` `uname` `nproc` `du` `systemctl status` `reboot` `kill <skill>` |
-| **Emkay** | `emkay status` · `emkay skills [load <folder>\|reload <skill>\|enable\|disable]` · `emkay diff` · `emkay reset` · `emkay export` · `pip install/uninstall/list` |
+| **Emkay** | `emkay status` · `emkay debug` · `emkay skills [load <folder>\|reload <skill>\|enable\|disable]` · `emkay diff` · `emkay reset` · `emkay export` · `pip install/uninstall/list` |
 | **The bus** | `bus watch` (what was heard, which intent, what was said) · `bus listen [-d] [type…]` (raw JSON, `*` wildcards) · `bus emit <type> '{json}'` |
-| **The net** | `curl [-I] [-o file]` `wget` `ping` (timed over HTTPS) `ip` (`ifconfig`) |
+| **The net** | `curl [-I] [-o file]` `wget` `ping` (timed over HTTPS) `ip` (`ifconfig`) `open` `issue` `discuss` |
 | **Looking around** | `tree` `stat` `file` `which` (`type`) `date` `cal` `whoami` `hostname` |
 | **The terminal** | `help` (`ovos-help`, `man`) `history` `clear` `exit` `env` `export` `unset` `alias` `unalias` `sleep` `watch` `time` |
 | **Just for fun** | `fortune` `cowsay` (Emkay says it) `sl` |
@@ -67,6 +67,21 @@ Aliases are kept between sessions (`alias ll='ls -l'`), and `watch -n 5 emkay st
 ## The clipboard
 
 `ologs -l error | clip` puts a log on the clipboard, `clip notes.txt` a file, and `paste` (or `clip -p`) writes out what is on it. `pbcopy`, `xclip` and `pbpaste` work too. On a desktop it uses `wl-copy` or `xclip`. Otherwise, and over ssh, it sends OSC 52, which most terminals understand, so a log from Emkay Home lands on the clipboard of the PC you sit at.
+
+## From the log to an issue
+
+```
+emkay debug | issue "Timer skill never answers"
+ologs -l error | discuss -c emkay-help "Wake word doesn't react"
+```
+
+- `issue [repo|skill] ["title"]` opens GitHub's *New issue* page with what you piped in as a code block. You read it and press *Submit* yourself, as yourself. Nothing is sent from the terminal, and it needs no token. Without a repo it uses the clone or skill you stand in, and otherwise emkay-voice/emkay. A skill id finds the skill's own repo.
+- `discuss [-c category] ["title"]` does the same for Emkay's discussions. `-c <Tab>` completes the categories: `emkay-help`, `emkay-home-help`, `emkay-dev`, `ideas` …
+- `emkay debug` gathers versions, platform, skills, your own edits and the last errors in the log. It takes out what was said to Emkay, keys, e-mails and IP addresses first (`--all` keeps what was said).
+- `open <address|file>` opens a new tab, or shows the address to click where it can't.
+- Too long for an address? The start goes in, and all of it goes on the clipboard.
+
+Tab completes arguments too: `issue <Tab>` and `git clone github.com/emkay-voice/<Tab>` know emkay-voice's repos (fetched once a day from GitHub's public API), and `kill <Tab>`, `emkay skills reload <Tab>` and `ovos-commands <Tab>` know the installed skills. A command from a plugin can do the same with `complete=` in `@command`.
 
 ## Scripts and ~/.emkayrc
 

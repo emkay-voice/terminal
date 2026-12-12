@@ -24,13 +24,15 @@ class Command:
     help: str = ""
     #: -h is one of its own options (df -h, free -h): only --help shows the help
     h_flag: bool = False
+    #: Tab for its arguments: complete(session, args_before, word) -> [words], or None for files
+    complete: callable = None
 
 
-def command(name, group="other", usage="", aliases=(), help="", h_flag=False):
+def command(name, group="other", usage="", aliases=(), help="", h_flag=False, complete=None):
     """Register a command. Skills and plugins use this too, from a module named in
     their `emkay.terminal.command` entry point (terminal#6)."""
     def wrap(fn):
-        cmd = Command(name, fn, group, usage or name, tuple(aliases), help, h_flag)
+        cmd = Command(name, fn, group, usage or name, tuple(aliases), help, h_flag, complete)
         REGISTRY[name] = cmd
         for a in aliases:
             REGISTRY[a] = cmd
@@ -99,6 +101,11 @@ class App:
 
     def resize(self, cols: int, rows: int):
         pass
+
+
+def skill_ids(session, args, word):
+    """Tab for a skill id (emkay skills reload, kill, ovos-commands, issue)."""
+    return sorted(s for s in session.fs.skills() if s.startswith(word))
 
 
 class UsageError(Exception):
@@ -171,7 +178,7 @@ FAILED = {}
 
 def load_builtin():
     from . import (bus, clip, core, edit, emkay, files, fun, git, jq, look, net, ovos, pip,  # noqa: F401
-                   script, system, text, timing)
+                   script, share, system, text, timing)
     load_plugins()
 
 

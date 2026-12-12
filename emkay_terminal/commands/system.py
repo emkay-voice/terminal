@@ -10,7 +10,7 @@ import os
 import time
 
 from .. import style
-from . import App, UsageError, command, options
+from . import App, UsageError, command, options, skill_ids
 
 
 def _size(n, human=True):
@@ -228,7 +228,7 @@ def reboot(ctx, args):
     return _Confirm(ctx.t("reboot.ask"), go)
 
 
-@command("kill", group="system", usage="kill <skill id>")
+@command("kill", group="system", usage="kill <skill id>", complete=skill_ids)
 def kill(ctx, args):
     if not args:
         raise UsageError("skill")

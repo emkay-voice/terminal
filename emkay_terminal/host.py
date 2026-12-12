@@ -227,6 +227,23 @@ class Host:
         except (OSError, subprocess.SubprocessError):
             return False
 
+    # -- the browser (open, issue, discuss) ------------------------------------------
+
+    def open_url(self, url: str):
+        """Open an address in this desktop's browser; None where there is none (ssh,
+        a Pi without a screen) – then the terminal shows the address to click."""
+        import shutil
+        import subprocess
+        if os.environ.get("SSH_CONNECTION") or os.environ.get("SSH_TTY"):
+            return None
+        if not (os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")) or not shutil.which("xdg-open"):
+            return None
+        try:
+            subprocess.Popen(["xdg-open", url], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            return True
+        except OSError:
+            return None
+
     # -- the clipboard (clip, paste) ----------------------------------------------
 
     def _clip_tool(self, read: bool):

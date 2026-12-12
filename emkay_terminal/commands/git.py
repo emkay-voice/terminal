@@ -144,7 +144,21 @@ def _error(ctx, e):
     return 1
 
 
-@command("git", group="git", usage="git clone <github.com/owner/repo> [folder] | status | diff [file] | pull | log [-n N] | remote -v | branch")
+def _complete(session, args, word):
+    """git <Tab>, and git clone github.com/emkay-voice/<Tab> with emkay-voice's repos."""
+    if not args:
+        return [w for w in ("clone", "status", "diff", "pull", "log", "remote", "branch") if w.startswith(word)]
+    if args == ["clone"]:
+        from .share import ORG, _repos
+        for prefix in (f"github.com/{ORG}/", f"https://github.com/{ORG}/"):
+            if word.startswith(prefix):
+                return [prefix + n for n in _repos() if (prefix + n).startswith(word)]
+        if (f"github.com/{ORG}/").startswith(word):
+            return [f"github.com/{ORG}/"]
+    return None
+
+
+@command("git", group="git", complete=_complete, usage="git clone <github.com/owner/repo> [folder] | status | diff [file] | pull | log [-n N] | remote -v | branch")
 def git(ctx, args):
     if not args:
         raise UsageError("clone|status|diff|pull|log")

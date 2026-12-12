@@ -26,7 +26,44 @@ def redact(text: str, keep_said: bool = False) -> str:
     return _IP.sub("[ip]", text)
 
 
-def report(ctx, keep_said=False) -> str:
+def xray_lines(ctx, n, keep_said=False):
+    """The last n questions from xray (#36): who took each one, how, and how long it took.
+    What was said is shown as […] unless keep_said – what Emkay said back is never in it."""
+    from .xray import _verdict
+    rec = getattr(ctx.session, "xray", None)
+    turns = [tu for tu in (rec.turns if rec else []) if tu.text][-n:]
+    if not turns:
+        return [ctx.t("debug.xray_none")]
+    out = []
+    for tu in turns:
+        v = _verdict(tu)
+        said = f"“{tu.text}”" if keep_said else "“[…]”"
+        how = next((line for _, kind, line in tu.steps if kind in ("intent", "query", "fallback")), "")
+        took = ((tu.end or (tu.t0 + (tu.steps[-1][0] if tu.steps else 0))) - tu.t0)
+        errs = [line for _, kind, line in tu.steps if kind == "error"]
+        row = f"- {said} {tu.lang or ''}".rstrip() + f" → {v['kind']}: {v['taker'] or '—'}"
+        if how and not how.startswith(v["taker"] or "\0"):
+            row += f" ({how})"
+        elif how and "(" in how:
+            row += " (" + how.split("(", 1)[1]
+        row += f" · {took:.2f}s"
+        if v.get("detail"):
+            row += f" · {v['detail']}"
+        out.append(row)
+        out += [f"  ✗ {e}" for e in errs]
+    return out
+
+
+def trace(ctx, n):
+    """The last n questions with every bus message, as JSON for a file to attach (--trace)."""
+    import json
+    rec = getattr(ctx.session, "xray", None)
+    turns = [tu for tu in (rec.turns if rec else []) if tu.text][-n:]
+    return json.dumps([{**tu.as_dict(), "messages": tu.msgs} for tu in turns], ensure_ascii=False, indent=1,
+                      default=str) + "\n"
+
+
+def report(ctx, keep_said=False, xray=0) -> str:
     t, out = ctx.t, [f"### Emkay debug ({__version__})"]
     for key, value in ctx.host.status():
         out.append(f"- {t(key)}: {value}")
@@ -44,4 +81,6 @@ def report(ctx, keep_said=False) -> str:
         out += [f"- {pkg}: " + ", ".join(sorted(paths)) for pkg, paths in sorted(edited.items())]
     errors = [l for l in (ctx.host.logs(800) or []) if re.search(r"\b(ERROR|CRITICAL|WARNING|Traceback)\b", l)][-25:]
     out += ["", f"#### {t('debug.errors')}", "```"] + (errors or [t("debug.no_errors")]) + ["```"]
+    if xray:
+        out += ["", f"#### {t('debug.xray')}"] + xray_lines(ctx, xray, keep_said=keep_said)
     return redact("\n".join(out) + "\n", keep_said=keep_said)

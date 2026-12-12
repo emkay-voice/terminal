@@ -114,7 +114,7 @@ ologs -l error | discuss -c emkay-help "Wake word doesn't react"
 
 - `issue [repo|skill] ["title"]` opens GitHub's *New issue* page with what you piped in as a code block. You read it and press *Submit* yourself, as yourself. Nothing is sent from the terminal, and it needs no token. Without a repo it uses the clone or skill you stand in, and otherwise emkay-voice/emkay. A skill id finds the skill's own repo.
 - `discuss [-c category] ["title"]` does the same for Emkay's discussions. `-c <Tab>` completes the categories: `emkay-help`, `emkay-home-help`, `emkay-dev`, `ideas` …
-- `emkay debug` gathers versions, platform, skills, your own edits and the last errors in the log. It takes out what was said to Emkay, keys, e-mails and IP addresses first (`--all` keeps what was said).
+- `emkay debug` gathers versions, platform, skills, your own edits and the last errors in the log. It takes out what was said to Emkay, keys, e-mails and IP addresses first (`--all` keeps what was said). `--xray` adds what happened with the last questions (`-n N`, default 5): who took each one, how, and how long it took – `emkay debug --xray | issue "It took the wrong skill"`. `--trace trace.json` saves the whole thing, every bus message, as a file to attach – cleaned the same way.
 - `open <address|file>` opens a new tab, or shows the address to click where it can't.
 - Too long for an address? The start goes in, and all of it goes on the clipboard.
 

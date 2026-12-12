@@ -138,6 +138,11 @@ class Host:
         terminal writes it (sysfiles.py) – None on a real machine, which has its own."""
         return None
 
+    def kernel_version(self):
+        """uname -v and /proc/version's build and date ("#393 Sat Dec 12 00:42:51 UTC 2026"),
+        where the machine's own isn't the one that tells (Emkay) – None: the machine's."""
+        return None
+
     def mounts(self) -> list:
         """What is mounted: [{"source", "path", "type", "options", "kept"?, "note"?}]."""
         out = []

@@ -51,7 +51,8 @@ The same as on a real OpenVoiceOS, so OVOS' docs and the raspOVOS guides fit: `~
 
 Edit a file inside an installed skill, and the terminal keeps the edit in a layer of its own (`~/.local/share/emkay-terminal`): the original, your version, and the package's version.
 
-- At start, Emkay lays your edits back before the skills load – in the browser the shipped packages aren't kept over a reload, your edits are.
+- At start, Emkay lays your edits back before the skills load.
+- Where a package can't be written – in Emkay the skills that come with the site are read from a read-only bundle – the first edit copies the package's folder into the overlay, and Python imports the copy from then on. Elsewhere the file is edited in place.
 - When the skill gets a new version, your edit is **not** laid over it: nothing breaks, and the welcome says an edit waits.
 - `emkay diff [skill|file]` shows your edits, `emkay reset [skill|file]` takes them away, `emkay export <skill>` saves the skill with your edits as a zip in `~/export`.
 

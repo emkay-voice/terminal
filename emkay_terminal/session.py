@@ -303,7 +303,10 @@ class Session:
             done = [prefix + o + ("/" if self.fs.isdir(vfolder.rstrip("/") + "/" + o) else " ") for o in options]
         if not done:
             return
-        common = os.path.commonprefix(done)
+        common = done[0]
+        for d in done[1:]:
+            while not d.startswith(common):
+                common = common[:-1]
         if len(common) > len(word):
             self.line = self.line[:word_start] + common + self.line[self.pos:]
             self.pos = word_start + len(common)

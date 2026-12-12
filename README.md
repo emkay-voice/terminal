@@ -1,0 +1,87 @@
+# <img src='https://raw.githubusercontent.com/emkay-voice/terminal/main/icon.png' card_color='#000000' width='50' height='50' style='vertical-align:bottom'/> Emkay Terminal
+
+A terminal into the Emkay that's running – for those who love a shell. Navigate, read the logs, edit a skill, try it again, look at what's going on. It feels like logging into a raspOVOS, but there's nothing to install. Part of [Emkay](https://emkay.ai)'s Emkay Dev, works on any OpenVoiceOS.
+
+> **Alpha** – the first commands are here; more come in the [issues](https://github.com/emkay-voice/terminal/issues).
+
+```
+  ╭─────────╮
+  │  ◉   ◉  │    E M K A Y   T E R M I N A L
+  │   ╰─╯   │    OpenVoiceOS at your fingertips
+  ╰─────────╯
+
+  ✓ Emkay 0.4 · profile full · language da-DK
+  • Type help to see every command – exit or Ctrl+D closes the terminal.
+
+emkay@app:~$ ls /opt/emkay/skills
+emkay@app:~$ grep -rn "godmorgen" /opt/emkay/skills/ovos-skill-hygge.emkay-voice/locale/da-dk
+emkay@app:~$ emkay diff
+```
+
+## Where it opens
+
+- **In Emkay** – a panel over the face, behind the settings lock. Not on by default and not on phones: turn it on under *Control panel → Developer* ([emkay#305](https://github.com/emkay-voice/emkay/issues/305)).
+- **In Emkay Code** – a VS Code terminal over the dev bridge, also in vscode.dev ([code#25](https://github.com/emkay-voice/code/issues/25)).
+- **On a real machine** (Emkay Home, raspOVOS, a PC with OVOS) – `emkay-terminal` in your own terminal ([emkay-home#82](https://github.com/emkay-voice/emkay-home/issues/82)).
+
+It is the same terminal everywhere: one Python `Session` that reads keystrokes and writes a terminal stream, so any window can show it.
+
+## Commands
+
+`help` lists them, `help <command>` tells more.
+
+| | |
+|---|---|
+| **Files** | `ls` `cd` `pwd` `cat` `less` `find` `cp` `mv` `rm` `mkdir` `touch` |
+| **Text** | `head` `tail [-f]` `grep [-rinvc]` `wc` `diff` `echo` |
+| **Emkay** | `emkay status` · `emkay skills` · `emkay diff` · `emkay reset` · `emkay export` |
+| **The terminal** | `help` (`ovos-help`) `history` `clear` `exit` |
+
+Pipes and redirection work between them: `cat a.dialog | grep -c hello`, `ls -1 /opt/emkay/skills > skills.txt`, `mkdir x && cd x`. History with ↑, Tab completes commands and paths, Ctrl+C stops `tail -f`.
+
+Coming: OVOS' own tools as on raspOVOS ([#3](https://github.com/emkay-voice/terminal/issues/3)), the bus ([#4](https://github.com/emkay-voice/terminal/issues/4)), `nano` and reloading a skill ([#5](https://github.com/emkay-voice/terminal/issues/5)), commands from skills ([#6](https://github.com/emkay-voice/terminal/issues/6)), `python` and `pip` ([#7](https://github.com/emkay-voice/terminal/issues/7)), `df` `free` `top` `ps` ([#8](https://github.com/emkay-voice/terminal/issues/8)) and more everyday commands ([#9](https://github.com/emkay-voice/terminal/issues/9)).
+
+## The folders
+
+The same as on a real OpenVoiceOS, so OVOS' docs and the raspOVOS guides fit: `~/.config/mycroft/mycroft.conf`, `~/.local/share/mycroft`, `~/.local/state/mycroft`. Plus one made-up folder:
+
+- `/opt/emkay/skills/<skill id>` – the folder each installed skill lives in, so you don't need to know where site-packages is.
+
+## Your changes survive updates
+
+Edit a file inside an installed skill, and the terminal keeps the edit in a layer of its own (`~/.local/share/emkay-terminal`): the original, your version, and the package's version.
+
+- At start, Emkay lays your edits back before the skills load – in the browser the shipped packages aren't kept over a reload, your edits are.
+- When the skill gets a new version, your edit is **not** laid over it: nothing breaks, and the welcome says an edit waits.
+- `emkay diff [skill|file]` shows your edits, `emkay reset [skill|file]` takes them away, `emkay export <skill>` saves the skill with your edits as a zip in `~/export`.
+
+A file of an installed package can be edited, not moved or removed.
+
+## Languages
+
+Command names are English, as in Linux and OpenVoiceOS. What the terminal says – the welcome, help and errors – is in every Emkay language: Catalan, Danish, German, English, Spanish, Basque, French, Galician, Italian, Norwegian Bokmål, Dutch, Portuguese, Brazilian Portuguese and Swedish (`emkay_terminal/locale/`).
+
+## Using it in your own window
+
+```python
+from emkay_terminal import Session
+
+session = Session(write=send_to_the_terminal, cols=100, rows=30)
+session.start()                 # the welcome and the first prompt
+session.feed(keys_from_the_terminal)
+session.resize(120, 40)
+```
+
+`write` gets text with ANSI codes and `\r\n`, ready for xterm.js or a pty. What the terminal runs on is a `Host` (`emkay_terminal/host.py`): the base class answers for the OVOS on the machine, and Emkay's worker gives it its own.
+
+## Category
+
+**Productivity**
+
+## Tags
+
+#terminal #shell #cli #developer #pyodide #emkay
+
+## License
+
+Apache-2.0. Made by [emkay-voice](https://github.com/emkay-voice), maintained by Andreas Lorensen.

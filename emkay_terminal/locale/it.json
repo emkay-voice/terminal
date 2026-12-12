@@ -311,5 +311,10 @@
   "autostart.off": "Autostart è disattivato.",
   "autostart.is_on": "Autostart è attivo ({file}).",
   "autostart.is_off": "Autostart è disattivato ({file}).",
-  "autostart.no_script": "Non c'è ancora {file}: autostart edit"
+  "autostart.no_script": "Non c'è ancora {file}: autostart edit",
+  "cmd.mount": "La mia cartella: una cartella di questo dispositivo, in /mnt",
+  "mount.here": "Le tue cartelle sono già qui – questa è una macchina vera.",
+  "mount.none": "Nessuna cartella scelta.",
+  "mount.done": "La tua cartella è in {path} – ciò che cambi lì viene scritto nella cartella vera.",
+  "mount.choose": "Scegli una cartella…"
 }

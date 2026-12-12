@@ -311,5 +311,10 @@
   "autostart.off": "Autostart està desactivat.",
   "autostart.is_on": "Autostart està activat ({file}).",
   "autostart.is_off": "Autostart està desactivat ({file}).",
-  "autostart.no_script": "Encara no hi ha {file}: autostart edit"
+  "autostart.no_script": "Encara no hi ha {file}: autostart edit",
+  "cmd.mount": "La meva carpeta: una carpeta d'aquest dispositiu, a /mnt",
+  "mount.here": "Les teves carpetes ja són aquí – això és una màquina de veritat.",
+  "mount.none": "No s'ha triat cap carpeta.",
+  "mount.done": "La teva carpeta és a {path} – el que hi canviïs s'escriu a la carpeta real.",
+  "mount.choose": "Tria una carpeta…"
 }

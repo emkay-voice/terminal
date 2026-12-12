@@ -311,5 +311,10 @@
   "autostart.off": "Autostart desaktibatuta.",
   "autostart.is_on": "Autostart aktibatuta ({file}).",
   "autostart.is_off": "Autostart desaktibatuta ({file}).",
-  "autostart.no_script": "Oraindik ez dago {file}: autostart edit"
+  "autostart.no_script": "Oraindik ez dago {file}: autostart edit",
+  "cmd.mount": "Nire karpeta: gailu honetako karpeta bat, /mnt azpian",
+  "mount.here": "Zure karpetak hemen daude jada – hau benetako makina bat da.",
+  "mount.none": "Ez da karpetarik aukeratu.",
+  "mount.done": "Zure karpeta {path}-n dago – bertan aldatzen duzuna benetako karpetan idazten da.",
+  "mount.choose": "Aukeratu karpeta bat…"
 }

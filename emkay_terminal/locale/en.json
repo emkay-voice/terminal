@@ -311,5 +311,10 @@
   "autostart.off": "Autostart is off.",
   "autostart.is_on": "Autostart is on ({file}).",
   "autostart.is_off": "Autostart is off ({file}).",
-  "autostart.no_script": "There is no {file} yet: autostart edit"
+  "autostart.no_script": "There is no {file} yet: autostart edit",
+  "cmd.mount": "My folder: a folder from this device, under /mnt",
+  "mount.here": "Your folders are already here – this is a real machine.",
+  "mount.none": "No folder was chosen.",
+  "mount.done": "Your folder is at {path} – what you change there is written to the real folder.",
+  "mount.choose": "Choose a folder…"
 }

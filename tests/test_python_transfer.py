@@ -56,3 +56,11 @@ def test_download_without_a_browser_says_where(t, monkeypatch):
     assert "already on this machine" in t.run("download a.txt")
     monkeypatch.setenv("SSH_CONNECTION", "10.0.0.2 5000 10.0.0.9 22")
     assert "scp" in t.run("download a.txt") and "10.0.0.9" in t.run("download a.txt")
+
+
+def test_mount_my_folder(t):
+    assert "already here" in t.run("mount")
+    t.host.mount_folder = lambda: "/mnt/music"
+    assert "/mnt/music" in t.run("mount")
+    t.host.mount_folder = lambda: None
+    assert "No folder" in t.run("myfolder")

@@ -324,16 +324,24 @@ class Host:
                 rows.append({"name": parts[0].removesuffix(".service"), "active": parts[2] == "active", "since": None})
         return rows
 
-    def pip(self, sub: str, packages: list) -> dict:
-        """pip install/uninstall: {"ok", "error", "detail"} (Emkay's Host answers with a coroutine)."""
+    def pip(self, sub: str, packages: list, say=None) -> dict:
+        """pip install/uninstall: {"ok", "error", "detail"} (Emkay's Host answers with a coroutine).
+        say(line) gets pip's own lines as they come (terminal#67)."""
         import subprocess
         cmd = [sys.executable, "-m", "pip", sub] + (["-y"] if sub == "uninstall" else []) + list(packages)
+        lines = []
         try:
-            r = subprocess.run(cmd, capture_output=True, text=True, timeout=900)
+            p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+            for line in p.stdout:
+                line = line.rstrip("\n")
+                lines.append(line)
+                if say is not None:
+                    say(line)
+            code = p.wait(timeout=900)
         except (OSError, subprocess.SubprocessError) as e:
             return {"ok": False, "error": str(e)}
-        tail = (r.stderr or r.stdout).strip().splitlines()[-1:] if r.returncode else []
-        return {"ok": r.returncode == 0, "error": tail[0] if tail else ""}
+        errors = [l for l in lines if l.startswith("ERROR")] or lines[-1:]
+        return {"ok": code == 0, "error": errors[-1] if code and errors else ""}
 
     def restart(self) -> bool:
         """reboot: start the assistant again. False when that can't be done from here."""

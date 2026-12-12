@@ -51,8 +51,21 @@ def pip(ctx, args):
         ctx.err(ctx.t("not_here", what="pip"))
         return 1
     ctx.session.screen(ctx.t("pip.working", what=" ".join(packages)) + "\n")
+    # pip's own lines (Collecting …, Downloaded …, Successfully installed …) as they
+    # come, as real pip shows them (terminal#67)
+    said, to = [], {}
+
+    def say(line):
+        said.append(line)
+        line = str(line).rstrip("\n") + "\n"
+        if "emit" in to:
+            to["emit"](line)
+        else:
+            ctx.session.screen(line)
 
     def done(result, emit):
+        if not said and result.get("output"):
+            emit(str(result["output"]).rstrip("\n") + "\n")
         if result.get("ok"):
             emit(ctx.t("pip.done") + "\n")
             ctx.fs.forget()
@@ -60,7 +73,25 @@ def pip(ctx, args):
             return 0
         emit(ctx.t("pip.failed", why=(result.get("error") or "") + (" – " + result["detail"] if result.get("detail") else "")) + "\n")
         return 1
-    return Later(ctx, fn(sub, packages), done)
+    work = fn(sub, packages, say=say) if _takes_say(fn) else fn(sub, packages)
+    later = Later(ctx, work, done)
+    start = later.start
+
+    def start_saying(emit):
+        to["emit"] = emit
+        return start(emit)
+    later.start = start_saying
+    return later
+
+
+def _takes_say(fn):
+    """A Host from before terminal#67 has no say= for pip's lines."""
+    import inspect
+    try:
+        params = inspect.signature(fn).parameters
+    except (TypeError, ValueError):
+        return False
+    return "say" in params or any(p.kind is p.VAR_KEYWORD for p in params.values())
 
 
 def _programs_forget():

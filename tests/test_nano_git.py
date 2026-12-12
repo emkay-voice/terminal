@@ -192,3 +192,22 @@ def test_load_reload_and_pip(term, monkeypatch):
     assert term.host.installs[-1] == ("install", ["git+https://github.com/me/hello@c0ffee1234567"])
     (term.tmp / "hello" / "__init__.py").write_text("x = 3\n")
     assert "has changes" in term.run("pip install hello")
+
+
+def test_pip_shows_its_own_lines(term):
+    """pip in the terminal says what real pip says, as it comes (#67)."""
+    def pip(sub, packages, say=None):
+        say("Collecting hello==1.0")
+        say("  Downloaded hello-1.0-py3-none-any.whl (3 kB)")
+        say("Successfully installed hello-1.0")
+        return {"ok": True}
+    term.host.pip = pip
+    out = term.run("pip install hello")
+    assert "Collecting hello==1.0" in out
+    assert "Downloaded hello-1.0" in out
+    assert out.index("Collecting") < out.index("Successfully installed hello-1.0")
+
+
+def test_pip_from_an_older_host_shows_its_output(term):
+    term.host.pip = lambda sub, packages: {"ok": True, "output": "Requirement already satisfied: hello==1.0"}
+    assert "Requirement already satisfied: hello==1.0" in term.run("pip install hello")

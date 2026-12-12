@@ -161,7 +161,7 @@ class Host:
         import subprocess
         try:
             p = subprocess.run(["dmesg"], capture_output=True, text=True, timeout=5)
-        except (OSError, subprocess.SubprocessError):
+        except Exception:   # no programs to start (Emkay), or no dmesg
             return None
         return p.stdout.splitlines() if p.returncode == 0 else None
 

@@ -53,12 +53,18 @@ def umount(ctx, args):
     if len(args) != 1:
         raise UsageError("folder")
     path = ctx.fs.abs(args[0]).rstrip("/") or "/"
+
+    def said(done, emit):
+        if done is None:
+            emit(ctx.t("umount.here", path=path) + "\n")
+            return 1
+        if not done:
+            emit(ctx.t("umount.not", path=path) + "\n")
+            return 1
+        emit(ctx.t("umount.done", path=path) + "\n")
+        return 0
     done = ctx.host.unmount(path)
-    if done is None:
-        ctx.err(ctx.t("umount.here", path=path) + "\n")
-        return 1
-    if not done:
-        ctx.err(ctx.t("umount.not", path=path) + "\n")
-        return 1
-    ctx.out(ctx.t("umount.done", path=path) + "\n")
-    return 0
+    import inspect
+    if inspect.isawaitable(done):    # Emkay: what was changed goes to the real folder first
+        return Later(ctx, done, said)
+    return said(done, ctx.err if not done else ctx.out)

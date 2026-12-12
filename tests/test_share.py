@@ -41,7 +41,7 @@ def test_issue_to_a_named_repo(t):
 def test_discuss_uses_emkays_categories(t):
     t.run("discuss 'How do I'")
     q = _q(t.opened[-1])
-    assert "emkay-voice/emkay/discussions/new" in t.opened[-1] and q["category"] == "emkay-help"
+    assert t.opened[-1].startswith("https://github.com/orgs/emkay-voice/discussions/new?") and q["category"] == "emkay-help"
     t.run("discuss -c ideas 'An idea'")
     assert _q(t.opened[-1])["category"] == "ideas"
     assert "emkay-help" in t.run("discuss --list")

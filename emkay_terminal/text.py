@@ -33,13 +33,14 @@ class Texts:
     def __init__(self, lang: str = "en"):
         self.lang = lang
 
-    def __call__(self, key: str, **values) -> str:
+    def __call__(self, _key: str, **values) -> str:
+        # _key, so a text may have a {key} of its own
         for code in codes(self.lang):
-            text = _load(code).get(key)
+            text = _load(code).get(_key)
             if text is not None:
                 break
         else:
-            text = key
+            text = _key
         try:
             return text.format(**values)
         except (KeyError, IndexError, ValueError):

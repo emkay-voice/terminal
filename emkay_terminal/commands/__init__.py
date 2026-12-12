@@ -114,4 +114,4 @@ def options(args, flags="", values="", long=None):
 
 
 def load_builtin():
-    from . import core, files, emkay  # noqa: F401  (they register themselves)
+    from . import core, emkay, files, ovos, system  # noqa: F401  (they register themselves)

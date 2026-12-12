@@ -3,16 +3,53 @@
 The terminal never knows whether it is in Emkay's worker in a browser, on
 Emkay Home or on a raspOVOS. Whoever opens it gives it a Host that answers
 the few questions it has; this base class answers them for any OVOS on the
-machine it runs on, so `emkay-terminal` works on a real OVOS as it is.
+machine it runs on (Linux, the bus on its usual port, the logs in
+~/.local/state/mycroft), so `emkay-terminal` works on a real OVOS as it is.
 Emkay's worker gives it a subclass (py/emkay_mobile/terminal.py in emkay).
+
+Everything that is Emkay's own – the face in the welcome, its title, the
+name of the skills folder – is asked of the Host too, so the rest of the
+terminal doesn't know about Emkay (terminal#12).
 """
+import glob
+import json
 import os
+import platform
 import sys
 import threading
+import time
 from importlib import metadata, util
 
 #: Entry point groups OVOS skills are found under (new and old name).
 SKILL_GROUPS = ("opm.skill", "ovos.plugin.skill")
+#: Where a real OVOS keeps its logs.
+LOG_DIR = os.path.expanduser("~/.local/state/mycroft")
+
+
+class Bus:
+    """The OVOS bus, as plain dicts: send(type, data) and listen(fn) -> stop().
+
+    fn gets every message as {"type", "data", "context"}. Made from anything
+    that has emit/on/remove and sends each message as "message" (ovos-bus-client's
+    MessageBusClient and ovos-utils' FakeBus both do).
+    """
+
+    def __init__(self, client, message_class):
+        self.client = client
+        self.Message = message_class
+
+    def send(self, msg_type: str, data: dict = None, context: dict = None):
+        self.client.emit(self.Message(msg_type, data or {}, context or {"source": "terminal"}))
+
+    def listen(self, fn):
+        def handler(raw):
+            try:
+                msg = json.loads(raw) if isinstance(raw, str) else json.loads(raw.serialize())
+            except Exception:
+                return
+            fn({"type": msg.get("type", ""), "data": msg.get("data") or {}, "context": msg.get("context") or {}})
+        self.client.on("message", handler)
+        return lambda: self.client.remove("message", handler)
 
 
 class Host:
@@ -20,9 +57,16 @@ class Host:
     name = "ovos"
     #: Emkay's profile (full/light), or None when it isn't an Emkay.
     profile = None
+    #: The welcome's title, and whether it has Emkay's face.
+    title = "E M K A Y   T E R M I N A L"
+    face = True
+    #: The made-up folder with every installed skill's folder.
+    skills_folder = "/opt/emkay/skills"
 
     def __init__(self, lang: str = None):
         self.lang = lang or _config_lang() or "en"
+        self.started = _process_start()
+        self._bus = None
 
     # -- what is running --------------------------------------------------------
 
@@ -48,7 +92,7 @@ class Host:
         return rows
 
     def skill_dirs(self) -> dict:
-        """{skill id: the folder its code is in}, for /opt/emkay/skills."""
+        """{skill id: the folder its code is in}, for the skills folder."""
         out = {}
         for group in SKILL_GROUPS:
             try:
@@ -63,12 +107,121 @@ class Host:
                     out[ep.name] = folder
         return dict(sorted(out.items()))
 
+    # -- the bus ------------------------------------------------------------------
+
+    def bus(self):
+        """The OVOS bus (a Bus), or None when there is none to reach."""
+        if self._bus is None:
+            try:
+                from ovos_bus_client import MessageBusClient
+                from ovos_bus_client.message import Message
+                client = MessageBusClient()
+                client.run_in_thread()
+                client.connected_event.wait(3)
+                if not client.connected_event.is_set():
+                    return None
+                self._bus = Bus(client, Message)
+            except Exception:
+                return None
+        return self._bus
+
+    # -- the logs -----------------------------------------------------------------
+
+    def logs(self, lines: int = 200) -> list:
+        """The last log lines of every OVOS service, oldest first."""
+        out = []
+        for f in sorted(glob.glob(os.path.join(LOG_DIR, "*.log"))):
+            service = os.path.basename(f)[:-4]
+            try:
+                with open(f, encoding="utf-8", errors="replace") as fh:
+                    out += [(service, l.rstrip("\n")) for l in fh.readlines()[-lines:]]
+            except OSError:
+                pass
+        out.sort(key=lambda sl: sl[1][:23])
+        return [f"{s}: {l}" for s, l in out[-lines:]]
+
+    def follow_logs(self, fn):
+        """Call fn(line) for each new log line until the returned stop() is called."""
+        files = {f: os.path.getsize(f) for f in glob.glob(os.path.join(LOG_DIR, "*.log"))}
+
+        def look():
+            for f, at in list(files.items()):
+                try:
+                    size = os.path.getsize(f)
+                except OSError:
+                    continue
+                if size < at:
+                    at = 0
+                if size > at:
+                    with open(f, "rb") as fh:
+                        fh.seek(at)
+                        data = fh.read(size - at).decode("utf-8", errors="replace")
+                    files[f] = size
+                    service = os.path.basename(f)[:-4]
+                    for line in data.splitlines():
+                        fn(f"{service}: {line}")
+        return self.every(1.0, look)
+
+    # -- the machine ----------------------------------------------------------------
+
+    def device(self) -> dict:
+        """What the machine is: {"platform", "cores", "memory": {total, free}, "storage": [...]}."""
+        mem = {}
+        try:
+            with open("/proc/meminfo") as f:
+                info = {l.split(":")[0]: int(l.split()[1]) * 1024 for l in f if l.split()[1:2]}
+            mem = {"total": info.get("MemTotal", 0), "free": info.get("MemAvailable", info.get("MemFree", 0)),
+                   "swap_total": info.get("SwapTotal", 0), "swap_free": info.get("SwapFree", 0)}
+        except (OSError, ValueError, IndexError):
+            pass
+        u = platform.uname()
+        return {"platform": f"{u.system} {u.release} {u.machine}", "node": u.node,
+                "cores": os.cpu_count() or 1, "memory": mem, "storage": _disks()}
+
+    def processes(self) -> list:
+        """[{pid, name, what, since}] for ps: the OVOS processes on this machine."""
+        out = []
+        for d in glob.glob("/proc/[0-9]*"):
+            try:
+                cmd = open(os.path.join(d, "cmdline"), "rb").read().replace(b"\0", b" ").decode().strip()
+            except OSError:
+                continue
+            words = [w.rsplit("/", 1)[-1] for w in cmd.split()[:2]]
+            if cmd and any(k in w for w in words for k in ("ovos", "mycroft", "hivemind", "emkay-")):
+                out.append({"pid": int(os.path.basename(d)), "name": cmd.split()[0].rsplit("/", 1)[-1],
+                            "what": cmd[:120], "since": _pid_start(d)})
+        return sorted(out, key=lambda p: p["pid"])
+
+    def services(self) -> list:
+        """[{name, active, since}] for systemctl status."""
+        import subprocess
+        try:
+            out = subprocess.run(["systemctl", "--user", "list-units", "--all", "--plain", "--no-legend", "ovos*"],
+                                 capture_output=True, text=True, timeout=5).stdout
+        except (OSError, subprocess.SubprocessError):
+            return []
+        rows = []
+        for line in out.splitlines():
+            parts = line.split()
+            if len(parts) >= 4:
+                rows.append({"name": parts[0].removesuffix(".service"), "active": parts[2] == "active", "since": None})
+        return rows
+
+    def restart(self) -> bool:
+        """reboot: start the assistant again. False when that can't be done from here."""
+        import subprocess
+        try:
+            subprocess.run(["systemctl", "--user", "restart", "ovos.service"], timeout=30, check=True)
+            return True
+        except (OSError, subprocess.SubprocessError):
+            return False
+
     # -- time -------------------------------------------------------------------
 
     def every(self, seconds: float, fn):
         """Call fn every `seconds` until the returned stop() is called (for tail -f).
 
-        A thread here; Emkay's worker has none, so its Host uses the page's timers.
+        A thread here; Emkay's worker has none, so its Host uses asyncio's timer.
         """
         stopped = threading.Event()
 
@@ -105,3 +258,44 @@ def _config_lang():
         return Configuration().get("lang")
     except Exception:
         return None
+
+
+def _process_start() -> float:
+    """When the machine started (uptime), else this process, else now."""
+    try:
+        return time.time() - float(open("/proc/uptime").read().split()[0])
+    except (OSError, ValueError, IndexError):
+        return time.time()
+
+
+def _pid_start(proc: str):
+    try:
+        ticks = int(open(os.path.join(proc, "stat")).read().rsplit(")", 1)[1].split()[19])
+        boot = float(open("/proc/uptime").read().split()[0])
+        return time.time() - boot + ticks / os.sysconf("SC_CLK_TCK")
+    except (OSError, ValueError, IndexError):
+        return None
+
+
+def _disks() -> list:
+    """[{name, total, used}] for the real file systems (df)."""
+    import shutil
+    out, seen = [], set()
+    try:
+        mounts = [l.split()[:3] for l in open("/proc/mounts")]
+    except OSError:
+        mounts = [["/", "/", ""]]
+    for dev, point, kind in mounts:
+        if kind in ("proc", "sysfs", "devpts", "cgroup", "cgroup2", "securityfs", "pstore", "bpf", "tracefs",
+                    "debugfs", "mqueue", "hugetlbfs", "configfs", "fusectl", "autofs", "binfmt_misc", "nsfs",
+                    "devtmpfs", "ramfs", "squashfs", "efivarfs", "rpc_pipefs"):
+            continue
+        try:
+            u = shutil.disk_usage(point)
+        except OSError:
+            continue
+        if not u.total or (dev, u.total) in seen:
+            continue
+        seen.add((dev, u.total))
+        out.append({"name": point, "total": u.total, "used": u.used})
+    return out

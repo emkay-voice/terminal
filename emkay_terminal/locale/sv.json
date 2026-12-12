@@ -291,5 +291,17 @@
   "debug.errors": "Fel och varningar i loggen",
   "debug.no_errors": "(inga)",
   "debug.kept_said": "Behöll det som sades till Emkay (--all). Läs det innan du delar det.",
-  "debug.removed": "Tog bort det som sades till Emkay, nycklar, e-post och IP-adresser. Läs det innan du delar det."
+  "debug.removed": "Tog bort det som sades till Emkay, nycklar, e-post och IP-adresser. Läs det innan du delar det.",
+  "cmd.python": "en Python-prompt i den OVOS som körs",
+  "more.python": "python                    en prompt (Ctrl+D lämnar)\npython -c \"print(1+1)\"    kör en gång\npython script.py          kör en fil\nRedo: bus, Message, config, skills, host.",
+  "python.ready": "redo: {names} · Ctrl+D lämnar",
+  "cmd.download": "ladda ner en fil till den här enheten",
+  "cmd.upload": "ladda upp filer från den här enheten",
+  "transfer.downloaded": "Laddade ner {name} ({size}).",
+  "transfer.scp": "Hämta den där du sitter: {cmd}",
+  "transfer.here": "Den finns redan på den här datorn: {path}",
+  "transfer.no_upload": "Uppladdning kräver en webbläsare; på den här datorn kan du kopiera filer till {path}",
+  "transfer.none": "Ingen fil valdes.",
+  "transfer.uploaded": "Laddade upp {name} ({size}).",
+  "transfer.choose": "Välj filerna…"
 }

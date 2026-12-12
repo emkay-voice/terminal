@@ -291,5 +291,17 @@
   "debug.errors": "Erregistroko erroreak eta abisuak",
   "debug.no_errors": "(bat ere ez)",
   "debug.kept_said": "Emkayri esandakoa mantendu da (--all). Irakurri partekatu aurretik.",
-  "debug.removed": "Emkayri esandakoa, gakoak, posta elektronikoak eta IP helbideak kendu dira. Irakurri partekatu aurretik."
+  "debug.removed": "Emkayri esandakoa, gakoak, posta elektronikoak eta IP helbideak kendu dira. Irakurri partekatu aurretik.",
+  "cmd.python": "Python gonbita bat martxan dagoen OVOSean",
+  "more.python": "python                    gonbita bat (Ctrl+D irteten da)\npython -c \"print(1+1)\"    behin exekutatu\npython script.py          fitxategi bat exekutatu\nPrest: bus, Message, config, skills, host.",
+  "python.ready": "prest: {names} · Ctrl+D irteten da",
+  "cmd.download": "fitxategi bat gailu honetara deskargatu",
+  "cmd.upload": "fitxategiak gailu honetatik igo",
+  "transfer.downloaded": "{name} deskargatuta ({size}).",
+  "transfer.scp": "Ekarri zauden lekutik: {cmd}",
+  "transfer.here": "Makina honetan dago jada: {path}",
+  "transfer.no_upload": "Igotzeko nabigatzaile bat behar da; makina honetan, kopiatu fitxategiak {path}-ra",
+  "transfer.none": "Ez da fitxategirik aukeratu.",
+  "transfer.uploaded": "{name} igota ({size}).",
+  "transfer.choose": "Aukeratu fitxategiak…"
 }

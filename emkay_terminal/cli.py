@@ -36,6 +36,7 @@ def main(argv=None):
     size = shutil.get_terminal_size()
     session = Session(write, lang=args.lang, cols=size.columns, rows=size.lines)
     session.rc = not args.norc
+    _start_here(session)
     signal.signal(signal.SIGWINCH, lambda *_: session.resize(*shutil.get_terminal_size()))
     fd = sys.stdin.fileno()
     saved = termios.tcgetattr(fd)
@@ -64,10 +65,18 @@ def _batch(args, write):
     else:
         lines = [args.command] if args.command is not None else sys.stdin.read().splitlines()
     session.redraw = lambda: None
+    _start_here(session)
     session.colour = sys.stdout.isatty()
     for line in lines:
         session.run_line(line)
     return int(session.env.get("?", "0") or 0)
+
+
+def _start_here(session):
+    """On a real machine the terminal starts in the folder it was started from, as a shell does."""
+    here = os.getcwd()
+    if session.fs.isdir(here):
+        session.fs.cwd = here
 
 
 if __name__ == "__main__":

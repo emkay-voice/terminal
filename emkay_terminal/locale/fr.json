@@ -291,5 +291,17 @@
   "debug.errors": "Erreurs et avertissements du journal",
   "debug.no_errors": "(aucun)",
   "debug.kept_said": "Ce qui a été dit à Emkay est gardé (--all). Lisez-le avant de le partager.",
-  "debug.removed": "Ce qui a été dit à Emkay, les clés, e-mails et adresses IP ont été retirés. Lisez-le avant de le partager."
+  "debug.removed": "Ce qui a été dit à Emkay, les clés, e-mails et adresses IP ont été retirés. Lisez-le avant de le partager.",
+  "cmd.python": "une invite Python dans l'OVOS qui tourne",
+  "more.python": "python                    une invite (Ctrl+D pour sortir)\npython -c \"print(1+1)\"    lancer une fois\npython script.py          lancer un fichier\nPrêts : bus, Message, config, skills, host.",
+  "python.ready": "prêts : {names} · Ctrl+D pour sortir",
+  "cmd.download": "télécharger un fichier sur cet appareil",
+  "cmd.upload": "envoyer des fichiers depuis cet appareil",
+  "transfer.downloaded": "{name} téléchargé ({size}).",
+  "transfer.scp": "Récupérez-le depuis votre poste : {cmd}",
+  "transfer.here": "Il est déjà sur cette machine : {path}",
+  "transfer.no_upload": "L'envoi demande un navigateur ; sur cette machine, copiez les fichiers dans {path}",
+  "transfer.none": "Aucun fichier choisi.",
+  "transfer.uploaded": "{name} envoyé ({size}).",
+  "transfer.choose": "Choisissez les fichiers…"
 }

@@ -291,5 +291,17 @@
   "debug.errors": "Fouten en waarschuwingen in het log",
   "debug.no_errors": "(geen)",
   "debug.kept_said": "Wat tegen Emkay gezegd is, staat erin (--all). Lees het voor je het deelt.",
-  "debug.removed": "Wat tegen Emkay gezegd is, sleutels, e-mails en IP-adressen zijn eruit gehaald. Lees het voor je het deelt."
+  "debug.removed": "Wat tegen Emkay gezegd is, sleutels, e-mails en IP-adressen zijn eruit gehaald. Lees het voor je het deelt.",
+  "cmd.python": "een Python-prompt in de OVOS die draait",
+  "more.python": "python                    een prompt (Ctrl+D verlaat)\npython -c \"print(1+1)\"    één keer uitvoeren\npython script.py          een bestand uitvoeren\nKlaar: bus, Message, config, skills, host.",
+  "python.ready": "klaar: {names} · Ctrl+D verlaat",
+  "cmd.download": "een bestand naar dit apparaat downloaden",
+  "cmd.upload": "bestanden van dit apparaat uploaden",
+  "transfer.downloaded": "{name} gedownload ({size}).",
+  "transfer.scp": "Haal het op waar je zit: {cmd}",
+  "transfer.here": "Het staat al op deze machine: {path}",
+  "transfer.no_upload": "Uploaden heeft een browser nodig; kopieer op deze machine bestanden naar {path}",
+  "transfer.none": "Er is geen bestand gekozen.",
+  "transfer.uploaded": "{name} geüpload ({size}).",
+  "transfer.choose": "Kies de bestanden…"
 }

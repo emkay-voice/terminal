@@ -291,5 +291,17 @@
   "debug.errors": "Fehler und Warnungen im Log",
   "debug.no_errors": "(keine)",
   "debug.kept_said": "Was zu Emkay gesagt wurde, ist drin (--all). Lies es, bevor du es teilst.",
-  "debug.removed": "Was zu Emkay gesagt wurde, Schlüssel, E-Mails und IP-Adressen sind entfernt. Lies es, bevor du es teilst."
+  "debug.removed": "Was zu Emkay gesagt wurde, Schlüssel, E-Mails und IP-Adressen sind entfernt. Lies es, bevor du es teilst.",
+  "cmd.python": "eine Python-Eingabe im laufenden OVOS",
+  "more.python": "python                    eine Eingabe (Strg+D verlässt)\npython -c \"print(1+1)\"    einmal ausführen\npython script.py          eine Datei ausführen\nBereit: bus, Message, config, skills, host.",
+  "python.ready": "bereit: {names} · Strg+D verlässt",
+  "cmd.download": "eine Datei auf dieses Gerät herunterladen",
+  "cmd.upload": "Dateien von diesem Gerät hochladen",
+  "transfer.downloaded": "{name} heruntergeladen ({size}).",
+  "transfer.scp": "Hol sie dort, wo du sitzt: {cmd}",
+  "transfer.here": "Sie ist schon auf diesem Rechner: {path}",
+  "transfer.no_upload": "Hochladen braucht einen Browser; auf diesem Rechner kopiere Dateien nach {path}",
+  "transfer.none": "Es wurde keine Datei gewählt.",
+  "transfer.uploaded": "{name} hochgeladen ({size}).",
+  "transfer.choose": "Wähle die Dateien…"
 }

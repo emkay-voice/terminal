@@ -291,5 +291,17 @@
   "debug.errors": "Errors i avisos del registre",
   "debug.no_errors": "(cap)",
   "debug.kept_said": "S'ha mantingut el que s'ha dit a Emkay (--all). Llegeix-ho abans de compartir-ho.",
-  "debug.removed": "S'ha tret el que s'ha dit a Emkay, claus, correus i adreces IP. Llegeix-ho abans de compartir-ho."
+  "debug.removed": "S'ha tret el que s'ha dit a Emkay, claus, correus i adreces IP. Llegeix-ho abans de compartir-ho.",
+  "cmd.python": "un prompt de Python a l'OVOS que funciona",
+  "more.python": "python                    un prompt (Ctrl+D surt)\npython -c \"print(1+1)\"    executar un cop\npython script.py          executar un fitxer\nPreparats: bus, Message, config, skills, host.",
+  "python.ready": "preparats: {names} · Ctrl+D surt",
+  "cmd.download": "baixar un fitxer a aquest dispositiu",
+  "cmd.upload": "pujar fitxers des d'aquest dispositiu",
+  "transfer.downloaded": "Baixat {name} ({size}).",
+  "transfer.scp": "Porta'l des d'on seus: {cmd}",
+  "transfer.here": "Ja és en aquesta màquina: {path}",
+  "transfer.no_upload": "Pujar necessita un navegador; en aquesta màquina, copia els fitxers a {path}",
+  "transfer.none": "No s'ha triat cap fitxer.",
+  "transfer.uploaded": "Pujat {name} ({size}).",
+  "transfer.choose": "Tria els fitxers…"
 }

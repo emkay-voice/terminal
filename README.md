@@ -32,10 +32,10 @@ It is the same terminal everywhere: one Python `Session` that reads keystrokes a
 
 | | |
 |---|---|
-| **Files** | `ls` `cd` `pwd` `cat` `less` `nano` (`edit`) `find` `cp` `mv` `rm` `mkdir` `touch` |
+| **Files** | `download` `upload` `ls` `cd` `pwd` `cat` `less` `nano` (`edit`) `find` `cp` `mv` `rm` `mkdir` `touch` |
 | **git** (over GitHub's API) | `git clone github.com/owner/repo` · `git status` · `git diff` · `git pull` · `git log` |
 | **Text** | `clip` `paste` `head` `tail [-f]` `grep [-rinvc]` `wc` `diff` `echo` `sort` `uniq` `cut` `tr` `sed` `nl` `tee` `rev` `column -t` `jq` |
-| **OpenVoiceOS** (as on raspOVOS) | `ovos-say-to "…"` `ovos-speak "…"` `ovos-listen` `ovos-config show/get/set` `ologs [-f] [-l level] [word]` `ls-skills` `ovos-commands` `docs-community` |
+| **OpenVoiceOS** (as on raspOVOS) | `python` `ovos-say-to "…"` `ovos-speak "…"` `ovos-listen` `ovos-config show/get/set` `ologs [-f] [-l level] [word]` `ls-skills` `ovos-commands` `docs-community` |
 | **What's going on** | `df` `free` (`mem`) `top` `ps` `uptime` `uname` `nproc` `du` `systemctl status` `reboot` `kill <skill>` |
 | **Emkay** | `emkay status` · `emkay debug` · `emkay skills [load <folder>\|reload <skill>\|enable\|disable]` · `emkay diff` · `emkay reset` · `emkay export` · `pip install/uninstall/list` |
 | **The bus** | `bus watch` (what was heard, which intent, what was said) · `bus listen [-d] [type…]` (raw JSON, `*` wildcards) · `bus emit <type> '{json}'` |
@@ -63,6 +63,20 @@ A browser can't speak git to github.com, so `git` here works like Emkay's *From 
 `nano` colours what it shows by the kind of file: Python, JSON, YAML, Markdown, shell – and OVOS' own `.dialog` `.intent` `.voc` `.entity`, where `{slots}`, `(a|b)` and `[optional]` stand out. `nano -Y none` turns it off, `-Y python` picks one.
 
 Aliases are kept between sessions (`alias ll='ls -l'`), and `watch -n 5 emkay status` redraws every 5 seconds.
+
+## Python, in the OVOS that runs
+
+`python` opens a real Python prompt in the assistant's own process. In Emkay that is Emkay's Python, with the skills loaded. `bus`, `Message`, `config` (OVOS' settings), `skills` and `host` are ready:
+
+```
+>>> bus.send("speak", {"utterance": "Hello from Python"})
+>>> config["lang"]
+'da-dk'
+```
+
+`python -c "…"` and `python script.py [args]` run once, and code can be piped in too. Ctrl+D leaves the prompt.
+
+`download <file>` sends a file to the device you sit at, and `upload [folder]` lets you choose files from it. In Emkay the browser does this. On a real machine the terminal says where the file is, or gives the `scp` line over ssh.
 
 ## The clipboard
 
@@ -118,7 +132,7 @@ def weather_debug(ctx, args):
 
 `ctx.out()` writes (down a pipe too), `ctx.err()` writes to the screen, `ctx.fs` is the terminal's files, `ctx.host.bus()` the bus. A command that fails to load never stops the terminal. To use the terminal's own helpers – its words in 14 languages, `options()` – use `emkay_terminal.commands.command` instead.
 
-Coming: `python`, *Min mappe*, `open` and downloads ([#7](https://github.com/emkay-voice/terminal/issues/7)).
+Coming: *My folder* in Emkay ([#7](https://github.com/emkay-voice/terminal/issues/7)).
 
 ## The folders
 

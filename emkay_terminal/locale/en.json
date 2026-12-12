@@ -291,5 +291,17 @@
   "debug.errors": "Errors and warnings in the log",
   "debug.no_errors": "(none)",
   "debug.kept_said": "Kept what was said to Emkay (--all). Read it before you share it.",
-  "debug.removed": "Took out what was said to Emkay, keys, e-mails and IP addresses. Read it before you share it."
+  "debug.removed": "Took out what was said to Emkay, keys, e-mails and IP addresses. Read it before you share it.",
+  "cmd.python": "a Python prompt in the OVOS that is running",
+  "more.python": "python                    a prompt (Ctrl+D leaves)\npython -c \"print(1+1)\"    run once\npython script.py          run a file\nReady: bus, Message, config, skills, host.",
+  "python.ready": "ready: {names} · Ctrl+D leaves",
+  "cmd.download": "download a file to this device",
+  "cmd.upload": "upload files from this device",
+  "transfer.downloaded": "Downloaded {name} ({size}).",
+  "transfer.scp": "Get it from where you sit: {cmd}",
+  "transfer.here": "It's already on this machine: {path}",
+  "transfer.no_upload": "Uploading needs a browser; on this machine, copy files into {path}",
+  "transfer.none": "No file was chosen.",
+  "transfer.uploaded": "Uploaded {name} ({size}).",
+  "transfer.choose": "Choose the files…"
 }

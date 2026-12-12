@@ -311,5 +311,10 @@
   "autostart.off": "Autostart är av.",
   "autostart.is_on": "Autostart är på ({file}).",
   "autostart.is_off": "Autostart är av ({file}).",
-  "autostart.no_script": "Det finns ingen {file} än: autostart edit"
+  "autostart.no_script": "Det finns ingen {file} än: autostart edit",
+  "cmd.mount": "Min mapp: en mapp från den här enheten, under /mnt",
+  "mount.here": "Dina mappar finns redan här – det här är en riktig dator.",
+  "mount.none": "Ingen mapp valdes.",
+  "mount.done": "Din mapp finns i {path} – det du ändrar där skrivs till den riktiga mappen.",
+  "mount.choose": "Välj en mapp…"
 }

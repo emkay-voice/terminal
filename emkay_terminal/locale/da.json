@@ -311,5 +311,10 @@
   "autostart.off": "Autostart er slået fra.",
   "autostart.is_on": "Autostart er slået til ({file}).",
   "autostart.is_off": "Autostart er slået fra ({file}).",
-  "autostart.no_script": "Der er ingen {file} endnu: autostart edit"
+  "autostart.no_script": "Der er ingen {file} endnu: autostart edit",
+  "cmd.mount": "Min mappe: en mappe fra denne enhed, under /mnt",
+  "mount.here": "Dine mapper er her allerede – det er en rigtig maskine.",
+  "mount.none": "Der blev ikke valgt nogen mappe.",
+  "mount.done": "Din mappe er i {path} – det, du ændrer der, skrives til den rigtige mappe.",
+  "mount.choose": "Vælg en mappe…"
 }

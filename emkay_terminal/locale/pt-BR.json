@@ -311,5 +311,10 @@
   "autostart.off": "Autostart está desativado.",
   "autostart.is_on": "Autostart está ativado ({file}).",
   "autostart.is_off": "Autostart está desativado ({file}).",
-  "autostart.no_script": "Ainda não existe {file}: autostart edit"
+  "autostart.no_script": "Ainda não existe {file}: autostart edit",
+  "cmd.mount": "Minha pasta: uma pasta deste dispositivo, em /mnt",
+  "mount.here": "Suas pastas já estão aqui – esta é uma máquina de verdade.",
+  "mount.none": "Nenhuma pasta escolhida.",
+  "mount.done": "Sua pasta está em {path} – o que você mudar lá é gravado na pasta real.",
+  "mount.choose": "Escolha uma pasta…"
 }

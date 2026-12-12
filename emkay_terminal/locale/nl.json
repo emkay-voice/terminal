@@ -311,5 +311,10 @@
   "autostart.off": "Autostart staat uit.",
   "autostart.is_on": "Autostart staat aan ({file}).",
   "autostart.is_off": "Autostart staat uit ({file}).",
-  "autostart.no_script": "Er is nog geen {file}: autostart edit"
+  "autostart.no_script": "Er is nog geen {file}: autostart edit",
+  "cmd.mount": "Mijn map: een map van dit apparaat, onder /mnt",
+  "mount.here": "Je mappen zijn er al – dit is een echte machine.",
+  "mount.none": "Er is geen map gekozen.",
+  "mount.done": "Je map staat in {path} – wat je daar wijzigt, wordt naar de echte map geschreven.",
+  "mount.choose": "Kies een map…"
 }

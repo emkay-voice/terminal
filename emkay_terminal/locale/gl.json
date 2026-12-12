@@ -311,5 +311,10 @@
   "autostart.off": "Autostart está desactivado.",
   "autostart.is_on": "Autostart está activado ({file}).",
   "autostart.is_off": "Autostart está desactivado ({file}).",
-  "autostart.no_script": "Aínda non hai {file}: autostart edit"
+  "autostart.no_script": "Aínda non hai {file}: autostart edit",
+  "cmd.mount": "O meu cartafol: un cartafol deste dispositivo, en /mnt",
+  "mount.here": "Os teus cartafoles xa están aquí – esta é unha máquina de verdade.",
+  "mount.none": "Non se escolleu ningún cartafol.",
+  "mount.done": "O teu cartafol está en {path} – o que cambies aí escríbese no cartafol real.",
+  "mount.choose": "Escolle un cartafol…"
 }

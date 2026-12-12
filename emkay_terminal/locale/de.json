@@ -311,5 +311,10 @@
   "autostart.off": "Autostart ist aus.",
   "autostart.is_on": "Autostart ist an ({file}).",
   "autostart.is_off": "Autostart ist aus ({file}).",
-  "autostart.no_script": "Es gibt noch kein {file}: autostart edit"
+  "autostart.no_script": "Es gibt noch kein {file}: autostart edit",
+  "cmd.mount": "Mein Ordner: ein Ordner von diesem Gerät, unter /mnt",
+  "mount.here": "Deine Ordner sind schon da – das ist ein echter Rechner.",
+  "mount.none": "Es wurde kein Ordner gewählt.",
+  "mount.done": "Dein Ordner ist unter {path} – was du dort änderst, wird in den echten Ordner geschrieben.",
+  "mount.choose": "Wähle einen Ordner…"
 }

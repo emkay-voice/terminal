@@ -71,7 +71,7 @@ def say_to(ctx, args):
     def on(m, emit, w):
         kind = m["type"]
         if kind == "speak":
-            emit(f"{a}{ctx.host.name}:{o} {m['data'].get('utterance', '')}\n")
+            emit(f"{a}»{o} {m['data'].get('utterance', '')}\n")
         elif kind.endswith(".intent_handler.start") or kind == "mycroft.skill.handler.start":
             name = m["data"].get("name") or kind.rsplit(".", 2)[0]
             emit(f"{d}{ctx.t('handled_by', who=name)}{o}\n")

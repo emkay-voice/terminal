@@ -112,7 +112,7 @@ def test_title_and_skills_folder_from_the_host(term):
 
 def test_say_to(term):
     out = term.run('ovos-say-to "what time is it"')
-    assert "test: It's ten past five." in out and "answered by TimeSkill.handle" in out
+    assert "» It's ten past five." in out and "answered by TimeSkill.handle" in out
     assert term.fg is None                      # handled: the prompt is back
     assert "Nothing understood that." in term.run('ovos-say-to "blah"')
 

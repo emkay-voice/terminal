@@ -172,6 +172,52 @@ def run(ctx, name: str, ep, args: list):
         sys.argv = saved_argv
 
 
+@contextlib.contextmanager
+def _one_thread():
+    """Textual's call_from_thread() from a "thread" that is the app's own.
+
+    In Emkay a thread worker's body runs on the event loop, the app's thread
+    (browser.py: Python there has one thread), where Textual refuses
+    call_from_thread(). There the callback is simply called.
+    """
+    import inspect
+    import threading
+    from textual.app import App as TApp
+    made = TApp.call_from_thread
+
+    def call_from_thread(self, callback, *args, **kwargs):
+        # in Emkay a "thread" has an ident of its own (browser.py), but it is the one thread
+        one = sys.platform == "emscripten" or getattr(self, "_thread_id", None) == threading.get_ident()
+        if not one:
+            return made(self, callback, *args, **kwargs)
+        context = getattr(self, "_context", None)
+        with (context() if context else contextlib.nullcontext()):
+            result = callback(*args, **kwargs)
+        if inspect.isawaitable(result):
+            import asyncio
+            return asyncio.ensure_future(result)
+        return result
+    TApp.call_from_thread = call_from_thread
+    try:
+        yield
+    finally:
+        TApp.call_from_thread = made
+
+
+class _Screen(io.TextIOBase):
+    """Text for the session: what Textual prints of an error when it stops."""
+
+    def __init__(self, session):
+        self.s = session
+
+    def write(self, text):
+        self.s.screen(text)
+        return len(text)
+
+    def isatty(self):
+        return True
+
+
 class TextualApp(App):
     """A Textual app full screen in the session, until it exits."""
 
@@ -189,7 +235,15 @@ class TextualApp(App):
     async def _run(self):
         status, failed = 0, None
         try:
-            await self.app.run_async(mouse=self.mouse, size=(self.s.cols, self.s.rows))
+            # an error it stops on is printed here, not on Emkay's stderr (the browser console)
+            from rich.console import Console
+            self.app.error_console = Console(file=_Screen(self.s), force_terminal=True,
+                                             color_system="truecolor", width=self.s.cols)
+        except Exception:
+            pass
+        try:
+            with _one_thread():
+                await self.app.run_async(mouse=self.mouse, size=(self.s.cols, self.s.rows))
             status = self.app.return_code or 0
         except Exception:
             import traceback

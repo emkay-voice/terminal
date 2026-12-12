@@ -458,5 +458,21 @@
   "check.other": "{detail}",
   "check.yaml": "{detail}",
   "config.broken": "{path}: {why}",
-  "export_workspace": "{name} també és al teu espai de treball com a carpeta, a punt per a una pull request."
+  "export_workspace": "{name} també és al teu espai de treball com a carpeta, a punt per a una pull request.",
+  "cmd.pastebin": "posar text en un pastebin i obtenir un enllaç",
+  "about.pastebin": "Posa text – un log, emkay debug, un fitxer – al pastebin paste.gg i et dona un enllaç per enviar a qui t'ajuda, també al porta-retalls. Primer es neteja com fa issue: el que s'ha dit a Emkay, claus, correus i adreces IP es treuen. Qualsevol amb l'enllaç el pot llegir, així que pregunta abans d'enviar, i desapareix al cap de 7 dies.",
+  "more.pastebin": "-e 1h|1d|7d|30d  desapareix després (per defecte 7d)\n-y              no preguntis (per a scripts)\n--raw           envia'l tal com és, sense netejar\n--list          els que has fet, i quan se'n van\n--delete <link> treure'n un",
+  "pastebin.what": "{lines} línies, {what}.",
+  "pastebin.cleaned": "{n} coses tretes",
+  "pastebin.raw": "sense netejar",
+  "pastebin.ask": "Qualsevol amb l'enllaç el pot llegir – l'envies a paste.gg?",
+  "pastebin.ask_yes": "pastebin pregunta abans d'enviar – afegeix -y per enviar sense preguntar.",
+  "pastebin.sent": "Enviat: {link} (desapareix després de {expire})",
+  "pastebin.on_clipboard": "L'enllaç és al porta-retalls.",
+  "pastebin.failed": "No s'ha pogut enviar: {why}",
+  "pastebin.nothing": "Res a enviar – passa-hi alguna cosa amb |, o dona un fitxer.",
+  "pastebin.no_key": "No hi ha clau per esborrar {link} – només els fets aquí.",
+  "pastebin.deleted": "Esborrat: {link}",
+  "pastebin.none": "No hi ha pastes d'aquí.",
+  "pastebin.goes": "se'n va d'aquí a {left}"
 }

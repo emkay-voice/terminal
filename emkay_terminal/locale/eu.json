@@ -458,5 +458,21 @@
   "check.other": "{detail}",
   "check.yaml": "{detail}",
   "config.broken": "{path}: {why}",
-  "export_workspace": "{name} zure lan-eremuan ere badago karpeta gisa – pull request baterako prest."
+  "export_workspace": "{name} zure lan-eremuan ere badago karpeta gisa – pull request baterako prest.",
+  "cmd.pastebin": "jarri testua pastebin batean eta lortu esteka bat",
+  "about.pastebin": "Testua – log bat, emkay debug, fitxategi bat – paste.gg pastebinean jartzen du eta laguntzen dizunari bidaltzeko esteka ematen dizu, arbelean ere bai. Lehenik garbitzen da, issue-k egiten duen bezala: Emkayri esandakoa, gakoak, posta elektronikoak eta IP helbideak kentzen dira. Esteka duen edonork irakur dezake, beraz bidali aurretik galdetzen du, eta 7 egunen buruan desagertzen da.",
+  "more.pastebin": "-e 1h|1d|7d|30d  gero desagertzen da (lehenetsia 7d)\n-y              ez galdetu (scriptetarako)\n--raw           bidali dagoen bezala, garbitu gabe\n--list          egin dituzunak, eta noiz joaten diren\n--delete <link> kendu bat",
+  "pastebin.what": "{lines} lerro, {what}.",
+  "pastebin.cleaned": "{n} gauza kenduta",
+  "pastebin.raw": "garbitu gabe",
+  "pastebin.ask": "Esteka duen edonork irakur dezake – paste.gg-ra bidali?",
+  "pastebin.ask_yes": "pastebin-ek bidali aurretik galdetzen du – gehitu -y galdetu gabe bidaltzeko.",
+  "pastebin.sent": "Bidalita: {link} ({expire} ondoren desagertzen da)",
+  "pastebin.on_clipboard": "Esteka arbelean dago.",
+  "pastebin.failed": "Ezin izan da bidali: {why}",
+  "pastebin.nothing": "Ez dago ezer bidaltzeko – sartu zerbait | erabiliz, edo eman fitxategi bat.",
+  "pastebin.no_key": "Ez dago {link} ezabatzeko gakorik – hemen egindakoak bakarrik.",
+  "pastebin.deleted": "Ezabatuta: {link}",
+  "pastebin.none": "Ez dago hemengo pasterik.",
+  "pastebin.goes": "{left} barru joango da"
 }

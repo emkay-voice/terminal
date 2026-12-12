@@ -458,5 +458,21 @@
   "check.other": "{detail}",
   "check.yaml": "{detail}",
   "config.broken": "{path}: {why}",
-  "export_workspace": "{name} è anche nel tuo workspace come cartella, pronta per una pull request."
+  "export_workspace": "{name} è anche nel tuo workspace come cartella, pronta per una pull request.",
+  "cmd.pastebin": "mettere testo su un pastebin e avere un link",
+  "about.pastebin": "Mette testo – un log, emkay debug, un file – sul pastebin paste.gg e ti dà un link da mandare a chi ti aiuta, anche negli appunti. Prima viene ripulito come fa issue: ciò che è stato detto a Emkay, chiavi, e-mail e indirizzi IP vengono tolti. Chiunque abbia il link può leggerlo, quindi chiede prima di inviare, e sparisce dopo 7 giorni.",
+  "more.pastebin": "-e 1h|1d|7d|30d  sparisce dopo (predefinito 7d)\n-y              non chiedere (per gli script)\n--raw           invialo così com'è, non ripulito\n--list          quelli che hai fatto, e quando spariscono\n--delete <link> toglierne uno",
+  "pastebin.what": "{lines} righe, {what}.",
+  "pastebin.cleaned": "{n} cose tolte",
+  "pastebin.raw": "non ripulito",
+  "pastebin.ask": "Chiunque abbia il link può leggerlo – inviarlo a paste.gg?",
+  "pastebin.ask_yes": "pastebin chiede prima di inviare – aggiungi -y per inviare senza chiedere.",
+  "pastebin.sent": "Inviato: {link} (sparisce dopo {expire})",
+  "pastebin.on_clipboard": "Il link è negli appunti.",
+  "pastebin.failed": "Impossibile inviarlo: {why}",
+  "pastebin.nothing": "Niente da inviare – passagli qualcosa con |, o dai un file.",
+  "pastebin.no_key": "Nessuna chiave per eliminare {link} – solo quelli fatti qui.",
+  "pastebin.deleted": "Eliminato: {link}",
+  "pastebin.none": "Nessun paste da qui.",
+  "pastebin.goes": "sparisce tra {left}"
 }

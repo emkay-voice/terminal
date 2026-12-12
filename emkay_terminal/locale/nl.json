@@ -458,5 +458,21 @@
   "check.other": "{detail}",
   "check.yaml": "{detail}",
   "config.broken": "{path}: {why}",
-  "export_workspace": "{name} staat ook als map in je workspace – klaar voor een pull request."
+  "export_workspace": "{name} staat ook als map in je workspace – klaar voor een pull request.",
+  "cmd.pastebin": "tekst op een pastebin zetten en een link krijgen",
+  "about.pastebin": "Zet tekst – een log, emkay debug, een bestand – op de pastebin paste.gg en geeft je een link voor wie je helpt, ook op het klembord. Eerst wordt hij opgeschoond zoals issue doet: wat tegen Emkay is gezegd, sleutels, e-mails en IP-adressen gaan eruit. Iedereen met de link kan hem lezen, dus hij vraagt het voor hij verstuurt, en na 7 dagen is hij weer weg.",
+  "more.pastebin": "-e 1h|1d|7d|30d  daarna weer weg (standaard 7d)\n-y              niet vragen (voor scripts)\n--raw           verstuur hem zoals hij is, niet opgeschoond\n--list          die je gemaakt hebt, en wanneer ze verdwijnen\n--delete <link> er een weer weghalen",
+  "pastebin.what": "{lines} regels, {what}.",
+  "pastebin.cleaned": "{n} dingen eruit gehaald",
+  "pastebin.raw": "niet opgeschoond",
+  "pastebin.ask": "Iedereen met de link kan hem lezen – naar paste.gg sturen?",
+  "pastebin.ask_yes": "pastebin vraagt het voor hij verstuurt – voeg -y toe om zonder vragen te versturen.",
+  "pastebin.sent": "Verstuurd: {link} (weg na {expire})",
+  "pastebin.on_clipboard": "De link staat op het klembord.",
+  "pastebin.failed": "Kon hem niet versturen: {why}",
+  "pastebin.nothing": "Niets te versturen – stuur er iets in met |, of geef een bestand.",
+  "pastebin.no_key": "Geen sleutel om {link} te verwijderen – alleen die hier gemaakt zijn.",
+  "pastebin.deleted": "Verwijderd: {link}",
+  "pastebin.none": "Geen pastes van hier.",
+  "pastebin.goes": "weg over {left}"
 }

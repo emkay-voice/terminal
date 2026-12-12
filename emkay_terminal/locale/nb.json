@@ -458,5 +458,21 @@
   "check.other": "{detail}",
   "check.yaml": "{detail}",
   "config.broken": "{path}: {why}",
-  "export_workspace": "{name} ligger også i workspacet ditt som en mappe – klar for en pull request."
+  "export_workspace": "{name} ligger også i workspacet ditt som en mappe – klar for en pull request.",
+  "cmd.pastebin": "legg tekst på en pastebin og få en lenke",
+  "about.pastebin": "Legger tekst – en logg, emkay debug, en fil – på pastebin-en paste.gg og gir deg en lenke å sende til den som hjelper deg, også på utklippstavlen. Den renses først, slik issue gjør: det som er sagt til Emkay, nøkler, e-poster og IP-adresser tas ut. Alle med lenken kan lese den, så den spør før den sender, og den forsvinner igjen etter 7 dager.",
+  "more.pastebin": "-e 1h|1d|7d|30d  forsvinner igjen etter det (standard 7d)\n-y              ikke spør (for skript)\n--raw           send den som den er, ikke renset\n--list          de du har laget, og når de forsvinner\n--delete <link> fjern en igjen",
+  "pastebin.what": "{lines} linjer, {what}.",
+  "pastebin.cleaned": "{n} ting tatt ut",
+  "pastebin.raw": "ikke renset",
+  "pastebin.ask": "Alle med lenken kan lese den – sende den til paste.gg?",
+  "pastebin.ask_yes": "pastebin spør før den sender – legg til -y for å sende uten å spørre.",
+  "pastebin.sent": "Sendt: {link} (forsvinner etter {expire})",
+  "pastebin.on_clipboard": "Lenken ligger på utklippstavlen.",
+  "pastebin.failed": "Kunne ikke sende den: {why}",
+  "pastebin.nothing": "Ingenting å sende – send noe inn med |, eller gi en fil.",
+  "pastebin.no_key": "Ingen nøkkel for å slette {link} – bare de som er laget her kan slettes.",
+  "pastebin.deleted": "Slettet: {link}",
+  "pastebin.none": "Ingen pastes herfra.",
+  "pastebin.goes": "forsvinner om {left}"
 }

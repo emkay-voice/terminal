@@ -185,3 +185,26 @@ def test_emkayrc_runs_at_start(t):
     t.start()
     assert "Ran ~/.emkayrc" in "".join(t.screen_log)
     assert t.env.get("FROM_RC") == "yes" and t.run("hi").strip() == "hi there"
+
+
+def test_clip_sends_osc52_when_the_host_cant(t):
+    import base64
+    put(t, "log.txt", "one\ntwo\n")
+    t.screen_log.clear()
+    out = t.run("cat log.txt | clip")
+    raw = "".join(t.screen_log)
+    assert "\x1b]52;c;" + base64.b64encode(b"one\ntwo\n").decode() + "\x07" in raw
+    assert "Copied 2 lines (8 characters)" in out
+    assert "nothing to copy" in t.run("echo -n | clip")
+
+
+def test_clip_and_paste_through_the_host(t):
+    box = {}
+    t.host.clipboard_write = lambda text: box.update(text=text) or True
+    t.host.clipboard_read = lambda: box.get("text")
+    t.screen_log.clear()
+    t.run("echo hello | clip")
+    assert box["text"] == "hello\n" and "\x1b]52" not in "".join(t.screen_log)
+    assert t.run("paste | tr a-z A-Z").strip() == "HELLO"
+    t.host.clipboard_read = lambda: None
+    assert "can't be read" in t.run("paste")

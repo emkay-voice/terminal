@@ -262,5 +262,13 @@
   "more.sleep": "5 / 1.5 / 2m  sekunder, eller med s, m eller h",
   "cmd.sh": "kör ett skript (cd och export i det stannar inte)",
   "cmd.source": "kör ett skript här (cd, export och alias stannar)",
-  "rc_ran": "Körde {file}"
+  "rc_ran": "Körde {file}",
+  "cmd.clip": "kopiera till urklipp",
+  "cmd.paste": "det som finns i urklipp",
+  "more.clip": "ologs -l error | clip   en logg till urklipp\nclip anteckningar.txt   en fil\nclip -p                 det som finns där (också: paste)\nÖver ssh hamnar det i urklipp på datorn du sitter vid.",
+  "clip.nothing": "clip: inget att kopiera – pipa in något eller ange en fil",
+  "clip.copied": "Kopierade {lines} rader ({chars} tecken) till urklipp.",
+  "clip.too_big": "clip: {chars} tecken är mer än en terminal tar emot – spara det i en fil i stället (> fil)",
+  "clip.cant_read": "paste: urklipp kan inte läsas här",
+  "clip.no_terminal": "clip: det finns ingen terminal att ge det till – det går ner i en pipe"
 }

@@ -262,5 +262,13 @@
   "more.sleep": "5 / 1.5 / 2m  segundos, ou com s, m ou h",
   "cmd.sh": "correr um script (cd e export nele não ficam)",
   "cmd.source": "correr um script aqui (cd, export e alias ficam)",
-  "rc_ran": "Corrido {file}"
+  "rc_ran": "Corrido {file}",
+  "cmd.clip": "copiar para a área de transferência",
+  "cmd.paste": "o que está na área de transferência",
+  "more.clip": "ologs -l error | clip   um registo para a área de transferência\nclip notas.txt          um ficheiro\nclip -p                 o que lá está (também: paste)\nPor ssh vai parar à área de transferência do computador onde estás.",
+  "clip.nothing": "clip: nada para copiar – envia-lhe algo ou indica um ficheiro",
+  "clip.copied": "Copiadas {lines} linhas ({chars} caracteres) para a área de transferência.",
+  "clip.too_big": "clip: {chars} caracteres é mais do que um terminal aceita – guarda num ficheiro (> ficheiro)",
+  "clip.cant_read": "paste: aqui não é possível ler a área de transferência",
+  "clip.no_terminal": "clip: não há terminal a quem o dar – vai por um pipe"
 }

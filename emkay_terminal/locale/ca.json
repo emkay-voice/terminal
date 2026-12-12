@@ -262,5 +262,13 @@
   "more.sleep": "5 / 1.5 / 2m  segons, o amb s, m o h",
   "cmd.sh": "executar un script (cd i export no es queden)",
   "cmd.source": "executar un script aquí (cd, export i alias es queden)",
-  "rc_ran": "Executat {file}"
+  "rc_ran": "Executat {file}",
+  "cmd.clip": "copiar al porta-retalls",
+  "cmd.paste": "el que hi ha al porta-retalls",
+  "more.clip": "ologs -l error | clip   un registre al porta-retalls\nclip notes.txt          un fitxer\nclip -p                 el que hi ha (també: paste)\nPer ssh arriba al porta-retalls de l'equip on seus.",
+  "clip.nothing": "clip: res a copiar – passa-li alguna cosa o anomena un fitxer",
+  "clip.copied": "Copiades {lines} línies ({chars} caràcters) al porta-retalls.",
+  "clip.too_big": "clip: {chars} caràcters és més del que accepta un terminal – desa-ho en un fitxer (> fitxer)",
+  "clip.cant_read": "paste: aquí no es pot llegir el porta-retalls",
+  "clip.no_terminal": "clip: no hi ha cap terminal a qui donar-ho – va per una canonada"
 }

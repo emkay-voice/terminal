@@ -262,5 +262,13 @@
   "more.sleep": "5 / 1.5 / 2m  Sekunden, oder mit s, m oder h",
   "cmd.sh": "ein Skript ausführen (cd und export darin bleiben nicht)",
   "cmd.source": "ein Skript hier ausführen (cd, export und alias bleiben)",
-  "rc_ran": "{file} ausgeführt"
+  "rc_ran": "{file} ausgeführt",
+  "cmd.clip": "in die Zwischenablage kopieren",
+  "cmd.paste": "was in der Zwischenablage ist",
+  "more.clip": "ologs -l error | clip   ein Log in die Zwischenablage\nclip notizen.txt        eine Datei\nclip -p                 was darin ist (auch: paste)\nÜber ssh landet es in der Zwischenablage des Rechners, an dem du sitzt.",
+  "clip.nothing": "clip: nichts zu kopieren – etwas hineinleiten oder eine Datei nennen",
+  "clip.copied": "{lines} Zeilen ({chars} Zeichen) in die Zwischenablage kopiert.",
+  "clip.too_big": "clip: {chars} Zeichen sind mehr, als ein Terminal annimmt – lieber in eine Datei speichern (> Datei)",
+  "clip.cant_read": "paste: die Zwischenablage lässt sich hier nicht lesen",
+  "clip.no_terminal": "clip: es gibt kein Terminal dafür – es geht in eine Pipe"
 }

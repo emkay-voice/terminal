@@ -227,6 +227,47 @@ class Host:
         except (OSError, subprocess.SubprocessError):
             return False
 
+    # -- the clipboard (clip, paste) ----------------------------------------------
+
+    def _clip_tool(self, read: bool):
+        """wl-copy/xclip/xsel on this desktop – not over ssh, where OSC 52 reaches the
+        clipboard of the machine you sit at."""
+        import shutil
+        if os.environ.get("SSH_CONNECTION") or os.environ.get("SSH_TTY"):
+            return None
+        if os.environ.get("WAYLAND_DISPLAY") and shutil.which("wl-paste" if read else "wl-copy"):
+            return ["wl-paste", "--no-newline"] if read else ["wl-copy"]
+        if os.environ.get("DISPLAY"):
+            if shutil.which("xclip"):
+                return ["xclip", "-selection", "clipboard"] + (["-o"] if read else [])
+            if shutil.which("xsel"):
+                return ["xsel", "--clipboard", "--output" if read else "--input"]
+        return None
+
+    def clipboard_write(self, text: str):
+        """True when it's on the clipboard; None: send OSC 52 instead."""
+        import subprocess
+        tool = self._clip_tool(read=False)
+        if not tool:
+            return None
+        try:
+            subprocess.run(tool, input=text.encode("utf-8"), timeout=5, check=True,
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            return True
+        except (OSError, subprocess.SubprocessError):
+            return None
+
+    def clipboard_read(self):
+        """The clipboard's text, or None when it can't be read here."""
+        import subprocess
+        tool = self._clip_tool(read=True)
+        if not tool:
+            return None
+        try:
+            return subprocess.run(tool, capture_output=True, timeout=5, check=True).stdout.decode("utf-8", "replace")
+        except (OSError, subprocess.SubprocessError):
+            return None
+
     # -- time -------------------------------------------------------------------
 
     def every(self, seconds: float, fn):

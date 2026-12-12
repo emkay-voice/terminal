@@ -85,6 +85,12 @@ Aliases are kept between sessions (`alias ll='ls -l'`), and `watch -n 5 emkay st
 
 `download <file>` sends a file to the device you sit at, and `upload [folder]` lets you choose files from it. In Emkay the browser does this. On a real machine the terminal says where the file is, or gives the `scp` line over ssh.
 
+## Installed programs
+
+A program a Python package installs (its console scripts) is a command once the package is installed. Try `pip install ovos-tui-client`, then `ovos-tui`. On a real machine it runs as a program of its own on the terminal's tty. In Emkay, where no programs can be started, it runs in Emkay's own Python. Its output, arguments and exit code still behave as for a program, and its `MessageBusClient()` is Emkay's bus.
+
+A [Textual](https://textual.textualize.io/) app gets the whole window there, with keys, mouse and resizing, like `nano` and `top`.
+
 ## The clipboard
 
 `ologs -l error | clip` puts a log on the clipboard, `clip notes.txt` a file, and `paste` (or `clip -p`) writes out what is on it. `pbcopy`, `xclip` and `pbpaste` work too. On a desktop it uses `wl-copy` or `xclip`. Otherwise, and over ssh, it sends OSC 52, which most terminals understand, so a log from Emkay Home lands on the clipboard of the PC you sit at.

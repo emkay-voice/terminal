@@ -193,6 +193,9 @@ class Session:
         """Keystrokes (or a paste) from the terminal."""
         if self.closed:
             return
+        if getattr(self.fg, "raw", False):   # a Textual app: it reads the sequences itself
+            self.fg.data(data)
+            return
         for k in keys(data):
             if self.fg is not None:
                 if k == "ctrl-c" and isinstance(self.fg, Stream):
@@ -562,6 +565,10 @@ class Session:
         name, rest = args[0], args[1:]
         cmd = REGISTRY.get(name)
         if not cmd:
+            from . import programs                  # an installed program: pip install ovos-tui-client
+            ep = programs.find(name)
+            if ep is not None:
+                return programs.run(ctx, name, ep, rest)
             ctx.err(self.t("not_found", cmd=name))
             # a sentence, not a command: perhaps it was meant for the assistant
             hint = f'ovos-say-to "{" ".join(args)}"' if len(args) > 1 and "ovos-say-to" in REGISTRY else None

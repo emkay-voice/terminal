@@ -46,6 +46,7 @@ def main(argv=None):
     signal.signal(signal.SIGWINCH, lambda *_: session.resize(*shutil.get_terminal_size()))
     fd = sys.stdin.fileno()
     saved = termios.tcgetattr(fd)
+    session.host.tty = (fd, saved)   # an installed program gets it back as it was (terminal#49)
     try:
         tty.setraw(fd)
         session.start()

@@ -125,6 +125,51 @@ class Host:
                 return None
         return self._bus
 
+    def bus_client(self):
+        """What a program run in the terminal gets for `MessageBusClient()` (terminal#49):
+        the client under bus(). Only used where programs run in-process (Emkay)."""
+        b = self.bus()
+        return getattr(b, "client", None) if b is not None else None
+
+    # -- installed programs -------------------------------------------------------
+
+    #: the machine's tty while the terminal has it raw: (fd, its settings before)
+    tty = None
+
+    def run_program(self, ctx, name, ep, args):
+        """Run an installed console script as a program of its own (terminal#49).
+
+        Its exit status – or None where there are no programs to start
+        (Emkay's WebAssembly Python): then it runs in the terminal's own Python.
+        """
+        if sys.platform == "emscripten":
+            return None
+        import subprocess
+        argv = [sys.executable, "-c",
+                "import importlib, sys\n"
+                f"f = importlib.import_module({ep.module!r})\n"
+                f"for a in {(ep.attr or '').split('.')!r}:\n"
+                "    f = getattr(f, a) if a else f\n"
+                f"sys.argv[0] = {name!r}\n"
+                "sys.exit(f())", *args]
+        if self.tty and ctx.tty:
+            import termios
+            fd, before = self.tty
+            raw = termios.tcgetattr(fd)
+            termios.tcsetattr(fd, termios.TCSADRAIN, before)
+            try:
+                return subprocess.call(argv)
+            except KeyboardInterrupt:
+                return 130
+            finally:
+                termios.tcsetattr(fd, termios.TCSADRAIN, raw)
+        p = subprocess.run(argv, input=ctx.stdin or "", capture_output=True, text=True)
+        if p.stdout:
+            ctx.out(p.stdout)
+        if p.stderr:
+            ctx.err(p.stderr)
+        return p.returncode
+
     # -- the logs -----------------------------------------------------------------
 
     def logs(self, lines: int = 200) -> list:

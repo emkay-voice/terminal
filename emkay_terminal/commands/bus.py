@@ -41,7 +41,7 @@ def _watch_line(ctx, m):
     stamp = f"{dim}{time.strftime('%H:%M:%S')}{o} "
     if t == "recognizer_loop:utterance":
         return stamp + f"{a}{ctx.t('bus.heard')}{o} " + " | ".join(d.get("utterances") or [])
-    if t == "speak":
+    if t in ("speak", "ovos.utterance.speak"):   # today's OpenVoiceOS says ovos.utterance.speak
         return stamp + f"{ok}{ctx.t('bus.said')}{o} " + str(d.get("utterance", ""))
     if t.endswith(".intent_handler.start") or t.endswith(":handler.start") or t == "mycroft.skill.handler.start":
         return stamp + f"{warn}{ctx.t('bus.intent')}{o} " + str(d.get("name") or t.rsplit(".", 2)[0])

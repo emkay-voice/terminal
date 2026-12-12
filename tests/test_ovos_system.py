@@ -26,6 +26,10 @@ class FakeBus:
                 self.deliver({"type": "my-skill.test:time.intent_handler.start", "data": {"name": "TimeSkill.handle"}, "context": {}})
                 self.deliver({"type": "speak", "data": {"utterance": "It's ten past five."}, "context": {}})
                 self.deliver({"type": "ovos.utterance.handled", "data": {}, "context": {}})
+            elif "weather" in data["utterances"][0]:
+                # today's OVOS speaks with ovos.utterance.speak
+                self.deliver({"type": "ovos.utterance.speak", "data": {"utterance": "Sunny."}, "context": {}})
+                self.deliver({"type": "ovos.utterance.handled", "data": {}, "context": {}})
             else:
                 self.deliver({"type": "complete_intent_failure", "data": {}, "context": {}})
 
@@ -115,6 +119,7 @@ def test_say_to(term):
     assert "» It's ten past five." in out and "answered by TimeSkill.handle" in out
     assert term.fg is None                      # handled: the prompt is back
     assert "Nothing understood that." in term.run('ovos-say-to "blah"')
+    assert "» Sunny." in term.run('ovos-say-to "what is the weather"')
 
 
 def test_a_sentence_is_offered_to_the_assistant(term):

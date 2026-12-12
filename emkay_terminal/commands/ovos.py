@@ -57,6 +57,10 @@ class _Watch(Stream):
         self._stops = []
 
 
+#: what a skill says: "speak" before, "ovos.utterance.speak" in today's OpenVoiceOS (both are heard)
+SPEAK = ("speak", "ovos.utterance.speak")
+
+
 @command("ovos-say-to", group="ovos", usage='ovos-say-to "sentence"')
 def say_to(ctx, args):
     if not args:
@@ -70,7 +74,7 @@ def say_to(ctx, args):
 
     def on(m, emit, w):
         kind = m["type"]
-        if kind == "speak":
+        if kind in SPEAK:
             emit(f"{a}»{o} {m['data'].get('utterance', '')}\n")
         elif kind.endswith(".intent_handler.start") or kind == "mycroft.skill.handler.start":
             name = m["data"].get("name") or kind.rsplit(".", 2)[0]
@@ -82,7 +86,7 @@ def say_to(ctx, args):
 
     first = lambda: bus.send("recognizer_loop:utterance", {"utterances": [sentence], "lang": lang},
                              {"source": "terminal", "destination": ["skills"]})
-    return _Watch(ctx, bus, on, seconds=20, start=first)
+    return _Watch(ctx, bus, on, seconds=60, start=first)
 
 
 @command("ovos-speak", group="ovos", usage='ovos-speak "text"')

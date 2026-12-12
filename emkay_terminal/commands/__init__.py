@@ -20,11 +20,15 @@ class Command:
     group: str = "other"
     usage: str = ""
     aliases: tuple = ()
+    #: a line for help when the terminal's own words have none (a command from a plugin)
+    help: str = ""
 
 
-def command(name, group="other", usage="", aliases=()):
+def command(name, group="other", usage="", aliases=(), help=""):
+    """Register a command. Skills and plugins use this too, from a module named in
+    their `emkay.terminal.command` entry point (terminal#6)."""
     def wrap(fn):
-        cmd = Command(name, fn, group, usage or name, tuple(aliases))
+        cmd = Command(name, fn, group, usage or name, tuple(aliases), help)
         REGISTRY[name] = cmd
         for a in aliases:
             REGISTRY[a] = cmd
@@ -153,5 +157,39 @@ def options(args, flags="", values="", long=None):
     return opts, rest
 
 
+#: the entry point group skills and plugins add commands with (terminal#6):
+#:   [project.entry-points."emkay.terminal.command"]
+#:   teacher = "ovos_teacher_core.terminal"        # a module that uses @command
+#:   progress = "ovos_teacher_core.terminal:progress"   # or one function, named by the entry point
+GROUP = "emkay.terminal.command"
+_loaded = False
+#: entry points that failed to load: {name: why} (shown by `help --plugins`)
+FAILED = {}
+
+
 def load_builtin():
-    from . import core, edit, emkay, files, git, ovos, pip, system  # noqa: F401  (they register themselves)
+    from . import (bus, core, edit, emkay, files, fun, git, jq, look, net, ovos, pip,  # noqa: F401
+                   system, text, timing)
+    load_plugins()
+
+
+def load_plugins():
+    """Commands from installed packages; built-in ones win a name clash."""
+    global _loaded
+    if _loaded:
+        return
+    _loaded = True
+    from importlib import metadata
+    try:
+        eps = metadata.entry_points(group=GROUP)
+    except TypeError:   # Python < 3.10
+        eps = metadata.entry_points().get(GROUP, [])
+    for ep in eps:
+        try:
+            obj = ep.load()
+        except Exception as e:
+            FAILED[ep.name] = f"{type(e).__name__}: {e}"
+            continue
+        if callable(obj) and ep.name not in REGISTRY and not any(c.fn is obj for c in REGISTRY.values()):
+            REGISTRY[ep.name] = Command(ep.name, obj, "plugins", ep.name, (), (obj.__doc__ or "").strip().split("\n")[0])
+

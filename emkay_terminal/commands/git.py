@@ -13,7 +13,6 @@ import hashlib
 import json
 import os
 import re
-import shutil
 
 from .. import style
 from . import UsageError, command, options

@@ -34,11 +34,15 @@ It is the same terminal everywhere: one Python `Session` that reads keystrokes a
 |---|---|
 | **Files** | `ls` `cd` `pwd` `cat` `less` `nano` (`edit`) `find` `cp` `mv` `rm` `mkdir` `touch` |
 | **git** (over GitHub's API) | `git clone github.com/owner/repo` · `git status` · `git diff` · `git pull` · `git log` |
-| **Text** | `head` `tail [-f]` `grep [-rinvc]` `wc` `diff` `echo` |
+| **Text** | `head` `tail [-f]` `grep [-rinvc]` `wc` `diff` `echo` `sort` `uniq` `cut` `tr` `sed` `nl` `tee` `rev` `column -t` `jq` |
 | **OpenVoiceOS** (as on raspOVOS) | `ovos-say-to "…"` `ovos-speak "…"` `ovos-listen` `ovos-config show/get/set` `ologs [-f] [-l level] [word]` `ls-skills` `ovos-commands` `docs-community` |
 | **What's going on** | `df` `free` (`mem`) `top` `ps` `uptime` `uname` `nproc` `du` `systemctl status` `reboot` `kill <skill>` |
 | **Emkay** | `emkay status` · `emkay skills [load <folder>\|reload <skill>\|enable\|disable]` · `emkay diff` · `emkay reset` · `emkay export` · `pip install/uninstall/list` |
-| **The terminal** | `help` (`ovos-help`) `history` `clear` `exit` |
+| **The bus** | `bus watch` (what was heard, which intent, what was said) · `bus listen [-d] [type…]` (raw JSON, `*` wildcards) · `bus emit <type> '{json}'` |
+| **The net** | `curl [-I] [-o file]` `wget` `ping` (timed over HTTPS) `ip` (`ifconfig`) |
+| **Looking around** | `tree` `stat` `file` `which` (`type`) `date` `cal` `whoami` `hostname` |
+| **The terminal** | `help` (`ovos-help`, `man`) `history` `clear` `exit` `env` `export` `unset` `alias` `unalias` `sleep` `watch` `time` |
+| **Just for fun** | `fortune` `cowsay` (Emkay says it) `sl` |
 
 Pipes and redirection work between them: `cat a.dialog | grep -c hello`, `ls -1 /opt/emkay/skills > skills.txt`, `mkdir x && cd x`. History with ↑, Tab completes commands and paths, Ctrl+C stops `tail -f`.
 
@@ -56,7 +60,27 @@ ovos-say-to "hello"
 
 A browser can't speak git to github.com, so `git` here works like Emkay's *From GitHub*: GitHub's API says which commit and files, the files come from raw.githubusercontent.com, and `.emkay-git` keeps each file's git hash, so `status`, `diff` and `pull` are exact. `pip install ./folder` installs a clean clone from its commit.
 
-Coming: the bus ([#4](https://github.com/emkay-voice/terminal/issues/4)), `nano` and reloading a skill ([#5](https://github.com/emkay-voice/terminal/issues/5)), commands from skills ([#6](https://github.com/emkay-voice/terminal/issues/6)), `python` and `pip` ([#7](https://github.com/emkay-voice/terminal/issues/7)), `df` `free` `top` `ps` ([#8](https://github.com/emkay-voice/terminal/issues/8)) and more everyday commands ([#9](https://github.com/emkay-voice/terminal/issues/9)).
+Aliases are kept between sessions (`alias ll='ls -l'`), and `watch -n 5 emkay status` redraws every 5 seconds.
+
+## Commands from your own package
+
+A skill or plugin can bring its own commands: point an entry point in the `emkay.terminal.command` group at a function `(ctx, args) -> int`. Its first doc line shows in `help` under *From plugins*.
+
+```toml
+[project.entry-points."emkay.terminal.command"]
+weather-debug = "my_skill.terminal:weather_debug"
+```
+
+```python
+def weather_debug(ctx, args):
+    """show what the weather skill last fetched"""
+    ctx.out("…\n")
+    return 0
+```
+
+`ctx.out()` writes (down a pipe too), `ctx.err()` writes to the screen, `ctx.fs` is the terminal's files, `ctx.host.bus()` the bus. A command that fails to load never stops the terminal. To use the terminal's own helpers – its words in 14 languages, `options()` – use `emkay_terminal.commands.command` instead.
+
+Coming: `python`, *Min mappe*, `open` and downloads ([#7](https://github.com/emkay-voice/terminal/issues/7)).
 
 ## The folders
 

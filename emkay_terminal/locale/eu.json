@@ -262,5 +262,13 @@
   "more.sleep": "5 / 1.5 / 2m  segundoak, edo s, m edo h-rekin",
   "cmd.sh": "script bat exekutatu (bertako cd eta export ez dira geratzen)",
   "cmd.source": "script bat hemen exekutatu (cd, export eta alias geratzen dira)",
-  "rc_ran": "{file} exekutatuta"
+  "rc_ran": "{file} exekutatuta",
+  "cmd.clip": "arbelera kopiatu",
+  "cmd.paste": "arbelean dagoena",
+  "more.clip": "ologs -l error | clip   erregistro bat arbelera\nclip oharrak.txt        fitxategi bat\nclip -p                 bertan dagoena (baita: paste)\nssh bidez, eserita zauden makinaren arbelera iristen da.",
+  "clip.nothing": "clip: ez dago ezer kopiatzeko – pasatu zerbait edo eman fitxategi bat",
+  "clip.copied": "{lines} lerro ({chars} karaktere) arbelera kopiatuta.",
+  "clip.too_big": "clip: {chars} karaktere terminal batek onartzen duena baino gehiago da – gorde fitxategi batean (> fitxategia)",
+  "clip.cant_read": "paste: hemen ezin da arbela irakurri",
+  "clip.no_terminal": "clip: ez dago terminalik emateko – hodi batera doa"
 }

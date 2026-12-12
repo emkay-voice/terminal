@@ -262,5 +262,13 @@
   "more.sleep": "5 / 1.5 / 2m  segundos, o con s, m o h",
   "cmd.sh": "ejecutar un script (cd y export en él no se quedan)",
   "cmd.source": "ejecutar un script aquí (cd, export y alias se quedan)",
-  "rc_ran": "Ejecutado {file}"
+  "rc_ran": "Ejecutado {file}",
+  "cmd.clip": "copiar al portapapeles",
+  "cmd.paste": "lo que hay en el portapapeles",
+  "more.clip": "ologs -l error | clip   un registro al portapapeles\nclip notas.txt          un archivo\nclip -p                 lo que hay (también: paste)\nPor ssh llega al portapapeles del equipo donde estás.",
+  "clip.nothing": "clip: nada que copiar – pásale algo o nombra un archivo",
+  "clip.copied": "Copiadas {lines} líneas ({chars} caracteres) al portapapeles.",
+  "clip.too_big": "clip: {chars} caracteres es más de lo que acepta un terminal – guárdalo mejor en un archivo (> archivo)",
+  "clip.cant_read": "paste: aquí no se puede leer el portapapeles",
+  "clip.no_terminal": "clip: no hay terminal a quien dárselo – va por una tubería"
 }

@@ -262,5 +262,13 @@
   "more.sleep": "5 / 1.5 / 2m  seconds, or with s, m or h",
   "cmd.sh": "run a script (cd and export in it don't stay)",
   "cmd.source": "run a script here (cd, export and alias stay)",
-  "rc_ran": "Ran {file}"
+  "rc_ran": "Ran {file}",
+  "cmd.clip": "copy to the clipboard",
+  "cmd.paste": "what is on the clipboard",
+  "more.clip": "ologs -l error | clip   a log onto the clipboard\nclip notes.txt          a file\nclip -p                 what is on it (also: paste)\nOver ssh it lands on the clipboard of the machine you sit at.",
+  "clip.nothing": "clip: nothing to copy – pipe something into it or name a file",
+  "clip.copied": "Copied {lines} lines ({chars} characters) to the clipboard.",
+  "clip.too_big": "clip: {chars} characters is more than a terminal takes – save it to a file instead (> file)",
+  "clip.cant_read": "paste: the clipboard can't be read here",
+  "clip.no_terminal": "clip: there is no terminal to give it to – this goes down a pipe"
 }

@@ -262,5 +262,13 @@
   "more.sleep": "5 / 1.5 / 2m  sekunder, eller med s, m eller h",
   "cmd.sh": "kør et script (cd og export i det bliver ikke)",
   "cmd.source": "kør et script her (cd, export og alias bliver)",
-  "rc_ran": "Kørte {file}"
+  "rc_ran": "Kørte {file}",
+  "cmd.clip": "kopiér til klippebordet",
+  "cmd.paste": "det der er på klippebordet",
+  "more.clip": "ologs -l error | clip   en log på klippebordet\nclip noter.txt          en fil\nclip -p                 det der er på det (også: paste)\nOver ssh havner det på klippebordet på den maskine, du sidder ved.",
+  "clip.nothing": "clip: intet at kopiere – pipe noget ind eller nævn en fil",
+  "clip.copied": "Kopierede {lines} linjer ({chars} tegn) til klippebordet.",
+  "clip.too_big": "clip: {chars} tegn er mere, end en terminal tager imod – gem det i en fil i stedet (> fil)",
+  "clip.cant_read": "paste: klippebordet kan ikke læses her",
+  "clip.no_terminal": "clip: der er ingen terminal at give det til – det går ned i en pipe"
 }

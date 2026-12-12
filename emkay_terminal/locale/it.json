@@ -262,5 +262,13 @@
   "more.sleep": "5 / 1.5 / 2m  secondi, o con s, m o h",
   "cmd.sh": "eseguire uno script (cd ed export dentro non restano)",
   "cmd.source": "eseguire uno script qui (cd, export e alias restano)",
-  "rc_ran": "Eseguito {file}"
+  "rc_ran": "Eseguito {file}",
+  "cmd.clip": "copiare negli appunti",
+  "cmd.paste": "cosa c'è negli appunti",
+  "more.clip": "ologs -l error | clip   un log negli appunti\nclip note.txt           un file\nclip -p                 cosa c'è (anche: paste)\nVia ssh arriva negli appunti del computer davanti a te.",
+  "clip.nothing": "clip: niente da copiare – passagli qualcosa o indica un file",
+  "clip.copied": "Copiate {lines} righe ({chars} caratteri) negli appunti.",
+  "clip.too_big": "clip: {chars} caratteri sono più di quanti un terminale ne accetti – salvalo in un file (> file)",
+  "clip.cant_read": "paste: qui non si possono leggere gli appunti",
+  "clip.no_terminal": "clip: non c'è un terminale a cui darlo – va in una pipe"
 }

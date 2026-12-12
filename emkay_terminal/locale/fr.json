@@ -262,5 +262,13 @@
   "more.sleep": "5 / 1.5 / 2m  secondes, ou avec s, m ou h",
   "cmd.sh": "lancer un script (cd et export dedans ne restent pas)",
   "cmd.source": "lancer un script ici (cd, export et alias restent)",
-  "rc_ran": "{file} lancé"
+  "rc_ran": "{file} lancé",
+  "cmd.clip": "copier dans le presse-papiers",
+  "cmd.paste": "ce qu'il y a dans le presse-papiers",
+  "more.clip": "ologs -l error | clip   un journal dans le presse-papiers\nclip notes.txt          un fichier\nclip -p                 ce qu'il contient (aussi : paste)\nVia ssh, il arrive dans le presse-papiers de la machine devant vous.",
+  "clip.nothing": "clip : rien à copier – envoyez-lui quelque chose ou nommez un fichier",
+  "clip.copied": "{lines} lignes ({chars} caractères) copiées dans le presse-papiers.",
+  "clip.too_big": "clip : {chars} caractères, c'est plus qu'un terminal n'accepte – enregistrez-le plutôt dans un fichier (> fichier)",
+  "clip.cant_read": "paste : le presse-papiers ne peut pas être lu ici",
+  "clip.no_terminal": "clip : il n'y a pas de terminal à qui le donner – cela part dans un tube"
 }

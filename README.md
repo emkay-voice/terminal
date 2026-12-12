@@ -34,7 +34,7 @@ It is the same terminal everywhere: one Python `Session` that reads keystrokes a
 |---|---|
 | **Files** | `ls` `cd` `pwd` `cat` `less` `nano` (`edit`) `find` `cp` `mv` `rm` `mkdir` `touch` |
 | **git** (over GitHub's API) | `git clone github.com/owner/repo` · `git status` · `git diff` · `git pull` · `git log` |
-| **Text** | `head` `tail [-f]` `grep [-rinvc]` `wc` `diff` `echo` `sort` `uniq` `cut` `tr` `sed` `nl` `tee` `rev` `column -t` `jq` |
+| **Text** | `clip` `paste` `head` `tail [-f]` `grep [-rinvc]` `wc` `diff` `echo` `sort` `uniq` `cut` `tr` `sed` `nl` `tee` `rev` `column -t` `jq` |
 | **OpenVoiceOS** (as on raspOVOS) | `ovos-say-to "…"` `ovos-speak "…"` `ovos-listen` `ovos-config show/get/set` `ologs [-f] [-l level] [word]` `ls-skills` `ovos-commands` `docs-community` |
 | **What's going on** | `df` `free` (`mem`) `top` `ps` `uptime` `uname` `nproc` `du` `systemctl status` `reboot` `kill <skill>` |
 | **Emkay** | `emkay status` · `emkay skills [load <folder>\|reload <skill>\|enable\|disable]` · `emkay diff` · `emkay reset` · `emkay export` · `pip install/uninstall/list` |
@@ -63,6 +63,10 @@ A browser can't speak git to github.com, so `git` here works like Emkay's *From 
 `nano` colours what it shows by the kind of file: Python, JSON, YAML, Markdown, shell – and OVOS' own `.dialog` `.intent` `.voc` `.entity`, where `{slots}`, `(a|b)` and `[optional]` stand out. `nano -Y none` turns it off, `-Y python` picks one.
 
 Aliases are kept between sessions (`alias ll='ls -l'`), and `watch -n 5 emkay status` redraws every 5 seconds.
+
+## The clipboard
+
+`ologs -l error | clip` puts a log on the clipboard, `clip notes.txt` a file, and `paste` (or `clip -p`) writes out what is on it. `pbcopy`, `xclip` and `pbpaste` work too. On a desktop it uses `wl-copy` or `xclip`. Otherwise, and over ssh, it sends OSC 52, which most terminals understand, so a log from Emkay Home lands on the clipboard of the PC you sit at.
 
 ## Scripts and ~/.emkayrc
 

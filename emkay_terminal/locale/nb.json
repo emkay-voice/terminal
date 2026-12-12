@@ -262,5 +262,13 @@
   "more.sleep": "5 / 1.5 / 2m  sekunder, eller med s, m eller h",
   "cmd.sh": "kjør et skript (cd og export i det blir ikke)",
   "cmd.source": "kjør et skript her (cd, export og alias blir)",
-  "rc_ran": "Kjørte {file}"
+  "rc_ran": "Kjørte {file}",
+  "cmd.clip": "kopier til utklippstavlen",
+  "cmd.paste": "det som er på utklippstavlen",
+  "more.clip": "ologs -l error | clip   en logg på utklippstavlen\nclip notater.txt        en fil\nclip -p                 det som er på den (også: paste)\nOver ssh havner det på utklippstavlen på maskinen du sitter ved.",
+  "clip.nothing": "clip: ingenting å kopiere – pipe noe inn eller nevn en fil",
+  "clip.copied": "Kopierte {lines} linjer ({chars} tegn) til utklippstavlen.",
+  "clip.too_big": "clip: {chars} tegn er mer enn en terminal tar imot – lagre det i en fil i stedet (> fil)",
+  "clip.cant_read": "paste: utklippstavlen kan ikke leses her",
+  "clip.no_terminal": "clip: det er ingen terminal å gi det til – det går ned i en pipe"
 }

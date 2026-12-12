@@ -262,5 +262,13 @@
   "more.sleep": "5 / 1.5 / 2m  seconden, of met s, m of h",
   "cmd.sh": "een script uitvoeren (cd en export erin blijven niet)",
   "cmd.source": "een script hier uitvoeren (cd, export en alias blijven)",
-  "rc_ran": "{file} uitgevoerd"
+  "rc_ran": "{file} uitgevoerd",
+  "cmd.clip": "naar het klembord kopiëren",
+  "cmd.paste": "wat er op het klembord staat",
+  "more.clip": "ologs -l error | clip   een log naar het klembord\nclip notities.txt       een bestand\nclip -p                 wat erop staat (ook: paste)\nVia ssh komt het op het klembord van de computer waar je zit.",
+  "clip.nothing": "clip: niets te kopiëren – pijp er iets in of noem een bestand",
+  "clip.copied": "{lines} regels ({chars} tekens) naar het klembord gekopieerd.",
+  "clip.too_big": "clip: {chars} tekens is meer dan een terminal aanneemt – bewaar het liever in een bestand (> bestand)",
+  "clip.cant_read": "paste: het klembord kan hier niet gelezen worden",
+  "clip.no_terminal": "clip: er is geen terminal om het aan te geven – het gaat een pijp in"
 }

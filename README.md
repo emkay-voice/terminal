@@ -120,6 +120,23 @@ ologs -l error | discuss -c emkay-help "Wake word doesn't react"
 
 Tab completes arguments too: `issue <Tab>` and `git clone github.com/emkay-voice/<Tab>` know emkay-voice's repos (fetched once a day from GitHub's public API), and `kill <Tab>`, `emkay skills reload <Tab>` and `ovos-commands <Tab>` know the installed skills. A command from a plugin can do the same with `complete=` in `@command`.
 
+## Scripts from a profile, and the other way round
+
+An Emkay started from a profile (`app.emkay.ai/?setup=…`, emkay#325) can bring
+scripts: plain `.sh` files put in `~/scripts/`. The welcome names them – they
+never run by themselves – and says so when they came with a link from
+somewhere else than emkay.ai, so you look at them with `cat` first.
+
+```sh
+sh ~/scripts/routing.sh             # run one – again and again, edit it with nano
+emkay replay -n 3 > repro.sh        # the last three questions as a script
+sh repro.sh                         # … asked again, each one shown by xray
+```
+
+A script can end with `emkay debug --xray | issue "…"`, so what went wrong goes
+straight into an issue – with `repro.sh` attached, whoever picks it up gets the
+same run.
+
 ## What happened with that question? – xray
 
 `xray` is the X-ray for a question, like *What happened?* in Emkay: what was

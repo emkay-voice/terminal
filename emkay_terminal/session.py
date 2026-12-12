@@ -197,6 +197,7 @@ class Session:
         hello = textwrap.wrap(t("hello"), max(30, self.cols - 6))
         self.screen(style.note(hello[0]) + "".join(f"    {line}\n" for line in hello[1:]))
         self.screen(f"  {style.DIM}{t('try')}{style.OFF}\n\n")
+        self._profile_scripts()
         # xray: every question from here on, so the last one can be shown (commands/xray.py)
         try:
             from .commands.xray import Recorder
@@ -214,6 +215,27 @@ class Session:
                 self.screen(style.warn(f"~/{RC_FILE}: {e.strerror or e}"))
             return self._next_pipeline()
         self.redraw()
+
+    def _profile_scripts(self):
+        """Scripts a profile brought along (terminal#63, emkay#325): named in the welcome,
+        never run by themselves. Emkay puts them in ~/scripts with .profile.json beside them:
+        {"name": the profile's name, "trusted": from emkay.ai or not, "source": where from}."""
+        import json
+        t = self.t
+        folder = self.fs.home.rstrip("/") + "/scripts"
+        try:
+            info = json.loads(self.fs.read_text(folder + "/.profile.json"))
+            names = sorted(n for n in self.fs.listdir(folder) if n.endswith(".sh"))
+        except (OSError, ValueError, AttributeError):
+            return
+        if not names:
+            return
+        self.screen(style.note(t("profile_scripts", name=info.get("name") or "?")))
+        for n in names:
+            self.screen(f"    {style.ACCENT}sh ~/scripts/{n}{style.OFF}\n")
+        if not info.get("trusted"):
+            self.screen(style.warn(t("profile_scripts_foreign", source=info.get("source") or "?")))
+        self.screen("\n")
 
     def close(self):
         if self.closed:

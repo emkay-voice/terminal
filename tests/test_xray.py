@@ -88,3 +88,30 @@ def test_debug_trace_file(t):
     assert d[0]["text"] == "[…]" and d[0]["messages"] and "ten past five" not in json.dumps(d)
     t.run("emkay debug --all --trace trace.json")
     assert "what time is it" in open(t.fs.home + "/trace.json").read()
+
+
+def test_replay_makes_a_script_that_asks_again(t):
+    t.host.fake_bus.send("recognizer_loop:utterance", {"utterances": ['say "hi" for $5']})
+    t.host.fake_bus.send("recognizer_loop:utterance", {"utterances": ["what time is it"]})
+    t.run("emkay replay > repro.sh")
+    text = open(t.fs.home + "/repro.sh").read()
+    assert text.startswith("#!/bin/sh") and 'xray "what time is it"' in text and '\\"hi\\"' in text
+    t.screen_log.clear()
+    t.run("sh repro.sh")
+    for _ in range(4):
+        tick(t)
+    out = "".join(t.screen_log)
+    assert 'say "hi" for $5' in out and "ten past five" in out
+
+
+def test_profile_scripts_named_in_the_welcome(term):
+    import os
+    d = term.fs.home + "/scripts"
+    os.makedirs(d, exist_ok=True)
+    open(d + "/routing.sh", "w").write('xray "what time is it"\n')
+    open(d + "/.profile.json", "w").write('{"name": "Review", "trusted": false, "source": "example.org"}')
+    term.screen_log.clear()
+    term.start()
+    out = "".join(term.screen_log)
+    assert "Review" in out and "sh ~/scripts/routing.sh" in out and "example.org" in out
+    assert "ten past five" not in out          # named, never run by itself

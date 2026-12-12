@@ -12,7 +12,7 @@ SUB = ("status", "skills", "diff", "reset", "export")
 def _complete(session, args, word):
     """emkay <Tab>, emkay skills <Tab>, emkay skills reload <Tab>."""
     if not args:
-        return [w for w in ("status", "skills", "diff", "reset", "export", "debug") if w.startswith(word)]
+        return [w for w in ("status", "skills", "diff", "reset", "export", "debug", "replay") if w.startswith(word)]
     if args == ["skills"]:
         return [w for w in ("list", "load", "reload", "enable", "disable") if w.startswith(word)]
     if args[0] in ("export", "diff", "reset") or (args[0] == "skills" and args[1:2] in (["reload"], ["enable"], ["disable"])):
@@ -20,13 +20,13 @@ def _complete(session, args, word):
     return None
 
 
-@command("emkay", group="emkay", complete=_complete, usage="emkay status | debug [--all] [--xray [-n N]] [--trace <file>] | skills [list|load <folder>|reload <skill>|enable|disable] | diff [what] | reset [what] | export <skill>")
+@command("emkay", group="emkay", complete=_complete, usage="emkay status | debug [--all] [--xray [-n N]] [--trace <file>] | replay [-n N] | skills [list|load <folder>|reload <skill>|enable|disable] | diff [what] | reset [what] | export <skill>")
 def emkay(ctx, args):
     if not args:
         args = ["status"]
     sub, rest = args[0], args[1:]
     fn = {"status": _status, "skills": _skills, "diff": _diff, "reset": _reset, "export": _export,
-          "debug": _debug}.get(sub)
+          "debug": _debug, "replay": _replay}.get(sub)
     if not fn:
         raise UsageError(sub)
     return fn(ctx, rest)
@@ -192,6 +192,29 @@ def _debug(ctx, args):
         ctx.fs.write_text(opts["t"], _clean_trace(trace(ctx, n), keep))
         ctx.err(ctx.t("debug.trace_saved", file=opts["t"]) + "\n")
     ctx.err(ctx.t("debug.kept_said") if keep else ctx.t("debug.removed"))
+    return 0
+
+
+def _replay(ctx, args):
+    """emkay replay [-n N] (terminal#63): the last questions as a script – `emkay replay > repro.sh`,
+    then `sh repro.sh` asks them again with xray, here or on someone else's Emkay."""
+    import time
+    from .xray import recorder
+    opts, _ = options(args, values="n")
+    try:
+        n = int(opts.get("n") or 5)
+    except ValueError:
+        raise UsageError("-n")
+    rec = recorder(ctx)
+    turns = [tu for tu in (rec.turns if rec else []) if tu.text][-n:]
+    if not turns:
+        ctx.err(ctx.t("debug.xray_none") + "\n")
+        return 1
+    q = lambda s: '"' + "".join("\\" + c if c in '"\\$`' else c for c in s) + '"'
+    when = time.strftime("%Y-%m-%d %H:%M", time.localtime(turns[0].t0))
+    out = ["#!/bin/sh", f"# {ctx.t('replay.head', when=when)}", f"# {ctx.t('replay.how')}"]
+    out += [f"xray {q(tu.text)}" for tu in turns]
+    ctx.out("\n".join(out) + "\n")
     return 0
 
 

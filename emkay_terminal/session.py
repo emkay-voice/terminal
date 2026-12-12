@@ -555,8 +555,8 @@ class Session:
                 ctx.err(self.t("did_you_mean", hint=hint))
             return 127
         if "--help" in rest or (rest == ["-h"] and not cmd.h_flag):    # ls --help, sort -h
-            from .commands.core import help_
-            return help_(ctx, [name])
+            from .commands.core import short_help
+            return short_help(ctx, name)
         try:
             return cmd.fn(ctx, rest)
         except UsageError as e:

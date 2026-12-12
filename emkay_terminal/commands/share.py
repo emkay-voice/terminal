@@ -16,6 +16,9 @@ from .clip import osc52
 
 ORG = "emkay-voice"
 HOME_REPO = "emkay-voice/emkay"
+#: emkay-voice's discussions are the organisation's (emkay-voice/emkay is their source):
+#: a new one is started there, or GitHub doesn't know the category
+ORG_DISCUSSIONS = {HOME_REPO: f"https://github.com/orgs/{ORG}/discussions/new"}
 #: GitHub only lists categories to signed-in users, so Emkay's come with the terminal
 CATEGORIES = ["emkay-help", "emkay-home-help", "emkay-dev", "ideas", "show-and-tell", "smart-home",
               "store-skills", "teachers", "translations", "plugins-voices", "general", "polls", "announcements"]
@@ -200,7 +203,8 @@ def _go(ctx, args, kind):
         cat = opts.get("c") or ("emkay-home-help" if "home" in str(ctx.host.profile or "").lower() else "emkay-help")
         if repo != HOME_REPO and "c" not in opts:
             cat = "q-a"
-        url, long = _with_body(ctx, f"https://github.com/{repo}/discussions/new",
+        base = ORG_DISCUSSIONS.get(repo, f"https://github.com/{repo}/discussions/new")
+        url, long = _with_body(ctx, base,
                                {"category": cat, "title": title}, body)
     ctx.out(ctx.t("share.where", where=repo) + "\n")
     if long:

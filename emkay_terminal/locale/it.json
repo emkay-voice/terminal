@@ -291,5 +291,17 @@
   "debug.errors": "Errori e avvisi nel log",
   "debug.no_errors": "(nessuno)",
   "debug.kept_said": "Tenuto ciò che è stato detto a Emkay (--all). Leggilo prima di condividerlo.",
-  "debug.removed": "Tolto ciò che è stato detto a Emkay, chiavi, e-mail e indirizzi IP. Leggilo prima di condividerlo."
+  "debug.removed": "Tolto ciò che è stato detto a Emkay, chiavi, e-mail e indirizzi IP. Leggilo prima di condividerlo.",
+  "cmd.python": "un prompt Python nell'OVOS in esecuzione",
+  "more.python": "python                    un prompt (Ctrl+D esce)\npython -c \"print(1+1)\"    eseguire una volta\npython script.py          eseguire un file\nPronti: bus, Message, config, skills, host.",
+  "python.ready": "pronti: {names} · Ctrl+D esce",
+  "cmd.download": "scaricare un file su questo dispositivo",
+  "cmd.upload": "caricare file da questo dispositivo",
+  "transfer.downloaded": "Scaricato {name} ({size}).",
+  "transfer.scp": "Prendilo da dove sei: {cmd}",
+  "transfer.here": "È già su questa macchina: {path}",
+  "transfer.no_upload": "Il caricamento richiede un browser; su questa macchina, copia i file in {path}",
+  "transfer.none": "Nessun file scelto.",
+  "transfer.uploaded": "Caricato {name} ({size}).",
+  "transfer.choose": "Scegli i file…"
 }

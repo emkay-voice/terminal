@@ -291,5 +291,17 @@
   "debug.errors": "Fejl og advarsler i loggen",
   "debug.no_errors": "(ingen)",
   "debug.kept_said": "Beholdt det, der blev sagt til Emkay (--all). Læs det, før du deler det.",
-  "debug.removed": "Tog det ud, der blev sagt til Emkay, nøgler, e-mails og IP-adresser. Læs det, før du deler det."
+  "debug.removed": "Tog det ud, der blev sagt til Emkay, nøgler, e-mails og IP-adresser. Læs det, før du deler det.",
+  "cmd.python": "en Python-prompt i den OVOS, der kører",
+  "more.python": "python                    en prompt (Ctrl+D forlader)\npython -c \"print(1+1)\"    kør én gang\npython script.py          kør en fil\nKlar: bus, Message, config, skills, host.",
+  "python.ready": "klar: {names} · Ctrl+D forlader",
+  "cmd.download": "download en fil til denne enhed",
+  "cmd.upload": "upload filer fra denne enhed",
+  "transfer.downloaded": "Downloadede {name} ({size}).",
+  "transfer.scp": "Hent den, der hvor du sidder: {cmd}",
+  "transfer.here": "Den er allerede på denne maskine: {path}",
+  "transfer.no_upload": "Upload kræver en browser; på denne maskine kan du kopiere filer til {path}",
+  "transfer.none": "Der blev ikke valgt nogen fil.",
+  "transfer.uploaded": "Uploadede {name} ({size}).",
+  "transfer.choose": "Vælg filerne…"
 }

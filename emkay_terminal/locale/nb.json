@@ -291,5 +291,17 @@
   "debug.errors": "Feil og advarsler i loggen",
   "debug.no_errors": "(ingen)",
   "debug.kept_said": "Beholdt det som ble sagt til Emkay (--all). Les det før du deler det.",
-  "debug.removed": "Tok ut det som ble sagt til Emkay, nøkler, e-poster og IP-adresser. Les det før du deler det."
+  "debug.removed": "Tok ut det som ble sagt til Emkay, nøkler, e-poster og IP-adresser. Les det før du deler det.",
+  "cmd.python": "en Python-prompt i OVOS-en som kjører",
+  "more.python": "python                    en prompt (Ctrl+D forlater)\npython -c \"print(1+1)\"    kjør én gang\npython script.py          kjør en fil\nKlar: bus, Message, config, skills, host.",
+  "python.ready": "klar: {names} · Ctrl+D forlater",
+  "cmd.download": "last ned en fil til denne enheten",
+  "cmd.upload": "last opp filer fra denne enheten",
+  "transfer.downloaded": "Lastet ned {name} ({size}).",
+  "transfer.scp": "Hent den der du sitter: {cmd}",
+  "transfer.here": "Den er allerede på denne maskinen: {path}",
+  "transfer.no_upload": "Opplasting krever en nettleser; på denne maskinen kan du kopiere filer til {path}",
+  "transfer.none": "Ingen fil ble valgt.",
+  "transfer.uploaded": "Lastet opp {name} ({size}).",
+  "transfer.choose": "Velg filene…"
 }

@@ -291,5 +291,17 @@
   "debug.errors": "Erros e avisos no registo",
   "debug.no_errors": "(nenhum)",
   "debug.kept_said": "Mantido o que foi dito ao Emkay (--all). Lê antes de partilhar.",
-  "debug.removed": "Retirado o que foi dito ao Emkay, chaves, e-mails e endereços IP. Lê antes de partilhar."
+  "debug.removed": "Retirado o que foi dito ao Emkay, chaves, e-mails e endereços IP. Lê antes de partilhar.",
+  "cmd.python": "um prompt de Python no OVOS que está a correr",
+  "more.python": "python                    um prompt (Ctrl+D sai)\npython -c \"print(1+1)\"    correr uma vez\npython script.py          correr um ficheiro\nProntos: bus, Message, config, skills, host.",
+  "python.ready": "prontos: {names} · Ctrl+D sai",
+  "cmd.download": "transferir um ficheiro para este dispositivo",
+  "cmd.upload": "enviar ficheiros deste dispositivo",
+  "transfer.downloaded": "Transferido {name} ({size}).",
+  "transfer.scp": "Vai buscá-lo de onde estás: {cmd}",
+  "transfer.here": "Já está nesta máquina: {path}",
+  "transfer.no_upload": "Enviar precisa de um navegador; nesta máquina, copia os ficheiros para {path}",
+  "transfer.none": "Nenhum ficheiro escolhido.",
+  "transfer.uploaded": "Enviado {name} ({size}).",
+  "transfer.choose": "Escolhe os ficheiros…"
 }

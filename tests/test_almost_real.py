@@ -143,3 +143,22 @@ def test_journalctl_follows(term):
     assert "a new line" in "".join(term.screen_log)
     term.feed("\x03")
     assert term.fg is None
+
+
+def test_umount_that_takes_a_moment(term):
+    import asyncio
+
+    async def unmount(path):
+        await asyncio.sleep(0)
+        return path == "/mnt/my-skills"
+
+    async def main():
+        term.host.unmount = unmount
+        term.screen_log.clear()
+        term.feed("umount /mnt/my-skills\r")
+        for _ in range(50):
+            await asyncio.sleep(0.01)
+            if term.fg is None:
+                break
+        return ANSI.sub("", "".join(term.screen_log))
+    assert "no longer mounted" in asyncio.run(main())

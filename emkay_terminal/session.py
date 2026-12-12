@@ -14,7 +14,7 @@ from .commands import REGISTRY, App, Stream, UsageError, load_builtin
 from .fs import FS
 from .host import Host
 from .overlay import Overlay
-from .parse import ParseError, Word, parse
+from .parse import ParseError, parse
 from .text import Texts
 
 HISTORY_KEEP = 500
@@ -104,6 +104,7 @@ class Session:
         self.colour = True
         self._tabbed = False
         self._pending = []           # command lines typed (pasted) while one runs
+        self.aliases = self._load_aliases()
 
     # -- screen ----------------------------------------------------------------------
 
@@ -457,6 +458,12 @@ class Session:
     def _call(self, ctx, args):
         if not args:
             return 0
+        if args[0] in self.aliases:                  # alias ll='ls -l'
+            import shlex
+            try:
+                args = shlex.split(self.aliases[args[0]]) + args[1:]
+            except ValueError:
+                pass
         name, rest = args[0], args[1:]
         cmd = REGISTRY.get(name)
         if not cmd:
@@ -475,6 +482,61 @@ class Session:
         except Exception as e:   # a command must never take the terminal down
             ctx.err(f"{name}: {type(e).__name__}: {e}")
             return 1
+
+    def capture(self, line: str) -> str:
+        """Run a line and give back what it writes (watch, time): no prompt, nothing
+        that keeps running – a Stream or an App in it is left out."""
+        out = []
+        try:
+            pipes = parse(line, self.env)
+        except ParseError as e:
+            return self.t("parse_error", near=str(e)) + "\n"
+        for p in pipes:
+            stdin = None
+            for words in p.stages:
+                ctx = Ctx(self, stdin)
+                ctx.tty = False
+                saved, self.screen = self.screen, lambda text: out.append(text)
+                try:
+                    result = self._call(ctx, self._expand(words))
+                finally:
+                    self.screen = saved
+                if isinstance(result, (Stream, App)):
+                    if isinstance(result, Stream):
+                        result.stop()
+                    stdin = ""
+                    break
+                self.captured_status = result if isinstance(result, int) else 0
+                stdin = ctx.text()
+            out.append(stdin or "")
+        return "".join(out)
+
+    # -- aliases -----------------------------------------------------------------------
+
+    @property
+    def _aliases_file(self):
+        return os.path.join(os.path.dirname(self.history_file), "aliases.json") if self.history_file else None
+
+    def _load_aliases(self):
+        import json
+        if not self._aliases_file:
+            return {}
+        try:
+            with open(self._aliases_file, encoding="utf-8") as f:
+                return dict(json.load(f))
+        except (OSError, ValueError):
+            return {}
+
+    def save_aliases(self):
+        import json
+        if not self._aliases_file:
+            return
+        try:
+            os.makedirs(os.path.dirname(self._aliases_file), exist_ok=True)
+            with open(self._aliases_file, "w", encoding="utf-8") as f:
+                json.dump(self.aliases, f, indent=1)
+        except OSError:
+            pass
 
     # -- history -------------------------------------------------------------------------
 

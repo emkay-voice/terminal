@@ -176,7 +176,7 @@ class Host:
             pass
         u = platform.uname()
         return {"platform": f"{u.system} {u.release} {u.machine}", "node": u.node,
-                "cores": os.cpu_count() or 1, "memory": mem, "storage": _disks()}
+                "cores": os.cpu_count() or 1, "memory": mem, "storage": _disks(), "addresses": _addresses()}
 
     def processes(self) -> list:
         """[{pid, name, what, since}] for ps: the OVOS processes on this machine."""
@@ -286,6 +286,17 @@ def _pid_start(proc: str):
         return time.time() - boot + ticks / os.sysconf("SC_CLK_TCK")
     except (OSError, ValueError, IndexError):
         return None
+
+
+def _addresses() -> list:
+    """This machine's address on the local network (the one it would go out by)."""
+    import socket
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+            s.connect(("192.0.2.1", 9))          # nothing is sent; it only picks the route
+            return [s.getsockname()[0]]
+    except OSError:
+        return []
 
 
 def _disks() -> list:

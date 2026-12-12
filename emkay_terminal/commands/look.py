@@ -175,7 +175,9 @@ def whoami(ctx, args):
 
 @command("hostname", group="system")
 def hostname(ctx, args):
-    ctx.out(ctx.host.name + "\n")
+    import platform
+    from .. import sysfiles
+    ctx.out((sysfiles.hostname(ctx.host) if sysfiles.here(ctx.host) else platform.node()) + "\n")   # as uname -n
     return 0
 
 

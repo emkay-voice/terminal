@@ -91,7 +91,8 @@ def test_looking_around(t):
     assert "terminal command" in term.run("which ls")
     assert term.run("date +%Y").strip().isdigit()
     assert "Mo Tu We" in term.run("cal 12 2026")
-    assert term.run("hostname").strip() == "test"
+    import platform
+    assert term.run("hostname").strip() == platform.node()       # as uname -n on a real machine
     term.run("export GREETING=hi")
     assert term.run("echo $GREETING").strip() == "hi"
     term.run("unset GREETING")

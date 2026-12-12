@@ -134,3 +134,16 @@ def test_a_script_over_many_lines(term):
     term.run("case 6 in")
     term.run("6) echo six ;;")
     assert lines(term.run("esac")) == ["six"]
+
+
+def test_functions_inside_substitution(term):
+    term.run("add() { echo $(( $1 + $2 )); }")
+    assert lines(term.run('echo "[$(add 20 22)] [$#]"')) == ["[42] [0]"]
+    assert lines(term.run("for i in 1 2; do echo $(add $i 10); done")) == ["11", "12"]
+
+
+def test_the_selftest_script(term):
+    from pathlib import Path
+    (term.tmp / "selftest.sh").write_text((Path(__file__).parent.parent / "examples" / "selftest.sh").read_text())
+    out = term.run("sh selftest.sh")
+    assert "0 failed" in out and "✗" not in out, out

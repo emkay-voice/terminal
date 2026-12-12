@@ -121,10 +121,14 @@ def test_a_textual_app_runs_full_screen_and_quits():
         BINDINGS = [("q", "quit_with_code", "Quit")]
 
         def compose(self):
-            yield Static("Hello from Textual")
+            yield Static("…")
 
         def action_quit_with_code(self):
             self.exit(return_code=4)
+
+        def on_mount(self):
+            # Emkay: a thread worker's body runs on the app's own thread
+            self.call_from_thread(self.query_one(Static).update, "Hello from Textual")
 
     def prog():
         Hello().run()

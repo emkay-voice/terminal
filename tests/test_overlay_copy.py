@@ -82,8 +82,8 @@ def test_copy_of_an_old_version_goes(tmp_path, monkeypatch):
 def test_owner_without_reading_every_package(tmp_path):
     # in a browser, reading every package's file list takes minutes: the package
     # named like the folder is looked at first
-    import pyte
+    import pluggy
     ov = Overlay(store=str(tmp_path))
     ov._packages = lambda: (_ for _ in ()).throw(AssertionError("read every package"))
-    package, _, _, path = ov.owner(pyte.__file__)
-    assert package.lower() == "pyte" and path.startswith("pyte" + os.sep)
+    package, _, _, path = ov.owner(pluggy.__file__)
+    assert package.lower() == "pluggy" and path.startswith("pluggy" + os.sep)

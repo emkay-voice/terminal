@@ -18,7 +18,7 @@ import platform
 import sys
 import threading
 import time
-from importlib import metadata, util
+from importlib import machinery, metadata, util
 
 #: Entry point groups OVOS skills are found under (new and old name).
 SKILL_GROUPS = ("opm.skill", "ovos.plugin.skill")
@@ -338,7 +338,9 @@ def _module_dir(module: str):
     """The folder a module lives in, without importing it (a skill isn't loaded twice)."""
     top = module.split(".")[0]
     try:
-        spec = util.find_spec(top)
+        # sys.path afresh: a skill copied to the overlay is found in its copy, even
+        # when the module was imported from where it was installed
+        spec = machinery.PathFinder.find_spec(top) or util.find_spec(top)
     except (ImportError, ValueError):
         return None
     if not spec:

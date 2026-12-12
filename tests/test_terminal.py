@@ -258,3 +258,21 @@ def test_every_command_has_a_page():
     names = {c.name for c in REGISTRY.values() if c.group != "plugins"}
     assert sorted(n for n in names if "about." + n not in en) == []
     assert sorted(n for n in names if n not in EXAMPLES) == []
+
+
+def test_export_into_an_editors_workspace(term):
+    import io
+    import zipfile
+    got = {}
+    term.host.export = lambda name, data: got.update(name=name, data=data) or True
+    out = term.run("emkay export my-skill.test")
+    assert "in your workspace too" in out
+    names = zipfile.ZipFile(io.BytesIO(got["data"])).namelist()
+    assert got["name"] == "my-skill.test" and "my-skill.test/locale/en-us/hello.dialog" in names
+
+
+def test_nano_opens_in_an_editor_when_there_is_one(term):
+    opened = []
+    term.host.edit = lambda path: opened.append(path) or True
+    term.run("nano notes.txt")
+    assert opened and opened[0].endswith("/notes.txt") and term.fg is None

@@ -132,7 +132,7 @@ class Session:
     def start(self):
         """The welcome – Emkay's little face, as in the installer – and the first prompt."""
         t = self.t
-        self.screen(style.banner(t))
+        self.screen(style.banner(t, getattr(self.host, "title", "E M K A Y   T E R M I N A L"), getattr(self.host, "face", True)))
         bits = [self.host.version()]
         if self.host.profile:
             bits.append(t("profile", profile=self.host.profile))
@@ -460,7 +460,8 @@ class Session:
         cmd = REGISTRY.get(name)
         if not cmd:
             ctx.err(self.t("not_found", cmd=name))
-            hint = self.host.did_you_mean(" ".join(args)) if hasattr(self.host, "did_you_mean") else None
+            # a sentence, not a command: perhaps it was meant for the assistant
+            hint = f'ovos-say-to "{" ".join(args)}"' if len(args) > 1 and "ovos-say-to" in REGISTRY else None
             if hint:
                 ctx.err(self.t("did_you_mean", hint=hint))
             return 127

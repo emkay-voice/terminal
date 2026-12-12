@@ -15,8 +15,12 @@ import os
 import posixpath
 import shutil
 
-SKILLS = "/opt/emkay/skills"
-_VIRTUAL_DIRS = {"/opt": ["emkay"], "/opt/emkay": ["skills"]}
+def _virtual_dirs(skills: str) -> dict:
+    """The folders above the skills folder: /opt/emkay/skills -> {"/opt": ["emkay"], "/opt/emkay": ["skills"]}."""
+    out, parts = {}, skills.strip("/").split("/")
+    for i in range(1, len(parts)):
+        out["/" + "/".join(parts[:i])] = [parts[i]]
+    return out
 
 
 class FS:
@@ -26,6 +30,9 @@ class FS:
         self.home = os.path.expanduser("~")
         self.cwd = self.home
         self._skills = None
+        #: the made-up folder with every skill's folder (the Host names it, terminal#12)
+        self.SKILLS = getattr(host, "skills_folder", "/opt/emkay/skills").rstrip("/")
+        self._VIRTUAL_DIRS = _virtual_dirs(self.SKILLS)
 
     # -- names --------------------------------------------------------------------
 
@@ -60,10 +67,10 @@ class FS:
     def real(self, vpath: str) -> str:
         """The file behind a virtual path (None for the made-up folders themselves)."""
         vpath = self.abs(vpath)
-        if vpath in _VIRTUAL_DIRS or vpath == SKILLS:
+        if vpath in self._VIRTUAL_DIRS or vpath == self.SKILLS:
             return None
-        if vpath.startswith(SKILLS + "/"):
-            rest = vpath[len(SKILLS) + 1:].split("/", 1)
+        if vpath.startswith(self.SKILLS + "/"):
+            rest = vpath[len(self.SKILLS) + 1:].split("/", 1)
             folder = self.skills().get(rest[0])
             if not folder:
                 return os.path.join("/nonexistent-skill", rest[0])
@@ -74,28 +81,29 @@ class FS:
 
     def exists(self, vpath: str) -> bool:
         vpath = self.abs(vpath)
-        if vpath in _VIRTUAL_DIRS or vpath == SKILLS:
+        if vpath in self._VIRTUAL_DIRS or vpath == self.SKILLS:
             return True
         return os.path.lexists(self.real(vpath))
 
     def isdir(self, vpath: str) -> bool:
         vpath = self.abs(vpath)
-        if vpath in _VIRTUAL_DIRS or vpath == SKILLS:
+        if vpath in self._VIRTUAL_DIRS or vpath == self.SKILLS:
             return True
         return os.path.isdir(self.real(vpath))
 
     def listdir(self, vpath: str) -> list:
         vpath = self.abs(vpath)
-        if vpath == SKILLS:
+        if vpath == self.SKILLS:
             return sorted(self.skills())
-        if vpath in _VIRTUAL_DIRS:
-            return list(_VIRTUAL_DIRS[vpath])
-        names = os.listdir(self.real(vpath))
-        if vpath == "/" and "opt" not in names:
-            names.append("opt")
-        if vpath == "/opt" and "emkay" not in names:
-            names.append("emkay")
-        return sorted(names)
+        names = []
+        if vpath in self._VIRTUAL_DIRS:
+            if os.path.isdir(vpath):     # a real /opt: what is in it, and the made-up folder
+                names = os.listdir(vpath)
+        else:
+            names = os.listdir(self.real(vpath))
+        top = self.SKILLS.strip("/").split("/")[0]
+        extra = self._VIRTUAL_DIRS.get(vpath, []) + ([top] if vpath == "/" else [])
+        return sorted(set(names) | set(extra))
 
     def stat(self, vpath: str):
         real = self.real(vpath)
@@ -103,7 +111,7 @@ class FS:
 
     def is_virtual(self, vpath: str) -> bool:
         vpath = self.abs(vpath)
-        return vpath in _VIRTUAL_DIRS or vpath == SKILLS
+        return vpath in self._VIRTUAL_DIRS or vpath == self.SKILLS
 
     # -- reading and writing --------------------------------------------------------
 

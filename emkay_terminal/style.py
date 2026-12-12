@@ -9,9 +9,11 @@ BOLD = "\x1b[1m"
 OFF = "\x1b[0m"
 
 
-def banner(t, title: str = "E M K A Y   T E R M I N A L") -> str:
-    """The little Emkay face, with the title and the tagline beside it."""
+def banner(t, title: str = "E M K A Y   T E R M I N A L", face: bool = True) -> str:
+    """The little Emkay face, with the title and the tagline beside it (the Host says which, terminal#12)."""
     a, o = ACCENT, OFF
+    if not face:
+        return f"\n  {BOLD}{title}{o}\n  {DIM}{t('tagline')}{o}\n\n"
     return (
         "\n"
         f"  {a}╭─────────╮{o}\n"

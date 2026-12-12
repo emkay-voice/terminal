@@ -3,7 +3,7 @@ from .. import style
 from . import REGISTRY, command
 
 #: The order help shows the groups in.
-GROUPS = ["files", "text", "ovos", "bus", "emkay", "terminal", "other"]
+GROUPS = ["files", "text", "ovos", "bus", "system", "emkay", "terminal", "other"]
 
 
 @command("help", group="terminal", usage="help [command]", aliases=("ovos-help",))

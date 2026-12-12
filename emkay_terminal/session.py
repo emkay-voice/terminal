@@ -151,6 +151,14 @@ class Session:
         hello = textwrap.wrap(t("hello"), max(30, self.cols - 6))
         self.screen(style.note(hello[0]) + "".join(f"    {line}\n" for line in hello[1:]))
         self.screen(f"  {style.DIM}{t('try')}{style.OFF}\n\n")
+        # xray: every question from here on, so the last one can be shown (commands/xray.py)
+        try:
+            from .commands.xray import Recorder
+            bus = self.host.bus()
+            if bus is not None and getattr(self, "xray", None) is None:
+                self.xray = Recorder(bus)
+        except Exception:
+            pass
         rc = self.fs.home.rstrip("/") + "/" + RC_FILE
         if self.rc and self.fs.exists(rc):
             self.screen(style.note(t("rc_ran", file="~/" + RC_FILE)) + "\n")

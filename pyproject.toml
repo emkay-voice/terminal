@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "emkay-terminal"
-version = "0.1.0a17"
+version = "0.1.0a18"
 description = "A terminal into the Emkay (or any OpenVoiceOS) that's running: files, logs, OVOS' own tools and the bus. Part of Emkay Dev, works on any OpenVoiceOS."
 readme = "README.md"
 license = {text = "Apache-2.0"}
@@ -27,6 +27,8 @@ dependencies = []
 test = ["pytest"]
 # pictures of the terminal for the manual: python -m emkay_terminal.docs shot …
 docs = ["pyte"]
+# xray why / xray test judge with the same rules as the routing test in Emkay
+xray = ["ovos-routing-judge>=0.0.7"]
 
 [project.scripts]
 emkay-terminal = "emkay_terminal.cli:main"

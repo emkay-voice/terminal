@@ -1,0 +1,71 @@
+"""xray (#36): what happened with a question."""
+import json
+
+import pytest
+
+from test_ovos_system import term  # noqa: F401 – the fixture
+
+from emkay_terminal.commands import xray as X
+
+
+@pytest.fixture
+def t(term, monkeypatch):
+    monkeypatch.setattr(X, "QUIET", 0)
+    run = term.run
+    term.run = lambda line: run(line).rsplit("\remkay@", 1)[0]
+    term.start()
+    return term
+
+
+def tick(t):
+    for fn in list(t.host.timers):
+        fn()
+
+
+def test_ask_and_see(t):
+    t.screen_log.clear()
+    t.run('xray "what time is it"')
+    tick(t)
+    out = "".join(t.screen_log)
+    assert "what time is it" in out and "my-skill.test" in out and "ten past five" in out
+    assert t.fg is None
+
+
+def test_the_last_question_and_json(t):
+    t.host.fake_bus.send("recognizer_loop:utterance", {"utterances": ["what time is it"]})
+    out = t.run("xray")
+    assert "what time is it" in out and "It's ten past five." in out
+    d = json.loads(t.run("xray --json").strip())
+    assert d["text"] == "what time is it" and d["taker"].startswith("my-skill.test")
+
+
+def test_nobody_understood(t):
+    t.host.fake_bus.send("recognizer_loop:utterance", {"utterances": ["blorp"]})
+    assert "nobody" in t.run("xray").lower()
+
+
+def test_why_my_skill_didnt(t):
+    t.screen_log.clear()
+    t.run('xray why "blorp" my-skill.test')
+    tick(t)
+    out = "".join(t.screen_log)
+    assert "Nobody took it" in out
+    t.screen_log.clear()
+    t.run('why "what time is it" my-skill.test')
+    tick(t)
+    assert "my-skill.test took it" in "".join(t.screen_log)
+
+
+def test_a_list_through_a_pipe(t):
+    with open(t.fs.home + "/s.txt", "w") as f:
+        f.write("what time is it\nblorp\n")
+    t.screen_log.clear()
+    t.run("cat s.txt | xray")
+    tick(t)
+    tick(t)
+    out = "".join(t.screen_log)
+    assert "what time is it\tmy-skill.test" in out and "blorp\t—\tunhandled" in out
+
+
+def test_man_xray_explains_the_pipeline(t):
+    assert "fallbacks" in t.run("man xray")

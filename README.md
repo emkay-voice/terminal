@@ -123,6 +123,13 @@ xray | issue                # straight into an issue
 `why` and `test` use [ovos-routing-judge](https://github.com/emkay-voice/ovos-routing-judge)
 when it is installed – the same judge as the routing test in Emkay.
 
+## A link to a log – pastebin
+
+`emkay debug | pastebin` puts the text on [paste.gg](https://paste.gg) and gives you a link for whoever
+helps you – on the clipboard too. It is cleaned first, as `issue` does, it asks before it sends
+(anyone with the link can read it), and it is gone again after 7 days (`-e 1h|1d|7d|30d`).
+`pastebin --list` shows yours, `pastebin --delete <link>` takes one away.
+
 ## Scripts and ~/.emkayrc
 
 A script is the terminal's own commands, a line at a time: pipes, `>` `>>`, `&&`, `;`, `$VARIABLES`, `$1 … $@ $#` and `#` comments.

@@ -458,5 +458,21 @@
   "check.other": "{detail}",
   "check.yaml": "{detail}",
   "config.broken": "{path}: {why}",
-  "export_workspace": "{name} ist auch als Ordner in deinem Workspace – bereit für einen Pull Request."
+  "export_workspace": "{name} ist auch als Ordner in deinem Workspace – bereit für einen Pull Request.",
+  "cmd.pastebin": "Text auf einen Pastebin legen und einen Link bekommen",
+  "about.pastebin": "Legt Text – ein Log, emkay debug, eine Datei – auf den Pastebin paste.gg und gibt dir einen Link für den, der dir hilft, auch in der Zwischenablage. Vorher wird er bereinigt wie bei issue: was zu Emkay gesagt wurde, Schlüssel, E-Mails und IP-Adressen werden entfernt. Jeder mit dem Link kann ihn lesen, daher fragt er vor dem Senden, und nach 7 Tagen ist er wieder weg.",
+  "more.pastebin": "-e 1h|1d|7d|30d  danach wieder weg (Standard 7d)\n-y              nicht fragen (für Skripte)\n--raw           so senden, wie er ist, nicht bereinigt\n--list          die du gemacht hast, und wann sie gehen\n--delete <link> einen wieder entfernen",
+  "pastebin.what": "{lines} Zeilen, {what}.",
+  "pastebin.cleaned": "{n} Dinge entfernt",
+  "pastebin.raw": "nicht bereinigt",
+  "pastebin.ask": "Jeder mit dem Link kann ihn lesen – an paste.gg senden?",
+  "pastebin.ask_yes": "pastebin fragt vor dem Senden – füge -y hinzu, um ohne Frage zu senden.",
+  "pastebin.sent": "Gesendet: {link} (weg nach {expire})",
+  "pastebin.on_clipboard": "Der Link ist in der Zwischenablage.",
+  "pastebin.failed": "Konnte nicht senden: {why}",
+  "pastebin.nothing": "Nichts zu senden – gib etwas mit | hinein oder nenne eine Datei.",
+  "pastebin.no_key": "Kein Schlüssel, um {link} zu löschen – nur hier gemachte gehen.",
+  "pastebin.deleted": "Gelöscht: {link}",
+  "pastebin.none": "Keine Pastes von hier.",
+  "pastebin.goes": "weg in {left}"
 }

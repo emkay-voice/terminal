@@ -100,6 +100,8 @@ EXAMPLES = {
     "xray": ['xray "what time is it"', "xray", "xray -n 5", 'xray why "hello" ovos-skill-hello-example.emkay-voice',
              "xray test ovos-skill-hello-example.emkay-voice", "cat sentences.txt | xray", "xray | issue"],
     "why": ['why "hello" ovos-skill-hello-example.emkay-voice'],
+    "pastebin": ["emkay debug | pastebin", "ologs -l error | pastebin -e 1d", "pastebin notes.txt",
+                 "pastebin --list", "pastebin --delete https://paste.gg/p/anonymous/…"],
 }
 
 SEE_ALSO = {
@@ -115,5 +117,5 @@ SEE_ALSO = {
     "help": ["man"], "man": ["help"], "alias": ["unalias", "source"], "sh": ["source", "autostart"],
     "source": ["sh", "alias"], "autostart": ["sh", "ologs"], "watch": ["sleep", "time"],
     "export": ["env", "unset"], "download": ["upload", "mount"], "upload": ["download", "mount"],
-    "mount": ["ls", "cd"], "xray": ["ovos-say-to", "bus", "ologs", "issue"], "why": ["xray"], "curl": ["wget", "open"], "wget": ["curl"],
+    "mount": ["ls", "cd"], "xray": ["ovos-say-to", "bus", "ologs", "issue"], "why": ["xray"], "pastebin": ["issue", "discuss", "clip", "ologs"], "curl": ["wget", "open"], "wget": ["curl"],
 }

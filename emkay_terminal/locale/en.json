@@ -458,5 +458,21 @@
   "check.other": "{detail}",
   "check.yaml": "{detail}",
   "config.broken": "{path}: {why}",
-  "export_workspace": "{name} is in your workspace too, as a folder – ready for a pull request."
+  "export_workspace": "{name} is in your workspace too, as a folder – ready for a pull request.",
+  "cmd.pastebin": "put text on a pastebin and get a link",
+  "about.pastebin": "Puts text – a log, emkay debug, a file – on the pastebin paste.gg and gives you a link to send to whoever helps you, on the clipboard too. It is cleaned first, as issue does: what was said to Emkay, keys, e-mails and IP addresses are taken out. Anyone with the link can read it, so it asks before it sends, and it is gone again after 7 days.",
+  "more.pastebin": "-e 1h|1d|7d|30d  gone again after that (default 7d)\n-y              don't ask (for scripts)\n--raw           send it as it is, not cleaned\n--list          the ones you made, and when they go\n--delete <link> take one away again",
+  "pastebin.what": "{lines} lines, {what}.",
+  "pastebin.cleaned": "{n} things taken out",
+  "pastebin.raw": "not cleaned",
+  "pastebin.ask": "Anyone with the link can read it – send it to paste.gg?",
+  "pastebin.ask_yes": "pastebin asks before it sends – add -y to send without asking.",
+  "pastebin.sent": "Sent: {link} (gone after {expire})",
+  "pastebin.on_clipboard": "The link is on the clipboard.",
+  "pastebin.failed": "Couldn't send it: {why}",
+  "pastebin.nothing": "Nothing to send – pipe something into it, or give a file.",
+  "pastebin.no_key": "No key to delete {link} – only ones made here can be.",
+  "pastebin.deleted": "Deleted: {link}",
+  "pastebin.none": "No pastes from here.",
+  "pastebin.goes": "goes in {left}"
 }

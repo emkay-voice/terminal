@@ -458,5 +458,21 @@
   "check.other": "{detail}",
   "check.yaml": "{detail}",
   "config.broken": "{path}: {why}",
-  "export_workspace": "{name} também está no seu workspace como pasta, pronta para um pull request."
+  "export_workspace": "{name} também está no seu workspace como pasta, pronta para um pull request.",
+  "cmd.pastebin": "colocar texto num pastebin e receber um link",
+  "about.pastebin": "Coloca texto – um log, emkay debug, um arquivo – no pastebin paste.gg e te dá um link para mandar para quem te ajuda, também na área de transferência. Antes ele é limpo como o issue faz: o que foi dito ao Emkay, chaves, e-mails e endereços IP são tirados. Qualquer pessoa com o link pode ler, então ele pergunta antes de enviar, e some depois de 7 dias.",
+  "more.pastebin": "-e 1h|1d|7d|30d  some depois disso (padrão 7d)\n-y              não perguntar (para scripts)\n--raw           enviar como está, sem limpar\n--list          os que você fez, e quando somem\n--delete <link> tirar um",
+  "pastebin.what": "{lines} linhas, {what}.",
+  "pastebin.cleaned": "{n} coisas tiradas",
+  "pastebin.raw": "sem limpar",
+  "pastebin.ask": "Qualquer pessoa com o link pode ler – enviar para o paste.gg?",
+  "pastebin.ask_yes": "o pastebin pergunta antes de enviar – adicione -y para enviar sem perguntar.",
+  "pastebin.sent": "Enviado: {link} (some depois de {expire})",
+  "pastebin.on_clipboard": "O link está na área de transferência.",
+  "pastebin.failed": "Não deu para enviar: {why}",
+  "pastebin.nothing": "Nada para enviar – passe algo com |, ou dê um arquivo.",
+  "pastebin.no_key": "Sem chave para apagar {link} – só os feitos aqui.",
+  "pastebin.deleted": "Apagado: {link}",
+  "pastebin.none": "Nenhum paste daqui.",
+  "pastebin.goes": "some em {left}"
 }

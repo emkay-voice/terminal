@@ -458,5 +458,21 @@
   "check.other": "{detail}",
   "check.yaml": "{detail}",
   "config.broken": "{path}: {why}",
-  "export_workspace": "{name} est aussi dans votre espace de travail, en dossier – prêt pour une pull request."
+  "export_workspace": "{name} est aussi dans votre espace de travail, en dossier – prêt pour une pull request.",
+  "cmd.pastebin": "mettre du texte sur un pastebin et obtenir un lien",
+  "about.pastebin": "Met du texte – un log, emkay debug, un fichier – sur le pastebin paste.gg et vous donne un lien à envoyer à qui vous aide, aussi dans le presse-papiers. Il est d'abord nettoyé comme le fait issue : ce qui a été dit à Emkay, les clés, les e-mails et les adresses IP sont retirés. Toute personne ayant le lien peut le lire, donc il demande avant d'envoyer, et il disparaît après 7 jours.",
+  "more.pastebin": "-e 1h|1d|7d|30d  disparaît ensuite (7d par défaut)\n-y              ne pas demander (pour les scripts)\n--raw           l'envoyer tel quel, non nettoyé\n--list          ceux que vous avez faits, et quand ils partent\n--delete <link> en retirer un",
+  "pastebin.what": "{lines} lignes, {what}.",
+  "pastebin.cleaned": "{n} éléments retirés",
+  "pastebin.raw": "non nettoyé",
+  "pastebin.ask": "Toute personne ayant le lien peut le lire – l'envoyer à paste.gg ?",
+  "pastebin.ask_yes": "pastebin demande avant d'envoyer – ajoutez -y pour envoyer sans demander.",
+  "pastebin.sent": "Envoyé : {link} (disparaît après {expire})",
+  "pastebin.on_clipboard": "Le lien est dans le presse-papiers.",
+  "pastebin.failed": "Impossible de l'envoyer : {why}",
+  "pastebin.nothing": "Rien à envoyer – envoyez-lui quelque chose avec |, ou donnez un fichier.",
+  "pastebin.no_key": "Pas de clé pour supprimer {link} – seuls ceux faits ici peuvent l'être.",
+  "pastebin.deleted": "Supprimé : {link}",
+  "pastebin.none": "Aucun paste d'ici.",
+  "pastebin.goes": "part dans {left}"
 }

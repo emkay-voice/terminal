@@ -458,5 +458,21 @@
   "check.other": "{detail}",
   "check.yaml": "{detail}",
   "config.broken": "{path}: {why}",
-  "export_workspace": "{name} tamén está no teu espazo de traballo como cartafol, lista para unha pull request."
+  "export_workspace": "{name} tamén está no teu espazo de traballo como cartafol, lista para unha pull request.",
+  "cmd.pastebin": "poñer texto nun pastebin e obter unha ligazón",
+  "about.pastebin": "Pon texto – un log, emkay debug, un ficheiro – no pastebin paste.gg e dáche unha ligazón para enviar a quen te axuda, tamén no portapapeis. Primeiro límpase como fai issue: o que se lle dixo a Emkay, chaves, correos e enderezos IP quítanse. Calquera coa ligazón pode lelo, así que pregunta antes de enviar, e desaparece aos 7 días.",
+  "more.pastebin": "-e 1h|1d|7d|30d  desaparece despois (por defecto 7d)\n-y              non preguntar (para scripts)\n--raw           envialo tal como está, sen limpar\n--list          os que fixeches, e cando marchan\n--delete <link> quitar un",
+  "pastebin.what": "{lines} liñas, {what}.",
+  "pastebin.cleaned": "{n} cousas quitadas",
+  "pastebin.raw": "sen limpar",
+  "pastebin.ask": "Calquera coa ligazón pode lelo – envialo a paste.gg?",
+  "pastebin.ask_yes": "pastebin pregunta antes de enviar – engade -y para enviar sen preguntar.",
+  "pastebin.sent": "Enviado: {link} (desaparece tras {expire})",
+  "pastebin.on_clipboard": "A ligazón está no portapapeis.",
+  "pastebin.failed": "Non se puido enviar: {why}",
+  "pastebin.nothing": "Nada que enviar – pásalle algo con |, ou dá un ficheiro.",
+  "pastebin.no_key": "Sen chave para borrar {link} – só os feitos aquí.",
+  "pastebin.deleted": "Borrado: {link}",
+  "pastebin.none": "Non hai pastes de aquí.",
+  "pastebin.goes": "marcha en {left}"
 }

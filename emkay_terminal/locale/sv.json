@@ -458,5 +458,21 @@
   "check.other": "{detail}",
   "check.yaml": "{detail}",
   "config.broken": "{path}: {why}",
-  "export_workspace": "{name} finns också i din arbetsyta som en mapp – redo för en pull request."
+  "export_workspace": "{name} finns också i din arbetsyta som en mapp – redo för en pull request.",
+  "cmd.pastebin": "lägg text på en pastebin och få en länk",
+  "about.pastebin": "Lägger text – en logg, emkay debug, en fil – på pastebin-tjänsten paste.gg och ger dig en länk att skicka till den som hjälper dig, även på urklippet. Den rensas först, som issue gör: det som sagts till Emkay, nycklar, e-post och IP-adresser tas bort. Alla med länken kan läsa den, så den frågar innan den skickar, och den försvinner igen efter 7 dagar.",
+  "more.pastebin": "-e 1h|1d|7d|30d  försvinner igen efter det (standard 7d)\n-y              fråga inte (för skript)\n--raw           skicka den som den är, inte rensad\n--list          de du har gjort, och när de försvinner\n--delete <link> ta bort en igen",
+  "pastebin.what": "{lines} rader, {what}.",
+  "pastebin.cleaned": "{n} saker borttagna",
+  "pastebin.raw": "inte rensad",
+  "pastebin.ask": "Alla med länken kan läsa den – skicka den till paste.gg?",
+  "pastebin.ask_yes": "pastebin frågar innan den skickar – lägg till -y för att skicka utan att fråga.",
+  "pastebin.sent": "Skickad: {link} (försvinner efter {expire})",
+  "pastebin.on_clipboard": "Länken ligger på urklippet.",
+  "pastebin.failed": "Kunde inte skicka den: {why}",
+  "pastebin.nothing": "Inget att skicka – skicka in något med |, eller ge en fil.",
+  "pastebin.no_key": "Ingen nyckel för att ta bort {link} – bara de som gjorts här kan tas bort.",
+  "pastebin.deleted": "Borttagen: {link}",
+  "pastebin.none": "Inga pastes härifrån.",
+  "pastebin.goes": "försvinner om {left}"
 }

@@ -91,6 +91,16 @@ A program a Python package installs (its console scripts) is a command once the 
 
 A [Textual](https://textual.textualize.io/) app gets the whole window there, with keys, mouse and resizing, like `nano` and `top`.
 
+## An almost real system
+
+Where the machine has no /etc and /proc of its own (Emkay), the terminal writes them from what it knows. `cat /etc/os-release`, `/etc/hostname`, `/proc/meminfo`, `/proc/uptime`, `/proc/cpuinfo` and `/proc/mounts` show the same as `free`, `uptime` and `uname -a`, for Python and programs too. `/etc/mycroft/mycroft.conf` is OVOS' system layer, as on any OVOS.
+
+- `mount` lists what is mounted. `mount -p` (or `myfolder`) mounts a folder from your computer, and `umount` takes it away again.
+- `dmesg` shows how the machine started. In Emkay that's Python, the bundle and the skills, and how long each took.
+- `journalctl -u ovos-core -f` shows the OVOS services' logs from `~/.local/state/mycroft`, where OVOS keeps them, by service or systemd unit.
+
+On a real machine the real files are used, and nothing is written.
+
 ## The clipboard
 
 `ologs -l error | clip` puts a log on the clipboard, `clip notes.txt` a file, and `paste` (or `clip -p`) writes out what is on it. `pbcopy`, `xclip` and `pbpaste` work too. On a desktop it uses `wl-copy` or `xclip`. Otherwise, and over ssh, it sends OSC 52, which most terminals understand, so a log from Emkay Home lands on the clipboard of the PC you sit at.

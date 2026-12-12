@@ -142,6 +142,7 @@ class Session:
     def start(self):
         """The welcome – Emkay's little face, as in the installer – and the first prompt."""
         t = self.t
+        self._system_files(True)
         self.screen(style.banner(t, getattr(self.host, "title", "E M K A Y   T E R M I N A L"), getattr(self.host, "face", True)))
         bits = [self.host.version()]
         if self.host.profile:
@@ -553,9 +554,20 @@ class Session:
         stream.start(emit)
         return stream
 
+    def _system_files(self, first=False):
+        """/etc and /proc where the machine has none (Emkay; sysfiles.py, terminal#52)."""
+        try:
+            from . import sysfiles
+            if first:
+                sysfiles.write_static(self.host)
+            sysfiles.refresh(self.host)
+        except Exception:
+            pass   # never a reason for a command not to run
+
     def _call(self, ctx, args):
         if not args:
             return 0
+        self._system_files()
         if args[0] in self.aliases:                  # alias ll='ls -l'
             import shlex
             try:

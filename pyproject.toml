@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "emkay-terminal"
-version = "0.1.0a28"
+version = "0.1.0a29"
 description = "A terminal into the Emkay (or any OpenVoiceOS) that's running: files, logs, OVOS' own tools and the bus. Part of Emkay Dev, works on any OpenVoiceOS."
 readme = "README.md"
 license = {text = "Apache-2.0"}

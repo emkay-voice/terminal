@@ -97,10 +97,20 @@ def uptime(ctx, args):
     return 0
 
 
-@command("uname", group="system", usage="uname [-a]")
+@command("uname", group="system", usage="uname [-asnrvmo]")
 def uname(ctx, args):
-    dev = ctx.host.device()
-    ctx.out((dev.get("platform", "?") + (f"  ({dev['node']})" if dev.get("node") and "-a" in args else "")) + "\n")
+    import platform
+    from .. import sysfiles
+    opts, rest = options(args, flags="asnrvmo", long={"all": "a", "kernel-name": "s", "nodename": "n",
+                                                       "kernel-release": "r", "machine": "m"})
+    if rest:
+        raise UsageError(rest[0])
+    u = platform.uname()
+    node = sysfiles.hostname(ctx.host) if sysfiles.here(ctx.host) else u.node
+    other = "GNU/Linux" if u.system == "Linux" else (ctx.host.device().get("platform") or u.system)
+    fields = {"s": u.system, "n": node, "r": u.release, "v": u.version, "m": u.machine, "o": other}
+    want = "snrvmo" if opts.get("a") else ("".join(k for k in "snrvmo" if opts.get(k)) or "s")
+    ctx.out(" ".join(fields[k] for k in want if fields[k]) + "\n")
     return 0
 
 

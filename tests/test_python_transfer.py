@@ -59,8 +59,8 @@ def test_download_without_a_browser_says_where(t, monkeypatch):
 
 
 def test_mount_my_folder(t):
-    assert "already here" in t.run("mount")
+    assert "already here" in t.run("mount -p")
     t.host.mount_folder = lambda: "/mnt/music"
-    assert "/mnt/music" in t.run("mount")
+    assert "/mnt/music" in t.run("mount -p")
     t.host.mount_folder = lambda: None
     assert "No folder" in t.run("myfolder")

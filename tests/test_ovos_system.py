@@ -156,7 +156,9 @@ def test_system(term):
     assert "Python" in out and "WebAssembly" in out
     assert "up 1h 2m" in term.run("uptime")
     assert term.run("nproc").split()[0] == "8"
-    assert "Browser test" in term.run("uname -a")
+    import platform
+    assert term.run("uname").split()[0] == platform.uname().system
+    assert platform.uname().machine in term.run("uname -a")
     assert "ovos-core" in term.run("ps")
     assert "active (running)" in term.run("systemctl status")
     term.run("du -sh .")

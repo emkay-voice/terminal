@@ -321,7 +321,8 @@ def matches(word, patterns) -> bool:
 def arith(expr: str, env: dict) -> int:
     """$(( … )): whole numbers, + - * / % ** < <= > >= == != && || ! and ( ), names are variables."""
     import ast
-    src = re.sub(r"\$?\b([A-Za-z_]\w*)\b", lambda m: str(_num(env.get(m.group(1), "0"))), expr)
+    src = re.sub(r"\$\{?(\d+|[#?]|[A-Za-z_]\w*)\}?", lambda m: str(_num(env.get(m.group(1), "0"))), expr)
+    src = re.sub(r"\b([A-Za-z_]\w*)\b", lambda m: str(_num(env.get(m.group(1), "0"))), src)
     src = src.replace("&&", " and ").replace("||", " or ").replace("!=", "≠").replace("!", " not ").replace("≠", "!=")
     tree = ast.parse(src.strip() or "0", mode="eval")
 

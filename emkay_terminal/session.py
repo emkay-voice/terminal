@@ -579,7 +579,6 @@ class Session:
         them here, `sh` in a copy – cd, export and alias in it don't stay. $1 … $@
         are the arguments. Inside watch or time (capture) it runs at once and gives
         back what it wrote."""
-        lines = [l for l in text.splitlines() if l.strip() and not l.lstrip().startswith("#")]
         saved = (dict(self.env), self.fs.cwd, dict(self.aliases))
         for k in [k for k in self.env if k.isdigit() or k in ("@", "#")]:
             del self.env[k]
@@ -601,10 +600,6 @@ class Session:
                 self.aliases.clear()
                 self.aliases.update(aliases)
 
-        if self._capturing:
-            out = "".join(self.capture(l) for l in lines)
-            done()
-            return out
         try:
             nodes = shell.read(text)
         except (shell.ShellError, ParseError) as e:
@@ -744,7 +739,7 @@ class Session:
             return 0
         self._system_files()
         fn = self.functions.get(args[0])
-        if fn is not None and not self._capturing:
+        if fn is not None:
             return self._call_function(fn, args[1:])
         if "/" in args[0] and args[0] not in REGISTRY:          # ./script.sh
             return self._run_file(ctx, args)
@@ -782,8 +777,9 @@ class Session:
             return 1
 
     def _call_function(self, body, args):
-        keep = {k: v for k, v in self.env.items() if k.isdigit() or k in ("@", "#")}
-        for k in list(keep):
+        keep = {"@": "", "#": "0"}
+        keep.update({k: v for k, v in self.env.items() if k.isdigit() or k in ("@", "#")})
+        for k in [k for k in self.env if k.isdigit() or k in ("@", "#")]:
             del self.env[k]
         self.env.update({str(i): a for i, a in enumerate(args, 1)})
         self.env["@"], self.env["#"] = " ".join(args), str(len(args))
@@ -814,50 +810,37 @@ class Session:
         return 0
 
     def capture(self, line: str) -> str:
-        """Run a line and give back what it writes (watch, time): no prompt, nothing
-        that keeps running – a Stream or an App in it is left out."""
-        out = []
+        """Run a line and give back what it writes ($( … ), watch, time): the same way a
+        line typed runs – functions, loops and scripts too – with no prompt, and
+        nothing that keeps running (a Stream or an App in it is left out)."""
         try:
-            pipes = parse(line, self.env, self._sub)
-        except ParseError as e:
+            nodes = shell.read(line)
+            items = self._compile(nodes) if not shell.plain(nodes) else \
+                list(parse(";".join(n.text for n in nodes), self.env, self._sub))
+        except (shell.ShellError, ParseError) as e:
             return self.t("parse_error", near=str(e)) + "\n"
+        out = []
+        kept = (self._queue, self.screen, self.raw, self.fg, self._after_command, self.colour,
+                getattr(self, "_then", ";"))
+        self._queue = items
+        self.screen = self.raw = out.append
+        self._after_command = lambda: None
+        self.colour = False
+        self.fg = None
         self._capturing += 1
         try:
-            return self._capture(pipes, out)
+            self._next_pipeline()
+            fg = self.fg
+            if isinstance(fg, Stream):
+                try:
+                    fg.stop()
+                except Exception:
+                    pass
         finally:
             self._capturing -= 1
-
-    def _capture(self, pipes, out):
-        skip = False
-        for p in pipes:
-            if skip:
-                skip = p.then == "&&"
-                continue
-            stdin = None
-            for words in p.stages:
-                ctx = Ctx(self, stdin)
-                ctx.tty = False
-                saved, self.screen = self.screen, lambda text: out.append(text)
-                try:
-                    result = self._call(ctx, self._expand(words))
-                finally:
-                    self.screen = saved
-                if isinstance(result, (Stream, App)):
-                    if isinstance(result, Stream):
-                        result.stop()
-                    stdin = ""
-                    break
-                self.captured_status = result if isinstance(result, int) else 0
-                stdin = ctx.text()
-            if p.out is not None and stdin:
-                target = self._expand([p.out])[0]
-                try:
-                    self.fs.write_text(target, stdin, append=p.append)
-                except OSError as e:
-                    out.append(self.t("cant_write", path=target, why=e.strerror or str(e)) + "\n")
-                stdin = ""
-            out.append(stdin or "")
-            skip = p.then == "&&" and getattr(self, "captured_status", 0) != 0
+            (self._queue, self.screen, self.raw, self.fg, self._after_command, self.colour,
+             self._then) = kept
+        self.captured_status = int(self.env.get("?", "0") or 0)
         return "".join(out)
 
     # -- aliases -----------------------------------------------------------------------

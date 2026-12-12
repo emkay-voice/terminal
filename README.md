@@ -159,6 +159,7 @@ greet() { echo "hi $1"; }; greet Emkay
 
 - `chmod +x hello.sh` and then `./hello.sh Emkay` runs it. A `#!` line with python runs it with `python`.
 - `sh -c 'commands'` runs a line of them.
+- `examples/selftest.sh` tries all of it and says ✓ or ✗ for each: `wget https://raw.githubusercontent.com/emkay-voice/terminal/main/examples/selftest.sh` and `sh selftest.sh`.
 
 - `sh script.sh [arguments]` runs it on its own, so `cd`, `export` and `alias` in it don't stay. `source script.sh` (or `. script.sh`) runs it here, so they do.
 - `~/.emkayrc` runs when the terminal opens, like `.bashrc`. It's a good place for aliases, `export` or a `fortune`. `emkay-terminal --norc` skips it.

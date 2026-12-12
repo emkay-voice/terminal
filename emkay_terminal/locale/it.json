@@ -457,5 +457,6 @@
   "config.none": "Nessun mycroft.conf trovato",
   "check.other": "{detail}",
   "check.yaml": "{detail}",
-  "config.broken": "{path}: {why}"
+  "config.broken": "{path}: {why}",
+  "export_workspace": "{name} è anche nel tuo workspace come cartella, pronta per una pull request."
 }

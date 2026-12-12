@@ -255,6 +255,11 @@ class Host:
             return None
         return None
 
+    # -- an editor around the terminal (Emkay Code) ------------------------------------
+    # edit(path): open the file in the editor instead of nano – True when it did.
+    # export(name, zip_bytes): put an exported skill into the editor's workspace – True when it did.
+    # On a desktop there is no editor around the terminal, so neither is here.
+
     # -- the browser (open, issue, discuss) ------------------------------------------
 
     def open_url(self, url: str):

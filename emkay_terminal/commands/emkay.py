@@ -163,6 +163,10 @@ def _export(ctx, args):
     with open(out, "wb") as f:
         f.write(buf.getvalue())
     ctx.out(ctx.t("export_done", path=ctx.fs.show(out)) + "\n")
+    # in an editor (Emkay Code), the skill can go straight into the workspace as a folder
+    fn = getattr(ctx.host, "export", None)
+    if fn and fn(name, buf.getvalue()):
+        ctx.out(ctx.t("export_workspace", name=name) + "\n")
     return 0
 
 

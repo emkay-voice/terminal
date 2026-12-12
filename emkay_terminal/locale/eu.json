@@ -457,5 +457,6 @@
   "config.none": "Ez da mycroft.conf-ik aurkitu",
   "check.other": "{detail}",
   "check.yaml": "{detail}",
-  "config.broken": "{path}: {why}"
+  "config.broken": "{path}: {why}",
+  "export_workspace": "{name} zure lan-eremuan ere badago karpeta gisa – pull request baterako prest."
 }

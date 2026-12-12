@@ -8,7 +8,7 @@ worker, on a real OVOS the usual one.
 import json
 import os
 
-from .. import style
+from .. import check, style
 from . import Stream, UsageError, command, options, skill_ids
 
 DOCS = {
@@ -125,11 +125,58 @@ def _user_conf_path():
         return os.path.expanduser("~/.config/mycroft/mycroft.conf")
 
 
-@command("ovos-config", group="ovos", usage="ovos-config show [--section name] | get key | set key value")
+def _layers():
+    """mycroft.conf's layers, as OpenVoiceOS reads them: default, system, user."""
+    found = []
+    try:
+        from ovos_config import locations as L
+        for name in ("DEFAULT_CONFIG", "SYSTEM_CONFIG", "OLD_USER_CONFIG", "USER_CONFIG"):
+            p = getattr(L, name, None)
+            if p:
+                found.append(p)
+    except Exception:
+        pass
+    found.append(_user_conf_path())
+    seen = []
+    for p in found:
+        if p not in seen:
+            seen.append(p)
+    return seen
+
+
+def _check(ctx, paths, layers):
+    """ovos-config check: each file fine (✓) or what is wrong and where (✗)."""
+    bad = checked = 0
+    for p in paths:
+        if not ctx.fs.exists(p):
+            if not layers:
+                ctx.err(ctx.t("no_such", cmd="ovos-config", path=p))
+                bad += 1
+            continue
+        text = ctx.fs.read_text(p)
+        kind = check.kind_of(p, text) or check.JSON
+        found = check.problem(kind, text)
+        checked += 1
+        if found:
+            bad += 1
+            ctx.out(style.bad(ctx.t("config.broken", path=ctx.fs.show(p), why=found.say(ctx.t))))
+        else:
+            ctx.out(style.ok(ctx.fs.show(p)))
+    if not checked and layers:
+        ctx.out(ctx.t("config.none") + "\n")
+    return 1 if bad else 0
+
+
+@command("ovos-config", group="ovos",
+         usage="ovos-config show [--section name] | get key | set key value | check [file …]",
+         complete=lambda session, before, word: [w for w in ("show", "get", "set", "check")
+                                                 if w.startswith(word)] if not before else [])
 def config(ctx, args):
     if not args:
         args = ["show"]
     sub, rest = args[0], args[1:]
+    if sub == "check":
+        return _check(ctx, rest or _layers(), layers=not rest)
     if sub in ("show", "get"):
         try:
             from ovos_config import Configuration
@@ -172,6 +219,9 @@ def config(ctx, args):
             user = json.load(open(path, encoding="utf-8")) if os.path.exists(path) else {}
         except ValueError:
             ctx.err(ctx.t("bad_conf", path=path))
+            found = check.problem(check.JSON, open(path, encoding="utf-8").read())
+            if found:
+                ctx.err(found.say(ctx.t))
             return 1
         node = user
         parts = key.split(".")

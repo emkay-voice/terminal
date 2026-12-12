@@ -97,7 +97,7 @@ EXAMPLES = {
     "open": ["open emkay.ai", "open notes.txt"],
     "issue": ['emkay debug | issue "It doesn\'t answer"', "issue --list"],
     "discuss": ['ologs | discuss "How do I…"', "discuss -c ideas", "discuss --list"],
-    "emkay": ["emkay status", "emkay skills", "emkay diff", "emkay debug", 'emkay debug --xray | issue "It took the wrong skill"', "emkay debug --xray -n 10 --all --trace trace.json"],
+    "emkay": ["emkay status", "emkay skills", "emkay diff", "emkay debug", 'emkay debug --xray | issue "It took the wrong skill"', "emkay debug --xray -n 10 --all --trace trace.json", "emkay replay -n 3 > repro.sh", "sh repro.sh"],
     "pip": ["pip list", "pip install <package>"],
     "help": ["help", "help ls"],
     "man": ["man ls"],

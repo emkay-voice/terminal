@@ -117,7 +117,12 @@ class FS:
     def write_bytes(self, vpath: str, data: bytes, append: bool = False):
         real = self.real(vpath)
         if self.overlay:
-            self.overlay.before_write(real)
+            moved = self.overlay.before_write(real) or real
+            if moved != real:          # the package was copied to the overlay: write there
+                self.forget()          # and its skill folder is the copy from now on
+                if append and not os.path.exists(moved):
+                    shutil.copyfile(real, moved)
+                real = moved
         with open(real, "ab" if append else "wb") as f:
             f.write(data)
         if self.overlay:

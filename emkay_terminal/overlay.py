@@ -7,20 +7,28 @@ first time:
   - index.json notes the package, its version and the file.
 
 <store> is ~/.local/share/emkay-terminal, which in Emkay lives in the
-browser's IndexedDB like the rest of ~/.local, so it survives a reload –
-while the package itself, when it shipped with the site, does not.
+browser's IndexedDB like the rest of ~/.local, so it survives a reload.
 
-At start, `apply()` lays every kept edit back over its package (Emkay calls
-it before the skills load). An edit whose package has a new version since is
-not applied; it is reported as stale and still shown by `diff()`, so nothing
-is lost and nothing breaks.
+Where a package can't be written – in Emkay, the skills that come with the
+site are read from a read-only bundle (web/bundle-fs.js) – the whole package
+folder is copied to <store>/site/<folder> the first time one of its files is
+edited, the edit goes into the copy, and <store>/site is put first on
+sys.path, so Python imports the copy. Elsewhere the file is edited in place.
+
+At start, `apply()` lays every kept edit back (Emkay calls it before the
+skills load): in place, or by putting <store>/site first on sys.path. An edit
+whose package has a new version since is not applied – a copy of the old
+version is removed, so the new one is used – and is reported as stale and
+still shown by `diff()`, so nothing is lost and nothing breaks.
 
 `diff()` shows the edits, `reset()` takes them away.
 """
 import difflib
+import importlib
 import json
 import os
 import shutil
+import sys
 from importlib import metadata
 
 STORE = os.path.expanduser("~/.local/share/emkay-terminal")
@@ -34,10 +42,16 @@ def _installed() -> dict:
     return out
 
 
+def _writable(path: str) -> bool:
+    folder = path if os.path.isdir(path) else os.path.dirname(path)
+    return os.access(folder, os.W_OK) and (not os.path.exists(path) or os.access(path, os.W_OK))
+
+
 class Overlay:
     def __init__(self, store: str = STORE):
         self.store = store
         self.index_file = os.path.join(store, "index.json")
+        self.site = os.path.join(store, "site")
         self._tops = None      # {(site root, top-level name): (dist name, version)}
         self.stale = []        # entries not applied: their package has a new version
 
@@ -46,11 +60,14 @@ class Overlay:
     def _packages(self) -> dict:
         if self._tops is None:
             self._tops = {}
+            site = os.path.realpath(self.site)
             for dist in metadata.distributions():
                 try:
                     root = os.path.realpath(str(dist.locate_file("")))
                     files = dist.files or []
                 except Exception:
+                    continue
+                if root == site:
                     continue
                 name = dist.metadata["Name"]
                 for f in files:
@@ -65,6 +82,14 @@ class Overlay:
         if not real:
             return None
         real = os.path.realpath(real)
+        site = os.path.realpath(self.site)
+        if real.startswith(site + os.sep):
+            rel = os.path.relpath(real, site)
+            top = rel.split(os.sep)[0]
+            for e in self.entries():
+                if e.get("top") == top and e.get("copied"):
+                    return e["package"], e["version"], site, rel
+            return None
         for (root, top), (name, version) in self._packages().items():
             if real == os.path.join(root, top) or real.startswith(os.path.join(root, top) + os.sep):
                 return name, version, root, os.path.relpath(real, root)
@@ -99,24 +124,63 @@ class Overlay:
     def _kept(self, e) -> str:
         return os.path.join(self.store, "files", e["package"], e["path"])
 
+    def _target(self, e) -> str:
+        return os.path.join(self.site if e.get("copied") else e["root"], e["path"])
+
     # -- writing ----------------------------------------------------------------------
 
-    def before_write(self, real: str):
-        """Remember the original of a package file the first time it is written."""
+    def before_write(self, real: str) -> str:
+        """Remember the original of a package file the first time it is written.
+
+        Returns the path to write to: the file itself, or – for a package that
+        can't be written – the file in the package's copy under site/.
+        """
         own = self.owner(real)
         if not own:
-            return
+            return real
         package, version, root, path = own
+        top = path.split(os.sep)[0]
+        copied = os.path.realpath(root) == os.path.realpath(self.site)
+        if not copied and not _writable(real):
+            self._copy(root, top)
+            copied = True
         entries = self.entries()
-        if self._find(entries, package, path):
-            return
-        e = {"package": package, "version": version, "path": path, "root": root,
-             "new": not os.path.exists(real)}
-        if not e["new"]:
-            os.makedirs(os.path.dirname(self._original(e)), exist_ok=True)
-            shutil.copyfile(real, self._original(e))
-        entries.append(e)
-        self._save(entries)
+        if not self._find(entries, package, path):
+            source = os.path.join(root, path)
+            e = {"package": package, "version": version, "path": path, "top": top,
+                 "root": root if not copied else self._first_root(entries, package, root),
+                 "copied": copied, "new": not os.path.exists(source)}
+            if not e["new"]:
+                os.makedirs(os.path.dirname(self._original(e)), exist_ok=True)
+                shutil.copyfile(source, self._original(e))
+            entries.append(e)
+            self._save(entries)
+        return os.path.join(self.site, path) if copied else real
+
+    def _first_root(self, entries, package, root):
+        """Where a copied package came from (kept for its first file; the copy is in site/)."""
+        for e in entries:
+            if e["package"] == package and e.get("copied"):
+                return e["root"]
+        return root
+
+    def _copy(self, root: str, top: str):
+        """The package's folder copied to site/, put first on sys.path."""
+        dest = os.path.join(self.site, top)
+        if not os.path.exists(dest):
+            os.makedirs(self.site, exist_ok=True)
+            shutil.copytree(os.path.join(root, top), dest, copy_function=shutil.copyfile,
+                            ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+            # the folders come with the bundle's read-only mode: the copy is ours to write
+            for folder, _, _ in os.walk(dest):
+                os.chmod(folder, 0o755)
+        self._use_site()
+
+    def _use_site(self):
+        if self.site in sys.path:
+            sys.path.remove(self.site)
+        sys.path.insert(0, self.site)
+        importlib.invalidate_caches()
 
     def after_write(self, real: str):
         """Keep the new content, so it can be laid back after a reload."""
@@ -132,24 +196,33 @@ class Overlay:
     # -- start ------------------------------------------------------------------------
 
     def apply(self) -> dict:
-        """Lay the kept edits back over their packages. {"applied": n, "stale": [entries]}"""
+        """Lay the kept edits back. {"applied": n, "stale": [entries]}"""
         installed = _installed()
         applied, self.stale = 0, []
+        copies = False
         for e in self.entries():
             now = installed.get(e["package"].lower())
             if now != e["version"]:
                 self.stale.append(dict(e, now=now))
+                if e.get("copied"):   # the copy is of the old version: the new one is used
+                    shutil.rmtree(os.path.join(self.site, e["top"]), ignore_errors=True)
+                continue
+            if e.get("copied"):
+                copies = copies or os.path.isdir(os.path.join(self.site, e["top"]))
+                applied += 1
                 continue
             kept = self._kept(e)
             if not os.path.exists(kept):
                 continue
-            target = os.path.join(e["root"], e["path"])
+            target = self._target(e)
             try:
                 os.makedirs(os.path.dirname(target), exist_ok=True)
                 shutil.copyfile(kept, target)
                 applied += 1
             except OSError:
                 self.stale.append(dict(e, now=now))
+        if copies:
+            self._use_site()
         return {"applied": applied, "stale": self.stale}
 
     # -- looking and undoing ------------------------------------------------------------
@@ -157,7 +230,7 @@ class Overlay:
     def _matches(self, e, what) -> bool:
         if not what:
             return True
-        return what in (e["package"], e["path"]) or os.path.join(e["root"], e["path"]) == what \
+        return what in (e["package"], e["path"]) or self._target(e) == what \
             or e["path"].startswith(what.rstrip("/") + "/") or e["package"].replace("-", "_") == what.replace("-", "_")
 
     def select(self, what=None) -> list:
@@ -181,9 +254,10 @@ class Overlay:
         """Put the originals back and forget the edits. Returns how many."""
         entries = self.entries()
         gone = [e for e in entries if self._matches(e, what)]
+        left = [e for e in entries if e not in gone]
         installed = _installed()
         for e in gone:
-            target = os.path.join(e["root"], e["path"])
+            target = self._target(e)
             try:
                 if installed.get(e["package"].lower()) != e["version"]:
                     pass   # a new version is installed: it is already as it came, leave it
@@ -197,5 +271,9 @@ class Overlay:
             for f in (self._original(e), self._kept(e)):
                 if os.path.exists(f):
                     os.remove(f)
-        self._save([e for e in entries if e not in gone])
+        # a copy nothing is edited in any more goes: the installed package is used again
+        for top in {e["top"] for e in gone if e.get("copied")} - {e["top"] for e in left if e.get("copied")}:
+            shutil.rmtree(os.path.join(self.site, top), ignore_errors=True)
+        importlib.invalidate_caches()
+        self._save(left)
         return len(gone)

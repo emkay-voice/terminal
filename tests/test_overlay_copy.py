@@ -1,0 +1,79 @@
+"""A package that can't be written (Emkay's read-only bundle) is copied to the overlay."""
+import os
+import stat
+import sys
+
+from emkay_terminal.overlay import Overlay
+
+
+def _ro_dist(tmp_path, monkeypatch):
+    site = tmp_path / "bundle"
+    pkg = site / "ro_skill"
+    (pkg / "locale").mkdir(parents=True)
+    (pkg / "__init__.py").write_text("WORD = 'original'\n")
+    (pkg / "locale" / "hi.dialog").write_text("hello\n")
+    info = site / "ro_skill-1.0.dist-info"
+    info.mkdir()
+    (info / "METADATA").write_text("Metadata-Version: 2.1\nName: ro-skill\nVersion: 1.0\n")
+    (info / "RECORD").write_text("ro_skill/__init__.py,,\nro_skill/locale/hi.dialog,,\n")
+    for d in (pkg, pkg / "locale"):
+        os.chmod(d, stat.S_IRUSR | stat.S_IXUSR)
+    for f in (pkg / "__init__.py", pkg / "locale" / "hi.dialog"):
+        os.chmod(f, stat.S_IRUSR)
+    monkeypatch.syspath_prepend(str(site))
+    return site, pkg, info
+
+
+def _writable_again(pkg):
+    for root, dirs, files in os.walk(pkg):
+        os.chmod(root, 0o755)
+        for f in files:
+            os.chmod(os.path.join(root, f), 0o644)
+
+
+def test_read_only_package_is_copied(tmp_path, monkeypatch):
+    site, pkg, info = _ro_dist(tmp_path, monkeypatch)
+    ov = Overlay(str(tmp_path / "ov"))
+    try:
+        target = ov.before_write(str(pkg / "locale" / "hi.dialog"))
+        assert target == os.path.join(ov.site, "ro_skill", "locale", "hi.dialog")
+        assert sys.path[0] == ov.site
+        with open(target, "w") as f:
+            f.write("hi there\n")
+        ov.after_write(target)
+        assert (pkg / "locale" / "hi.dialog").read_text() == "hello\n"     # the bundle is untouched
+        assert "+hi there" in ov.diff("ro-skill")
+        # the next file of the same package goes into the same copy
+        assert ov.before_write(os.path.join(ov.site, "ro_skill", "__init__.py")).startswith(ov.site)
+        # a new start: the copy is used again
+        sys.path.remove(ov.site)
+        fresh = Overlay(str(tmp_path / "ov"))
+        assert fresh.apply()["applied"] == 2
+        assert sys.path[0] == fresh.site
+        # reset: the copy goes, the bundle's package is used again
+        assert fresh.reset("ro-skill") == 2
+        assert not os.path.exists(os.path.join(fresh.site, "ro_skill"))
+    finally:
+        _writable_again(pkg)
+        while ov.site in sys.path:
+            sys.path.remove(ov.site)
+
+
+def test_copy_of_an_old_version_goes(tmp_path, monkeypatch):
+    site, pkg, info = _ro_dist(tmp_path, monkeypatch)
+    ov = Overlay(str(tmp_path / "ov"))
+    try:
+        target = ov.before_write(str(pkg / "locale" / "hi.dialog"))
+        with open(target, "w") as f:
+            f.write("mine\n")
+        ov.after_write(target)
+        os.chmod(info, 0o755)
+        (info / "METADATA").write_text("Metadata-Version: 2.1\nName: ro-skill\nVersion: 2.0\n")
+        res = Overlay(str(tmp_path / "ov")).apply()
+        assert res["applied"] == 0 and len(res["stale"]) == 1
+        assert not os.path.exists(os.path.join(ov.site, "ro_skill"))
+        assert "+mine" in ov.diff()
+    finally:
+        _writable_again(pkg)
+        while ov.site in sys.path:
+            sys.path.remove(ov.site)

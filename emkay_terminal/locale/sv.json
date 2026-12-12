@@ -259,5 +259,8 @@
   "more.alias": "alias ll='ls -l'  ett kort namn\nalias             visa alla\nAlias sparas tills du tar bort dem med unalias.",
   "more.df": "-h  storlekar för människor",
   "more.free": "-h  storlekar för människor",
-  "more.sleep": "5 / 1.5 / 2m  sekunder, eller med s, m eller h"
+  "more.sleep": "5 / 1.5 / 2m  sekunder, eller med s, m eller h",
+  "cmd.sh": "kör ett skript (cd och export i det stannar inte)",
+  "cmd.source": "kör ett skript här (cd, export och alias stannar)",
+  "rc_ran": "Körde {file}"
 }

@@ -259,5 +259,8 @@
   "more.alias": "alias ll='ls -l'  ein Kurzname\nalias             alle zeigen\nAliase bleiben, bis du sie mit unalias entfernst.",
   "more.df": "-h  Größen für Menschen",
   "more.free": "-h  Größen für Menschen",
-  "more.sleep": "5 / 1.5 / 2m  Sekunden, oder mit s, m oder h"
+  "more.sleep": "5 / 1.5 / 2m  Sekunden, oder mit s, m oder h",
+  "cmd.sh": "ein Skript ausführen (cd und export darin bleiben nicht)",
+  "cmd.source": "ein Skript hier ausführen (cd, export und alias bleiben)",
+  "rc_ran": "{file} ausgeführt"
 }

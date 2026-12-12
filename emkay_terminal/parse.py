@@ -108,14 +108,14 @@ def tokens(line: str, env: dict) -> list:
 
 
 def _var(line, j):
-    """A variable name at line[j:] – NAME, {NAME} or ? – and where it ends."""
+    """A variable name at line[j:] – NAME, {NAME}, a number, ? @ or # – and where it ends."""
     if j < len(line) and line[j] == "{":
         k = line.find("}", j)
         if k < 0:
             raise ParseError("${")
         return line[j + 1:k], k + 1
-    if j < len(line) and line[j] == "?":
-        return "?", j + 1
+    if j < len(line) and line[j] in "?@#":           # $? $@ $#
+        return line[j], j + 1
     k = j
     while k < len(line) and (line[k].isalnum() or line[k] == "_"):
         k += 1

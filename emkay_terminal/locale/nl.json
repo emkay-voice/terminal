@@ -259,5 +259,8 @@
   "more.alias": "alias ll='ls -l'  een korte naam\nalias             ze allemaal tonen\nAliassen blijven tot je ze met unalias verwijdert.",
   "more.df": "-h  groottes voor mensen",
   "more.free": "-h  groottes voor mensen",
-  "more.sleep": "5 / 1.5 / 2m  seconden, of met s, m of h"
+  "more.sleep": "5 / 1.5 / 2m  seconden, of met s, m of h",
+  "cmd.sh": "een script uitvoeren (cd en export erin blijven niet)",
+  "cmd.source": "een script hier uitvoeren (cd, export en alias blijven)",
+  "rc_ran": "{file} uitgevoerd"
 }

@@ -158,3 +158,30 @@ def test_help_with_dash_dash_help_and_dash_h(t):
     assert "Usage: df" not in t.run("df -h")            # -h is df's own: sizes for people
     assert "Usage: df" in t.run("df --help")
     assert "sort --help" in t.run("sort --nope")         # a wrong option points to the help
+
+
+def test_scripts_sh_and_source(t):
+    term = t
+    put(term, "hello.sh", "#!/usr/bin/env emkay-terminal\n# a comment\nexport WHO=$1\necho hello $WHO > out.txt\n"
+                          "echo args $# $@\nfalse_cmd && echo never\necho after\ncd /opt\n")
+    out = term.run("sh hello.sh Emkay world")
+    assert "args 2 Emkay world" in out and "never" not in out and "after" in out
+    assert term.run("cat out.txt").strip() == "hello Emkay"
+    assert "WHO" not in term.env and term.fs.cwd == term.fs.home          # sh: nothing stays
+    term.run("source hello.sh Emkay")
+    assert term.env.get("WHO") == "Emkay" and term.fs.cwd != term.fs.home  # source: it stays
+    assert "1" not in term.env
+
+
+def test_a_script_inside_watch_and_time(t):
+    put(t, "two.sh", "echo one\necho two\n")
+    out = t.run("time sh two.sh")
+    assert "one" in out and "two" in out and "real" in out
+
+
+def test_emkayrc_runs_at_start(t):
+    put(t, ".emkayrc", "alias hi='echo hi there'\nexport FROM_RC=yes\n")
+    t.screen_log.clear()
+    t.start()
+    assert "Ran ~/.emkayrc" in "".join(t.screen_log)
+    assert t.env.get("FROM_RC") == "yes" and t.run("hi").strip() == "hi there"

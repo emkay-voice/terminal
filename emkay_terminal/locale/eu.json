@@ -259,5 +259,8 @@
   "more.alias": "alias ll='ls -l'  izen labur bat\nalias             guztiak erakutsi\nAliasak gordetzen dira unalias-ekin kendu arte.",
   "more.df": "-h  tamainak pertsonentzat",
   "more.free": "-h  tamainak pertsonentzat",
-  "more.sleep": "5 / 1.5 / 2m  segundoak, edo s, m edo h-rekin"
+  "more.sleep": "5 / 1.5 / 2m  segundoak, edo s, m edo h-rekin",
+  "cmd.sh": "script bat exekutatu (bertako cd eta export ez dira geratzen)",
+  "cmd.source": "script bat hemen exekutatu (cd, export eta alias geratzen dira)",
+  "rc_ran": "{file} exekutatuta"
 }

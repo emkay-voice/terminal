@@ -64,6 +64,23 @@ A browser can't speak git to github.com, so `git` here works like Emkay's *From 
 
 Aliases are kept between sessions (`alias ll='ls -l'`), and `watch -n 5 emkay status` redraws every 5 seconds.
 
+## Scripts and ~/.emkayrc
+
+A script is the terminal's own commands, a line at a time: pipes, `>` `>>`, `&&`, `;`, `$VARIABLES`, `$1 … $@ $#` and `#` comments.
+
+- `sh script.sh [arguments]` runs it on its own, so `cd`, `export` and `alias` in it don't stay. `source script.sh` (or `. script.sh`) runs it here, so they do.
+- `~/.emkayrc` runs when the terminal opens, like `.bashrc`. It's a good place for aliases, `export` or a `fortune`. `emkay-terminal --norc` skips it.
+- On a real machine a script that starts with `#!/usr/bin/env emkay-terminal` can be run directly: `./hello.sh Emkay`.
+
+```
+# ~/.emkayrc
+alias ll='ls -l'
+alias skills='ls /opt/emkay/skills'
+fortune
+```
+
+Coming: running a script when Emkay starts ([#17](https://github.com/emkay-voice/terminal/issues/17)).
+
 ## Commands from your own package
 
 A skill or plugin can bring its own commands: point an entry point in the `emkay.terminal.command` group at a function `(ctx, args) -> int`. Its first doc line shows in `help` under *From plugins*.

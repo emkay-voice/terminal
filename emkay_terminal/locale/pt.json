@@ -259,5 +259,8 @@
   "more.alias": "alias ll='ls -l'  um nome curto\nalias             mostrá-los todos\nOs alias ficam até os removeres com unalias.",
   "more.df": "-h  tamanhos para pessoas",
   "more.free": "-h  tamanhos para pessoas",
-  "more.sleep": "5 / 1.5 / 2m  segundos, ou com s, m ou h"
+  "more.sleep": "5 / 1.5 / 2m  segundos, ou com s, m ou h",
+  "cmd.sh": "correr um script (cd e export nele não ficam)",
+  "cmd.source": "correr um script aqui (cd, export e alias ficam)",
+  "rc_ran": "Corrido {file}"
 }

@@ -14,11 +14,13 @@ from .commands import REGISTRY, App, Stream, UsageError, load_builtin
 from .fs import FS
 from .host import Host
 from .overlay import Overlay
-from .parse import ParseError, parse
+from .parse import ParseError, Pipeline, parse
 from .text import Texts
 
 HISTORY_KEEP = 500
 HISTORY_FILE = os.path.expanduser("~/.local/share/emkay-terminal/history")
+#: sourced when the terminal opens, like .bashrc (terminal#17)
+RC_FILE = ".emkayrc"
 
 # keys as names
 _ESC = {
@@ -104,6 +106,9 @@ class Session:
         self.colour = True
         self._tabbed = False
         self._pending = []           # command lines typed (pasted) while one runs
+        self._queue = []             # what is left of the line (and of a script) to run
+        self._capturing = 0          # inside capture(): watch, time
+        self.rc = True               # run ~/.emkayrc at start (emkay-terminal --norc: no)
         self.aliases = self._load_aliases()
 
     # -- screen ----------------------------------------------------------------------
@@ -144,6 +149,14 @@ class Session:
             self.screen(style.warn(t("overlay_stale", n=len(stale))))
         self.screen(style.note(t("hello")))
         self.screen(f"  {style.DIM}{t('try')}{style.OFF}\n\n")
+        rc = self.fs.home.rstrip("/") + "/" + RC_FILE
+        if self.rc and self.fs.exists(rc):
+            self.screen(style.note(t("rc_ran", file="~/" + RC_FILE)) + "\n")
+            try:
+                self.run_script(self.fs.read_text(rc), keep=True)
+            except OSError as e:
+                self.screen(style.warn(f"~/{RC_FILE}: {e.strerror or e}"))
+            return self._next_pipeline()
         self.redraw()
 
     def close(self):
@@ -334,17 +347,70 @@ class Session:
         self._queue = list(pipes)
         self._next_pipeline()
 
+    # The queue holds what is left to run: Pipelines from the line typed, and from a
+    # script also its lines (parsed when their turn comes, so `export` on one line is
+    # seen on the next) and a callable that puts things back when the script ends.
+
     def _next_pipeline(self):
         while self._queue:
             p = self._queue.pop(0)
+            if callable(p):
+                p()
+                continue
+            if isinstance(p, str):
+                try:
+                    self._queue[0:0] = parse(p, self.env)
+                except ParseError as e:
+                    self.screen(self.t("parse_error", near=str(e)) + "\n")
+                    self.env["?"] = "2"
+                continue
             result = self._run_pipeline(p)
             if isinstance(result, (Stream, App)):
                 self._then = p.then
                 return
             self.env["?"] = str(result)
             if p.then == "&&" and result != 0:
-                self._queue = []
+                self._skip_line()
         self._after_command()
+
+    def _skip_line(self):
+        """a && b: a failed, so the rest of this line is skipped – not the rest of a script."""
+        while self._queue and isinstance(self._queue[0], Pipeline):
+            self._queue.pop(0)
+
+    def run_script(self, text: str, args=(), keep: bool = False):
+        """Run a script's lines after the current command: `source` (keep=True) runs
+        them here, `sh` in a copy – cd, export and alias in it don't stay. $1 … $@
+        are the arguments. Inside watch or time (capture) it runs at once and gives
+        back what it wrote."""
+        lines = [l for l in text.splitlines() if l.strip() and not l.lstrip().startswith("#")]
+        saved = (dict(self.env), self.fs.cwd, dict(self.aliases))
+        for k in [k for k in self.env if k.isdigit() or k in ("@", "#")]:
+            del self.env[k]
+        self.env.update({str(i): a for i, a in enumerate(args, 1)})
+        self.env["@"], self.env["#"] = " ".join(args), str(len(args))
+
+        def done():
+            env, cwd, aliases = saved
+            if keep:
+                for k in [k for k in self.env if k.isdigit() or k in ("@", "#")]:
+                    del self.env[k]
+                self.env.update({k: v for k, v in env.items() if k.isdigit() or k in ("@", "#")})
+            else:
+                status = self.env.get("?", "0")
+                self.env.clear()
+                self.env.update(env)
+                self.env["?"] = status
+                self.fs.cwd = cwd
+                self.aliases.clear()
+                self.aliases.update(aliases)
+
+        if self._capturing:
+            out = "".join(self.capture(l) for l in lines)
+            done()
+            return out
+        self._queue[0:0] = lines + [done]
+        return None
 
     def _after_command(self):
         if self.closed:
@@ -376,7 +442,7 @@ class Session:
         self.fg = None
         self.env["?"] = str(status)
         if status != 0 and getattr(self, "_then", ";") == "&&":
-            self._queue = []
+            self._skip_line()
         self._after_command()
 
     def stop_fg(self):
@@ -495,7 +561,18 @@ class Session:
             pipes = parse(line, self.env)
         except ParseError as e:
             return self.t("parse_error", near=str(e)) + "\n"
+        self._capturing += 1
+        try:
+            return self._capture(pipes, out)
+        finally:
+            self._capturing -= 1
+
+    def _capture(self, pipes, out):
+        skip = False
         for p in pipes:
+            if skip:
+                skip = p.then == "&&"
+                continue
             stdin = None
             for words in p.stages:
                 ctx = Ctx(self, stdin)
@@ -512,7 +589,15 @@ class Session:
                     break
                 self.captured_status = result if isinstance(result, int) else 0
                 stdin = ctx.text()
+            if p.out is not None and stdin:
+                target = self._expand([p.out])[0]
+                try:
+                    self.fs.write_text(target, stdin, append=p.append)
+                except OSError as e:
+                    out.append(self.t("cant_write", path=target, why=e.strerror or str(e)) + "\n")
+                stdin = ""
             out.append(stdin or "")
+            skip = p.then == "&&" and getattr(self, "captured_status", 0) != 0
         return "".join(out)
 
     # -- aliases -----------------------------------------------------------------------

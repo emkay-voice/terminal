@@ -16,6 +16,9 @@ def main(argv=None):
     ap.add_argument("--lang", help="the terminal's language (default: OVOS' own)")
     ap.add_argument("--version", action="version", version=f"emkay-terminal {__version__}")
     ap.add_argument("-c", dest="command", help="run one command line and exit")
+    ap.add_argument("--norc", action="store_true", help="don't run ~/.emkayrc at start")
+    ap.add_argument("script", nargs="?", help="a script to run (#!/usr/bin/env emkay-terminal)")
+    ap.add_argument("args", nargs=argparse.REMAINDER, help="the script's arguments")
     args = ap.parse_args(argv)
 
     out = sys.stdout
@@ -24,7 +27,7 @@ def main(argv=None):
         out.write(text)
         out.flush()
 
-    if args.command is not None or not sys.stdin.isatty():
+    if args.script is not None or args.command is not None or not sys.stdin.isatty():
         return _batch(args, write)
 
     import termios
@@ -32,6 +35,7 @@ def main(argv=None):
 
     size = shutil.get_terminal_size()
     session = Session(write, lang=args.lang, cols=size.columns, rows=size.lines)
+    session.rc = not args.norc
     signal.signal(signal.SIGWINCH, lambda *_: session.resize(*shutil.get_terminal_size()))
     fd = sys.stdin.fileno()
     saved = termios.tcgetattr(fd)
@@ -53,7 +57,12 @@ def _batch(args, write):
     """No tty (a pipe, or -c): run the lines and print what they write, no prompt or welcome."""
     from . import Session
     session = Session(lambda text: write(text.replace("\r\n", "\n")), lang=args.lang, history_file=None)
-    lines = [args.command] if args.command is not None else sys.stdin.read().splitlines()
+    if args.script is not None:
+        import shlex
+        lines = ["sh " + " ".join(shlex.quote(os.path.abspath(a) if i == 0 else a)
+                                  for i, a in enumerate([args.script] + args.args))]
+    else:
+        lines = [args.command] if args.command is not None else sys.stdin.read().splitlines()
     session.redraw = lambda: None
     session.colour = sys.stdout.isatty()
     for line in lines:

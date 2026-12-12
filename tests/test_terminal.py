@@ -276,3 +276,13 @@ def test_nano_opens_in_an_editor_when_there_is_one(term):
     term.host.edit = lambda path: opened.append(path) or True
     term.run("nano notes.txt")
     assert opened and opened[0].endswith("/notes.txt") and term.fg is None
+
+
+def test_fortunes_in_every_language():
+    from emkay_terminal.commands.fun import _fortunes
+    folder = Path(__file__).parent.parent / "emkay_terminal" / "locale"
+    for code in LANGS:
+        lines = json.loads((folder / "fortunes" / f"{code}.json").read_text())
+        assert len(lines) == 15, code
+    assert "Der er intet sted som ~" in _fortunes("da-DK")
+    assert "Não há lugar como ~" in _fortunes("pt-br") and _fortunes("xx") == _fortunes("en")

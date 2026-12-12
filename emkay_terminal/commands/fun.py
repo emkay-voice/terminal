@@ -11,12 +11,15 @@ HERE = os.path.dirname(os.path.dirname(__file__))
 
 
 def _fortunes(lang):
-    try:
-        with open(os.path.join(HERE, "fortunes.json"), encoding="utf-8") as f:
-            all_ = json.load(f)
-    except (OSError, ValueError):
-        return []
-    return all_.get(lang) or all_.get(lang.split("-")[0]) or all_.get("en", [])
+    """locale/fortunes/<lang>.json – in the terminal's language, like its other words."""
+    from ..text import codes
+    for code in codes(lang):
+        try:
+            with open(os.path.join(HERE, "locale", "fortunes", f"{code}.json"), encoding="utf-8") as f:
+                return json.load(f)
+        except (OSError, ValueError):
+            continue
+    return []
 
 
 @command("fortune", group="fun")

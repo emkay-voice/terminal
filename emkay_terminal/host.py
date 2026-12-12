@@ -107,6 +107,21 @@ class Host:
                     out[ep.name] = folder
         return dict(sorted(out.items()))
 
+    def skill_versions(self) -> dict:
+        """{skill id: its package's version}, from the entry points – which know their
+        package, so nothing has to be looked for."""
+        out = {}
+        for group in SKILL_GROUPS:
+            try:
+                eps = metadata.entry_points(group=group)
+            except TypeError:   # Python < 3.10
+                eps = metadata.entry_points().get(group, [])
+            for ep in eps:
+                dist = getattr(ep, "dist", None)
+                if ep.name not in out and dist is not None:
+                    out[ep.name] = dist.version
+        return out
+
     # -- the bus ------------------------------------------------------------------
 
     def bus(self):

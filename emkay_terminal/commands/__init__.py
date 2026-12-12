@@ -90,6 +90,87 @@ class Later(Stream):
             self.future.cancel()
 
 
+class Steps(Stream):
+    """Work that takes a while, in small steps: the terminal shows it is working
+    and Ctrl+C stops it.
+
+    `steps` is a generator; each step does a bit and yields text to show (or None).
+    In Emkay a step runs per turn of the event loop, so the page's keys – Ctrl+C –
+    get through between them; Python there has one thread, and work done in one go
+    would hold everything until it is done. On a real machine, with no loop here,
+    the steps simply run. done(emit) gives the exit status at the end.
+    """
+    SPIN = "⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏"
+    #: the spinner shows once it has taken this long
+    SHOW_AFTER = 0.4
+
+    def __init__(self, ctx, steps, done=None):
+        self.ctx, self.steps, self.done = ctx, steps, done
+        self.task = None
+        self._spun = False
+
+    def start(self, emit):
+        import asyncio
+        try:
+            asyncio.get_running_loop()
+        except RuntimeError:          # a real machine's terminal: straight on
+            for out in self.steps:
+                if out:
+                    emit(out)
+            return self._end(emit)
+        self.task = asyncio.ensure_future(self._run(emit))
+
+    def _spin(self, n):
+        if self.ctx.tty:
+            self.ctx.session.raw(f"\r{self.SPIN[n % len(self.SPIN)]} ")
+            self._spun = True
+
+    def _unspin(self):
+        if self._spun:
+            self.ctx.session.raw("\r\x1b[K")
+            self._spun = False
+
+    async def _run(self, emit):
+        import asyncio
+        import time
+        t0, n = time.monotonic(), 0
+        try:
+            for out in self.steps:
+                if out:
+                    self._unspin()
+                    emit(out)
+                n += 1
+                if time.monotonic() - t0 > self.SHOW_AFTER:
+                    self._spin(n)
+                await asyncio.sleep(0)    # the page's messages – keys, Ctrl+C – get through
+        except asyncio.CancelledError:
+            self._unspin()
+            raise
+        except Exception as e:
+            self._unspin()
+            emit(f"{type(e).__name__}: {e}\n")
+            return self.ctx.session.stream_done(1)
+        self._unspin()
+        self._end(emit)
+
+    def _end(self, emit):
+        try:
+            status = (self.done(emit) if self.done else 0) or 0
+        except Exception as e:
+            emit(f"{type(e).__name__}: {e}\n")
+            status = 1
+        self.ctx.session.stream_done(status)
+
+    def stop(self):
+        if self.task is not None and not self.task.done():
+            self.task.cancel()
+        self._unspin()
+        try:
+            self.steps.close()
+        except Exception:
+            pass
+
+
 class App:
     """Takes over the screen and the keys until it calls session.app_done()."""
 

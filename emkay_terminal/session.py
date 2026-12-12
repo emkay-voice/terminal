@@ -9,6 +9,7 @@ import glob as globmod
 import os
 import re
 import threading
+import time
 
 from . import __version__, style
 from .commands import REGISTRY, App, Stream, UsageError, load_builtin
@@ -75,6 +76,14 @@ class _Marker:
         self.fn()
 
 
+class Interrupted(Exception):
+    """Ctrl+C while a command was busy (Session.tick)."""
+
+
+#: what turns while a command is busy
+SPIN = "⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏"
+
+
 class Ctx:
     """What a command gets: the session, the files, the host, the words and its input."""
 
@@ -93,6 +102,11 @@ class Ctx:
 
     def out(self, text: str):
         self._out.append(text)
+        self.session.tick()
+
+    def tick(self):
+        """In a long loop: the terminal shows it is busy, and Ctrl+C can stop it."""
+        self.session.tick()
 
     def err(self, text: str):
         self.session.screen(text if text.endswith("\n") else text + "\n")
@@ -112,6 +126,7 @@ class Session:
         self.t = Texts(self.lang)
         self.overlay = overlay if overlay is not None else Overlay()
         self.fs = FS(self.host, self.overlay)
+        self.fs.tick = self.tick       # busy in a folder walk: show it, let Ctrl+C in
         self.cols, self.rows = cols, rows
         self.env = {"HOME": self.fs.home, "USER": "emkay", "SHELL": "emkay-terminal",
                     "TERM": "xterm-256color", "LANG": self.lang, "?": "0"}
@@ -123,6 +138,11 @@ class Session:
         self.functions = {}          # name() { … } (shell.py)
         self._control = None         # break, continue, return, exit on their way
         self._more = ""              # an if/for/while not finished yet: the lines so far
+        self._busy = None            # when the command running now began (tick)
+        self._interrupt = False      # Ctrl+C came while it was busy
+        self._spun = 0               # the spinner's turns (0: not shown)
+        self._last_tick = 0.0
+        self._typeahead = ""         # keys typed while it was busy, for after
         self.closed = False
         self.on_close = None
         #: colours and columns for output on the screen (off when it goes to a pipe outside)
@@ -214,6 +234,12 @@ class Session:
     def feed(self, data: str):
         """Keystrokes (or a paste) from the terminal."""
         if self.closed:
+            return
+        if self._busy is not None and not getattr(self.fg, "raw", False):
+            # a command is busy (it let the keys in, tick): Ctrl+C stops it, the rest waits
+            if "\x03" in data:
+                self._interrupt = True
+            self._typeahead += data.replace("\x03", "")
             return
         if getattr(self.fg, "raw", False):   # a Textual app: it reads the sequences itself
             self.fg.data(data)
@@ -621,6 +647,9 @@ class Session:
             self.redraw_line(line)
             return self.run_line(line)
         self.redraw()
+        if self._typeahead:
+            data, self._typeahead = self._typeahead, ""
+            self.feed(data)
 
     def redraw_line(self, line):
         self.raw("\r\x1b[K" + self.prompt_text() + line)
@@ -765,8 +794,15 @@ class Session:
         if "--help" in rest or (rest == ["-h"] and not cmd.h_flag):    # ls --help, sort -h
             from .commands.core import short_help
             return short_help(ctx, name)
+        outer = self._busy is None
+        if outer:
+            self._busy = time.monotonic()
         try:
             return cmd.fn(ctx, rest)
+        except Interrupted:
+            ctx._out = []
+            ctx.err("^C")
+            return 130
         except UsageError as e:
             ctx.err(self.t("bad_option", cmd=name, opt=str(e)))
             ctx.err(self.t("usage", usage=cmd.usage))
@@ -775,6 +811,40 @@ class Session:
         except Exception as e:   # a command must never take the terminal down
             ctx.err(f"{name}: {type(e).__name__}: {e}")
             return 1
+        finally:
+            if outer:
+                self._busy = None
+                self._interrupt = False
+                if self._spun:
+                    self.raw("\r\x1b[K")
+                    self._spun = 0
+
+    def tick(self):
+        """Called often by commands at work (Ctx.out, Ctx.tick, the file walks). Every
+        tenth of a second: after a moment a spinner shows it is busy, and the Host lets
+        keys in (Emkay: one thread, so it lets the page's messages through; a real
+        machine: the tty is looked at). Ctrl+C among them stops the command."""
+        if self._busy is None:
+            return
+        now = time.monotonic()
+        if now - self._last_tick < 0.1:
+            return
+        self._last_tick = now
+        if now - self._busy > 0.4 and self.colour and not self._capturing:
+            self.raw(f"\r{SPIN[self._spun % len(SPIN)]} ")
+            self._spun += 1
+        pause = getattr(self.host, "pause", None)
+        data = None
+        if pause is not None:
+            try:
+                data = pause()
+            except Exception:
+                data = None
+        if data:
+            self.feed(data)
+        if self._interrupt:
+            self._interrupt = False
+            raise Interrupted()
 
     def _call_function(self, body, args):
         keep = {"@": "", "#": "0"}

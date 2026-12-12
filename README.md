@@ -20,7 +20,7 @@ emkay@app:~$ emkay diff
 
 ## Where it opens
 
-- **In Emkay** – a panel over the face, behind the settings lock. Not on by default and not on phones: turn it on under *Control panel → Developer* ([emkay#305](https://github.com/emkay-voice/emkay/issues/305)).
+- **In Emkay** – *About Emkay → Terminal*, behind the settings lock. Not on by default and not on phones: the first time, it asks to turn it on and installs itself like a skill. On a wide screen it opens beside Emkay, which stays in a phone-wide column on the right; on a narrow one it opens over the face ([the manual's chapter](https://emkay.ai/manual/15-terminal.html), [emkay#305](https://github.com/emkay-voice/emkay/issues/305)).
 - **In Emkay Code** – a VS Code terminal over the dev bridge, also in vscode.dev ([code#25](https://github.com/emkay-voice/code/issues/25)).
 - **On a real machine** (Emkay Home, raspOVOS, a PC with OVOS) – `emkay-terminal` in your own terminal ([emkay-home#82](https://github.com/emkay-voice/emkay-home/issues/82)).
 

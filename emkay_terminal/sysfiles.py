@@ -77,9 +77,8 @@ def refresh(host):
     except Exception:
         mem = {}
     parts = [v for v in mem.values() if isinstance(v, dict) and v.get("total")]
-    if parts:
-        total = sum(p["total"] for p in parts)
-        used = sum(p.get("used") or 0 for p in parts)
+    if parts:   # the first is the assistant's own (Emkay: its Python), not the whole device
+        total, used = parts[0]["total"], parts[0].get("used") or 0
     else:
         total, used = mem.get("total") or 0, (mem.get("total") or 0) - (mem.get("free") or 0)
     if total:

@@ -32,16 +32,29 @@ It is the same terminal everywhere: one Python `Session` that reads keystrokes a
 
 | | |
 |---|---|
-| **Files** | `ls` `cd` `pwd` `cat` `less` `find` `cp` `mv` `rm` `mkdir` `touch` |
+| **Files** | `ls` `cd` `pwd` `cat` `less` `nano` (`edit`) `find` `cp` `mv` `rm` `mkdir` `touch` |
+| **git** (over GitHub's API) | `git clone github.com/owner/repo` · `git status` · `git diff` · `git pull` · `git log` |
 | **Text** | `head` `tail [-f]` `grep [-rinvc]` `wc` `diff` `echo` |
 | **OpenVoiceOS** (as on raspOVOS) | `ovos-say-to "…"` `ovos-speak "…"` `ovos-listen` `ovos-config show/get/set` `ologs [-f] [-l level] [word]` `ls-skills` `ovos-commands` `docs-community` |
 | **What's going on** | `df` `free` (`mem`) `top` `ps` `uptime` `uname` `nproc` `du` `systemctl status` `reboot` `kill <skill>` |
-| **Emkay** | `emkay status` · `emkay skills` · `emkay diff` · `emkay reset` · `emkay export` |
+| **Emkay** | `emkay status` · `emkay skills [load <folder>\|reload <skill>\|enable\|disable]` · `emkay diff` · `emkay reset` · `emkay export` · `pip install/uninstall/list` |
 | **The terminal** | `help` (`ovos-help`) `history` `clear` `exit` |
 
 Pipes and redirection work between them: `cat a.dialog | grep -c hello`, `ls -1 /opt/emkay/skills > skills.txt`, `mkdir x && cd x`. History with ↑, Tab completes commands and paths, Ctrl+C stops `tail -f`.
 
 Type a sentence that isn't a command, and the terminal offers `ovos-say-to "…"`. In a browser, `df`, `free`, `ps` and `top` show what *Emkay* has – the browser's storage for it, the memory Python has, the services and skills in its worker – not the PC's.
+
+**A skill from GitHub, changed and running, without leaving the terminal:**
+
+```
+git clone github.com/emkay-voice/ovos-skill-hello-example
+cd ovos-skill-hello-example
+nano ovos_skill_hello_example/locale/en-us/hello.dialog
+emkay skills load .
+ovos-say-to "hello"
+```
+
+A browser can't speak git to github.com, so `git` here works like Emkay's *From GitHub*: GitHub's API says which commit and files, the files come from raw.githubusercontent.com, and `.emkay-git` keeps each file's git hash, so `status`, `diff` and `pull` are exact. `pip install ./folder` installs a clean clone from its commit.
 
 Coming: the bus ([#4](https://github.com/emkay-voice/terminal/issues/4)), `nano` and reloading a skill ([#5](https://github.com/emkay-voice/terminal/issues/5)), commands from skills ([#6](https://github.com/emkay-voice/terminal/issues/6)), `python` and `pip` ([#7](https://github.com/emkay-voice/terminal/issues/7)), `df` `free` `top` `ps` ([#8](https://github.com/emkay-voice/terminal/issues/8)) and more everyday commands ([#9](https://github.com/emkay-voice/terminal/issues/9)).
 

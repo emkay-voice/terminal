@@ -29,7 +29,7 @@ _ESC = {
 }
 _CTRL = {"\r": "enter", "\n": "enter", "\x7f": "backspace", "\x08": "backspace", "\t": "tab",
          "\x03": "ctrl-c", "\x04": "ctrl-d", "\x0c": "ctrl-l", "\x01": "home", "\x05": "end",
-         "\x15": "ctrl-u", "\x0b": "ctrl-k", "\x17": "ctrl-w", "\x02": "left", "\x06": "right",
+         "\x15": "ctrl-u", "\x0b": "ctrl-k", "\x17": "ctrl-w", "\x02": "ctrl-b", "\x06": "ctrl-f",
          "\x10": "up", "\x0e": "down", "\x13": "ctrl-s", "\x18": "ctrl-x", "\x0f": "ctrl-o",
          "\x07": "ctrl-g", "\x1b": "esc"}
 
@@ -184,6 +184,7 @@ class Session:
                 return
 
     def _key(self, k: str):
+        k = {"ctrl-f": "right", "ctrl-b": "left"}.get(k, k)   # emacs keys, as bash has them
         tab = k == "tab"
         if k == "enter":
             line = self.line

@@ -177,7 +177,7 @@ FAILED = {}
 
 
 def load_builtin():
-    from . import (bus, clip, core, edit, emkay, files, fun, git, jq, look, net, ovos, pip,  # noqa: F401
+    from . import (autostart_cmd, bus, clip, core, edit, emkay, files, fun, git, jq, look, net, ovos, pip,  # noqa: F401
                    python, script, share, transfer, system, text, timing)
     load_plugins()
 

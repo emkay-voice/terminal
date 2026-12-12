@@ -17,11 +17,17 @@ def main(argv=None):
     ap.add_argument("--version", action="version", version=f"emkay-terminal {__version__}")
     ap.add_argument("-c", dest="command", help="run one command line and exit")
     ap.add_argument("--norc", action="store_true", help="don't run ~/.emkayrc at start")
+    ap.add_argument("--autostart", action="store_true", help="run ~/.emkay/autostart.sh (if autostart is on) and exit")
     ap.add_argument("script", nargs="?", help="a script to run (#!/usr/bin/env emkay-terminal)")
     ap.add_argument("args", nargs=argparse.REMAINDER, help="the script's arguments")
     args = ap.parse_args(argv)
 
     out = sys.stdout
+    if args.autostart:
+        import logging
+        from . import autostart
+        logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s")
+        return autostart.run(wait=600)
 
     def write(text):
         out.write(text)

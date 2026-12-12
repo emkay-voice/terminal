@@ -303,5 +303,13 @@
   "transfer.no_upload": "Uppladdning kräver en webbläsare; på den här datorn kan du kopiera filer till {path}",
   "transfer.none": "Ingen fil valdes.",
   "transfer.uploaded": "Laddade upp {name} ({size}).",
-  "transfer.choose": "Välj filerna…"
+  "transfer.choose": "Välj filerna…",
+  "cmd.autostart": "kör ett skript när assistenten startar",
+  "more.autostart": "autostart on       slå på det\nautostart edit     skriv skriptet\nautostart run      prova nu\nautostart off      stäng av det\nDet den skriver hamnar i loggen: ologs autostart",
+  "autostart.on": "Autostart är på: {file} körs när assistenten startar.",
+  "autostart.edit": "Skriv vad den ska göra: autostart edit",
+  "autostart.off": "Autostart är av.",
+  "autostart.is_on": "Autostart är på ({file}).",
+  "autostart.is_off": "Autostart är av ({file}).",
+  "autostart.no_script": "Det finns ingen {file} än: autostart edit"
 }

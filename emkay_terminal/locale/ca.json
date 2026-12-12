@@ -303,5 +303,13 @@
   "transfer.no_upload": "Pujar necessita un navegador; en aquesta màquina, copia els fitxers a {path}",
   "transfer.none": "No s'ha triat cap fitxer.",
   "transfer.uploaded": "Pujat {name} ({size}).",
-  "transfer.choose": "Tria els fitxers…"
+  "transfer.choose": "Tria els fitxers…",
+  "cmd.autostart": "executar un script quan s'engega l'assistent",
+  "more.autostart": "autostart on       activar-lo\nautostart edit     escriure el script\nautostart run      provar-lo ara\nautostart off      desactivar-lo\nEl que escriu va al registre: ologs autostart",
+  "autostart.on": "Autostart està activat: {file} s'executa quan s'engega l'assistent.",
+  "autostart.edit": "Escriu què ha de fer: autostart edit",
+  "autostart.off": "Autostart està desactivat.",
+  "autostart.is_on": "Autostart està activat ({file}).",
+  "autostart.is_off": "Autostart està desactivat ({file}).",
+  "autostart.no_script": "Encara no hi ha {file}: autostart edit"
 }

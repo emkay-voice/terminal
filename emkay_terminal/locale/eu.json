@@ -303,5 +303,13 @@
   "transfer.no_upload": "Igotzeko nabigatzaile bat behar da; makina honetan, kopiatu fitxategiak {path}-ra",
   "transfer.none": "Ez da fitxategirik aukeratu.",
   "transfer.uploaded": "{name} igota ({size}).",
-  "transfer.choose": "Aukeratu fitxategiak…"
+  "transfer.choose": "Aukeratu fitxategiak…",
+  "cmd.autostart": "script bat exekutatu laguntzailea abiaraztean",
+  "more.autostart": "autostart on       aktibatu\nautostart edit     scripta idatzi\nautostart run      orain probatu\nautostart off      desaktibatu\nIdazten duena erregistrora doa: ologs autostart",
+  "autostart.on": "Autostart aktibatuta: {file} laguntzailea abiaraztean exekutatzen da.",
+  "autostart.edit": "Idatzi zer egin behar duen: autostart edit",
+  "autostart.off": "Autostart desaktibatuta.",
+  "autostart.is_on": "Autostart aktibatuta ({file}).",
+  "autostart.is_off": "Autostart desaktibatuta ({file}).",
+  "autostart.no_script": "Oraindik ez dago {file}: autostart edit"
 }

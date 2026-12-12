@@ -112,7 +112,7 @@ alias skills='ls /opt/emkay/skills'
 fortune
 ```
 
-Coming: running a script when Emkay starts ([#17](https://github.com/emkay-voice/terminal/issues/17)).
+**Autostart:** `autostart on` runs `~/.emkay/autostart.sh` every time the assistant starts. It is never on by default. `autostart edit` writes the script, `autostart run` tries it now, and what it writes goes to the log (`ologs autostart`). On a real machine a small systemd user service runs it after `ovos.service`.
 
 ## Commands from your own package
 

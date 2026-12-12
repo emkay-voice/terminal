@@ -303,5 +303,13 @@
   "transfer.no_upload": "Uploaden heeft een browser nodig; kopieer op deze machine bestanden naar {path}",
   "transfer.none": "Er is geen bestand gekozen.",
   "transfer.uploaded": "{name} geüpload ({size}).",
-  "transfer.choose": "Kies de bestanden…"
+  "transfer.choose": "Kies de bestanden…",
+  "cmd.autostart": "een script draaien als de assistent start",
+  "more.autostart": "autostart on       aanzetten\nautostart edit     het script schrijven\nautostart run      nu proberen\nautostart off      uitzetten\nWat het schrijft komt in het log: ologs autostart",
+  "autostart.on": "Autostart staat aan: {file} draait als de assistent start.",
+  "autostart.edit": "Schrijf wat het moet doen: autostart edit",
+  "autostart.off": "Autostart staat uit.",
+  "autostart.is_on": "Autostart staat aan ({file}).",
+  "autostart.is_off": "Autostart staat uit ({file}).",
+  "autostart.no_script": "Er is nog geen {file}: autostart edit"
 }

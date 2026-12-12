@@ -148,7 +148,17 @@ helps you – on the clipboard too. It is cleaned first, as `issue` does, it ask
 
 ## Scripts and ~/.emkayrc
 
-A script is the terminal's own commands, a line at a time: pipes, `>` `>>`, `&&`, `;`, `$VARIABLES`, `$1 … $@ $#` and `#` comments.
+A script is the terminal's own commands, as sh has them: pipes, `>` `>>`, `&&`, `||`, `;`, `$VARIABLES`, `x=1`, `$1 … $@ $#`, `$( … )` and backticks, `$(( … ))` and `#` comments, and `if`/`elif`/`else`, `for`, `while`/`until`, `case`, functions, `break`, `continue`, `return` and `exit`. `test`/`[ … ]`, `seq`, `printf`, `read`, `expr`, `basename`, `dirname`, `shift`, `true` and `false` are there to build them with. A loop typed at the prompt goes on over more lines (`> `).
+
+```
+for f in $(seq 1 3); do
+  if [ $f -eq 2 ]; then echo two; else echo "f is $f"; fi
+done
+greet() { echo "hi $1"; }; greet Emkay
+```
+
+- `chmod +x hello.sh` and then `./hello.sh Emkay` runs it. A `#!` line with python runs it with `python`.
+- `sh -c 'commands'` runs a line of them.
 
 - `sh script.sh [arguments]` runs it on its own, so `cd`, `export` and `alias` in it don't stay. `source script.sh` (or `. script.sh`) runs it here, so they do.
 - `~/.emkayrc` runs when the terminal opens, like `.bashrc`. It's a good place for aliases, `export` or a `fortune`. `emkay-terminal --norc` skips it.

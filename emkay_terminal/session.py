@@ -147,7 +147,9 @@ class Session:
         stale = getattr(self.overlay, "stale", None)
         if stale:
             self.screen(style.warn(t("overlay_stale", n=len(stale))))
-        self.screen(style.note(t("hello")))
+        import textwrap
+        hello = textwrap.wrap(t("hello"), max(30, self.cols - 6))
+        self.screen(style.note(hello[0]) + "".join(f"    {line}\n" for line in hello[1:]))
         self.screen(f"  {style.DIM}{t('try')}{style.OFF}\n\n")
         rc = self.fs.home.rstrip("/") + "/" + RC_FILE
         if self.rc and self.fs.exists(rc):

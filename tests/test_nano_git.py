@@ -89,6 +89,27 @@ def test_nano_hints_reload_for_a_skill(term):
     assert "emkay skills reload my-skill.test" in ANSI.sub("", "".join(term.screen_log))
 
 
+def test_nano_colours_by_kind_of_file(term):
+    (term.tmp / "s.py").write_text('def hi():\n    """two\n    lines"""\n    return 1  # one\n')
+    term.screen_log.clear()
+    term.run("nano s.py")
+    raw = "".join(term.screen_log)
+    assert term.fg.syntax == "python"
+    assert "\x1b[38;5;170mdef\x1b[0m" in raw                       # a keyword
+    assert "\x1b[38;5;114m    lines\"\"\"\x1b[0m" in raw            # still inside the string
+    assert "\x1b[38;5;245m# one\x1b[0m" in raw                      # a comment
+    term.feed("\x18")
+    (term.tmp / "x.intent").write_text("(hi|hello) {name}\n")
+    term.screen_log.clear()
+    term.run("nano x.intent")
+    assert "\x1b[38;5;39m{name}\x1b[0m" in "".join(term.screen_log)
+    term.feed("\x18")
+    term.run("nano -Y none s.py")
+    assert term.fg.syntax is None
+    term.feed("\x18")
+    assert "cobol" in term.run("nano -Y cobol s.py") and term.fg is None
+
+
 def test_nano_search(term):
     (term.tmp / "s.txt").write_text("alpha\nbeta\ngamma\n")
     term.run("nano s.txt")

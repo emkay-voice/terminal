@@ -60,6 +60,8 @@ ovos-say-to "hello"
 
 A browser can't speak git to github.com, so `git` here works like Emkay's *From GitHub*: GitHub's API says which commit and files, the files come from raw.githubusercontent.com, and `.emkay-git` keeps each file's git hash, so `status`, `diff` and `pull` are exact. `pip install ./folder` installs a clean clone from its commit.
 
+`nano` colours what it shows by the kind of file: Python, JSON, YAML, Markdown, shell – and OVOS' own `.dialog` `.intent` `.voc` `.entity`, where `{slots}`, `(a|b)` and `[optional]` stand out. `nano -Y none` turns it off, `-Y python` picks one.
+
 Aliases are kept between sessions (`alias ll='ls -l'`), and `watch -n 5 emkay status` redraws every 5 seconds.
 
 ## Commands from your own package

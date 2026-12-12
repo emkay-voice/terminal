@@ -97,6 +97,25 @@ ologs -l error | discuss -c emkay-help "Wake word doesn't react"
 
 Tab completes arguments too: `issue <Tab>` and `git clone github.com/emkay-voice/<Tab>` know emkay-voice's repos (fetched once a day from GitHub's public API), and `kill <Tab>`, `emkay skills reload <Tab>` and `ovos-commands <Tab>` know the installed skills. A command from a plugin can do the same with `complete=` in `@command`.
 
+## What happened with that question? – xray
+
+`xray` is the X-ray for a question, like *What happened?* in Emkay: what was
+heard, which skill took it and how, what it said, and how long each step took.
+
+```
+xray                        # the last question
+xray "what time is it"      # ask it, and see
+xray -n 5   |   xray -f     # the last five  |  follow live
+xray why "hello" my-skill   # why didn't my skill take it? (also: why "…" <skill>)
+xray test my-skill          # its golden utterances – only the ones that go wrong
+cat sentences.txt | xray    # one line per sentence: sentence, skill, verdict
+xray --json | jq .          # for scripts
+xray | issue                # straight into an issue
+```
+
+`why` and `test` use [ovos-routing-judge](https://github.com/emkay-voice/ovos-routing-judge)
+when it is installed – the same judge as the routing test in Emkay.
+
 ## Scripts and ~/.emkayrc
 
 A script is the terminal's own commands, a line at a time: pipes, `>` `>>`, `&&`, `;`, `$VARIABLES`, `$1 … $@ $#` and `#` comments.

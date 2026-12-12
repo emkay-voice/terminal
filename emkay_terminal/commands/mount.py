@@ -1,23 +1,21 @@
-"""mount (terminal#7): My folder – a folder from the device you sit at, under /mnt.
+"""mount, umount and myfolder (terminal#7, #52).
 
-In Emkay the browser lets you choose a folder (Chrome and Edge can), and it
-shows up as /mnt/<its name>: ls, cat, nano, cp, git clone into it – what you
-change is written back to the real folder. The Host does it
-(mount_folder() -> the path, or None). On a real machine your folders are
-already there, so mount only says so.
+`mount` lists what is mounted, as on Linux. In Emkay that is ~/.config and
+~/.local (kept in the browser's storage), /tmp (in memory) and the folders
+from your computer under /mnt. `mount -p` (or `myfolder`) lets you choose a
+folder on your computer: it shows up as /mnt/<its name>, and what you change
+there is written back to the real folder (Chrome and Edge can). `umount`
+takes such a folder away again. The Host does it: mounts(), mount_folder()
+-> the path or None, unmount(path) -> True/False/None.
 """
-from . import Later, command
+from .. import style
+from . import Later, UsageError, command, options
 
 
-@command("mount", group="files", usage="mount", aliases=("myfolder",))
-def mount(ctx, args):
+def _pick(ctx):
     pick = getattr(ctx.host, "mount_folder", None)
     if not pick:
-        mounted = getattr(ctx.host, "mounts", lambda: [])()
-        for path in mounted:
-            ctx.out(path + "\n")
-        if not mounted:
-            ctx.out(ctx.t("mount.here") + "\n")
+        ctx.out(ctx.t("mount.here") + "\n")
         return 0
 
     def done(path, emit):
@@ -29,3 +27,38 @@ def mount(ctx, args):
 
     ctx.out(ctx.t("mount.choose") + "\n")
     return Later(ctx, pick(), done)
+
+
+@command("mount", group="files", usage="mount [-p]")
+def mount(ctx, args):
+    opts, rest = options(args, flags="p", long={"pick": "p"})
+    if opts.get("p"):
+        return _pick(ctx)
+    if rest:
+        raise UsageError(rest[0])
+    d, o = (style.DIM, style.OFF) if ctx.tty else ("", "")
+    for m in ctx.host.mounts():
+        note = f"  {d}– {m['note']}{o}" if m.get("note") else ""
+        ctx.out(f"{m.get('source', 'none')} on {m['path']} type {m.get('type', '?')} ({m.get('options', 'rw')}){note}\n")
+    return 0
+
+
+@command("myfolder", group="files")
+def myfolder(ctx, args):
+    return _pick(ctx)
+
+
+@command("umount", group="files", usage="umount <folder>", aliases=("unmount",))
+def umount(ctx, args):
+    if len(args) != 1:
+        raise UsageError("folder")
+    path = ctx.fs.abs(args[0]).rstrip("/") or "/"
+    done = ctx.host.unmount(path)
+    if done is None:
+        ctx.err(ctx.t("umount.here", path=path) + "\n")
+        return 1
+    if not done:
+        ctx.err(ctx.t("umount.not", path=path) + "\n")
+        return 1
+    ctx.out(ctx.t("umount.done", path=path) + "\n")
+    return 0

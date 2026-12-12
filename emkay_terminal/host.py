@@ -131,6 +131,44 @@ class Host:
         b = self.bus()
         return getattr(b, "client", None) if b is not None else None
 
+    # -- an almost real system (terminal#52) ---------------------------------------
+
+    def os_release(self):
+        """/etc/os-release as a dict (NAME, VERSION, ID, PRETTY_NAME, HOME_URL …) where the
+        terminal writes it (sysfiles.py) – None on a real machine, which has its own."""
+        return None
+
+    def mounts(self) -> list:
+        """What is mounted: [{"source", "path", "type", "options", "kept"?, "note"?}]."""
+        out = []
+        try:
+            with open("/proc/mounts", encoding="utf-8") as f:
+                for line in f:
+                    w = line.split()
+                    if len(w) >= 4:
+                        out.append({"source": w[0], "path": w[1].replace("\\040", " "), "type": w[2], "options": w[3]})
+        except OSError:
+            pass
+        return out
+
+    def unmount(self, path):
+        """Take a mount away: True, False (not one that can be), or None where the terminal can't
+        (a real machine: that's sudo umount)."""
+        return None
+
+    def boot_log(self):
+        """The start of the machine as lines (dmesg), or None."""
+        import subprocess
+        try:
+            p = subprocess.run(["dmesg"], capture_output=True, text=True, timeout=5)
+        except (OSError, subprocess.SubprocessError):
+            return None
+        return p.stdout.splitlines() if p.returncode == 0 else None
+
+    def log_dir(self) -> str:
+        """Where the OVOS services' logs are, one <service>.log each (journalctl)."""
+        return LOG_DIR
+
     # -- installed programs -------------------------------------------------------
 
     #: the machine's tty while the terminal has it raw: (fd, its settings before)

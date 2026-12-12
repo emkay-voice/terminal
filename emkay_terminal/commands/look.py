@@ -9,7 +9,7 @@ import time
 
 from .. import style
 from . import REGISTRY, UsageError, command, options
-from .core import help_
+from .core import help_, man_page
 from .files import _human
 
 
@@ -252,6 +252,8 @@ def unalias(ctx, args):
     return 0
 
 
-@command("man", group="terminal", usage="man command")
+@command("man", group="terminal", usage="man <command>")
 def man(ctx, args):
-    return help_(ctx, args)
+    if not args:
+        return help_(ctx, [])
+    return man_page(ctx, args[0])

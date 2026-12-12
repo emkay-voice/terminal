@@ -142,7 +142,9 @@ def test_unknown_command(term):
 def test_help(term):
     out = term.run("help")
     assert "Files" in out and "ls" in out and "emkay" in out
-    assert "Usage: ls" in term.run("help ls")
+    page = term.run("help ls")
+    assert "SYNOPSIS" in page and "EXAMPLES" in page and "ls -la" in page
+    assert "Usage: ls" in term.run("ls --help")
 
 
 def test_history_and_completion(term):

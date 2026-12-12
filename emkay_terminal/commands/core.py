@@ -11,22 +11,70 @@ def describe(t, cmd):
     return t("cmd." + cmd.name) if t.has("cmd." + cmd.name) else (cmd.help or "")
 
 
+def _cmd(ctx, name):
+    cmd = REGISTRY.get(name)
+    if not cmd:
+        ctx.err(ctx.t("not_found", cmd=name))
+    return cmd
+
+
+def short_help(ctx, name):
+    """<command> --help: as short as Linux's – how to write it, its options, one example."""
+    from .helpdata import EXAMPLES
+    t, cmd = ctx.t, _cmd(ctx, name)
+    if not cmd:
+        return 1
+    b, d, o = (style.BOLD, style.DIM, style.OFF) if ctx.tty else ("", "", "")
+    ctx.out(t("usage", usage=f"{b}{cmd.usage}{o}") + "\n")
+    ctx.out(describe(t, cmd) + "\n")
+    if t.has("more." + cmd.name):
+        ctx.out("\n" + t("more." + cmd.name) + "\n")
+    examples = EXAMPLES.get(cmd.name)
+    if examples:
+        ctx.out(f"\n{t('man.example')}  {examples[0]}\n")
+    ctx.out(f"\n{d}{t('help.man_more', cmd=cmd.name)}{o}\n")
+    return 0
+
+
+def man_page(ctx, name):
+    """man <command>: a page like Linux's, in plain words for someone new to a terminal."""
+    from .helpdata import EXAMPLES, SEE_ALSO
+    t, cmd = ctx.t, _cmd(ctx, name)
+    if not cmd:
+        return 1
+    a, b, d, o = (style.ACCENT, style.BOLD, style.DIM, style.OFF) if ctx.tty else ("", "", "", "")
+    head = lambda key: f"\n{a}{b}{t(key)}{o}\n"
+    ctx.out(f"{d}{cmd.name.upper()}(1){' ' * 8}Emkay Terminal{o}\n")
+    ctx.out(head("man.name") + f"    {b}{cmd.name}{o} – {describe(t, cmd)}\n")
+    ctx.out(head("man.synopsis") + f"    {cmd.usage}\n")
+    if t.has("about." + cmd.name):
+        ctx.out(head("man.description"))
+        for para in t("about." + cmd.name).split("\n"):
+            ctx.out(_wrap(para, ctx.session.cols, "    ") + "\n")
+    if t.has("more." + cmd.name):
+        ctx.out(head("man.options"))
+        for line in t("more." + cmd.name).split("\n"):
+            ctx.out("    " + line + "\n")
+    if EXAMPLES.get(cmd.name):
+        ctx.out(head("man.examples"))
+        for ex in EXAMPLES[cmd.name]:
+            ctx.out(f"    {b}{ex}{o}\n")
+    see = [s for s in SEE_ALSO.get(cmd.name, []) if s in REGISTRY] + list(cmd.aliases)
+    if see:
+        ctx.out(head("man.see_also") + "    " + ", ".join(see) + "\n")
+    return 0
+
+
+def _wrap(text, cols, indent):
+    import textwrap
+    return textwrap.fill(text, width=max(40, min(cols, 100)) - 1, initial_indent=indent, subsequent_indent=indent)
+
+
 @command("help", group="terminal", usage="help [command]", aliases=("ovos-help",))
 def help_(ctx, args):
     t = ctx.t
     if args:
-        cmd = REGISTRY.get(args[0])
-        if not cmd:
-            ctx.err(t("not_found", cmd=args[0]))
-            return 1
-        b, o = (style.BOLD, style.OFF) if ctx.tty else ("", "")
-        ctx.out(f"{b}{cmd.name}{o} – {describe(t, cmd)}\n")
-        ctx.out(t("usage", usage=cmd.usage) + "\n")
-        if t.has("more." + cmd.name):
-            ctx.out("\n" + t("more." + cmd.name) + "\n")
-        if cmd.aliases:
-            ctx.out(t("aliases", names=", ".join(cmd.aliases)) + "\n")
-        return 0
+        return man_page(ctx, args[0])
     seen, groups = set(), {}
     for name, cmd in REGISTRY.items():
         if cmd.name in seen:
@@ -35,6 +83,7 @@ def help_(ctx, args):
         groups.setdefault(cmd.group, []).append(cmd)
     width = max(len(c.name) for g in groups.values() for c in g) + 2
     a, d, o = (style.ACCENT, style.DIM, style.OFF) if ctx.tty else ("", "", "")
+    ctx.out(f"{d}{t('help.intro')}{o}\n")
     for g in sorted(groups, key=lambda g: GROUPS.index(g) if g in GROUPS else len(GROUPS)):
         ctx.out(f"\n{a}{t('group.' + g) if t.has('group.' + g) else g}{o}\n")
         for cmd in sorted(groups[g], key=lambda c: c.name):

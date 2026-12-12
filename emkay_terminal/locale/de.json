@@ -303,5 +303,13 @@
   "transfer.no_upload": "Hochladen braucht einen Browser; auf diesem Rechner kopiere Dateien nach {path}",
   "transfer.none": "Es wurde keine Datei gewählt.",
   "transfer.uploaded": "{name} hochgeladen ({size}).",
-  "transfer.choose": "Wähle die Dateien…"
+  "transfer.choose": "Wähle die Dateien…",
+  "cmd.autostart": "ein Skript ausführen, wenn der Assistent startet",
+  "more.autostart": "autostart on       einschalten\nautostart edit     das Skript schreiben\nautostart run      jetzt ausprobieren\nautostart off      ausschalten\nWas es schreibt, landet im Log: ologs autostart",
+  "autostart.on": "Autostart ist an: {file} läuft, wenn der Assistent startet.",
+  "autostart.edit": "Schreib, was es tun soll: autostart edit",
+  "autostart.off": "Autostart ist aus.",
+  "autostart.is_on": "Autostart ist an ({file}).",
+  "autostart.is_off": "Autostart ist aus ({file}).",
+  "autostart.no_script": "Es gibt noch kein {file}: autostart edit"
 }

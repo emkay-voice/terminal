@@ -303,5 +303,13 @@
   "transfer.no_upload": "Enviar precisa de um navegador; nesta máquina, copie os arquivos para {path}",
   "transfer.none": "Nenhum arquivo escolhido.",
   "transfer.uploaded": "Enviado {name} ({size}).",
-  "transfer.choose": "Escolha os arquivos…"
+  "transfer.choose": "Escolha os arquivos…",
+  "cmd.autostart": "executar um script quando o assistente inicia",
+  "more.autostart": "autostart on       ativar\nautostart edit     escrever o script\nautostart run      testar agora\nautostart off      desativar\nO que ele escreve vai para o log: ologs autostart",
+  "autostart.on": "Autostart está ativado: {file} roda quando o assistente inicia.",
+  "autostart.edit": "Escreva o que ele deve fazer: autostart edit",
+  "autostart.off": "Autostart está desativado.",
+  "autostart.is_on": "Autostart está ativado ({file}).",
+  "autostart.is_off": "Autostart está desativado ({file}).",
+  "autostart.no_script": "Ainda não existe {file}: autostart edit"
 }

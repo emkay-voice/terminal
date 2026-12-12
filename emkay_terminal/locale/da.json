@@ -303,5 +303,13 @@
   "transfer.no_upload": "Upload kræver en browser; på denne maskine kan du kopiere filer til {path}",
   "transfer.none": "Der blev ikke valgt nogen fil.",
   "transfer.uploaded": "Uploadede {name} ({size}).",
-  "transfer.choose": "Vælg filerne…"
+  "transfer.choose": "Vælg filerne…",
+  "cmd.autostart": "kør et script, når assistenten starter",
+  "more.autostart": "autostart on       slå det til\nautostart edit     skriv scriptet\nautostart run      prøv det nu\nautostart off      slå det fra\nDet, den skriver, havner i loggen: ologs autostart",
+  "autostart.on": "Autostart er slået til: {file} kører, når assistenten starter.",
+  "autostart.edit": "Skriv, hvad den skal gøre: autostart edit",
+  "autostart.off": "Autostart er slået fra.",
+  "autostart.is_on": "Autostart er slået til ({file}).",
+  "autostart.is_off": "Autostart er slået fra ({file}).",
+  "autostart.no_script": "Der er ingen {file} endnu: autostart edit"
 }

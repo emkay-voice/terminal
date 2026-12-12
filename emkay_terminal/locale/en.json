@@ -303,5 +303,13 @@
   "transfer.no_upload": "Uploading needs a browser; on this machine, copy files into {path}",
   "transfer.none": "No file was chosen.",
   "transfer.uploaded": "Uploaded {name} ({size}).",
-  "transfer.choose": "Choose the files…"
+  "transfer.choose": "Choose the files…",
+  "cmd.autostart": "run a script when the assistant starts",
+  "more.autostart": "autostart on       turn it on\nautostart edit     write the script\nautostart run      try it now\nautostart off      turn it off\nWhat it writes goes to the log: ologs autostart",
+  "autostart.on": "Autostart is on: {file} runs when the assistant starts.",
+  "autostart.edit": "Write what it should do: autostart edit",
+  "autostart.off": "Autostart is off.",
+  "autostart.is_on": "Autostart is on ({file}).",
+  "autostart.is_off": "Autostart is off ({file}).",
+  "autostart.no_script": "There is no {file} yet: autostart edit"
 }

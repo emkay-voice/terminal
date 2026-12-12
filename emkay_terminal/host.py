@@ -227,6 +227,34 @@ class Host:
         except (OSError, subprocess.SubprocessError):
             return False
 
+    # -- autostart (autostart on/off) ------------------------------------------------
+
+    def autostart(self, on: bool):
+        """A small systemd user service runs ~/.emkay/autostart.sh after ovos.service.
+        Returns a line to tell, or None."""
+        import shutil
+        import subprocess
+        from . import autostart as auto
+        if not shutil.which("systemctl"):
+            return None
+        try:
+            if on:
+                exe = shutil.which("emkay-terminal") or f"{sys.executable} -m emkay_terminal.cli"
+                os.makedirs(os.path.dirname(auto.UNIT), exist_ok=True)
+                with open(auto.UNIT, "w", encoding="utf-8") as f:
+                    f.write(auto.service_text(exe))
+                subprocess.run(["systemctl", "--user", "daemon-reload"], timeout=10, capture_output=True)
+                subprocess.run(["systemctl", "--user", "enable", os.path.basename(auto.UNIT)], timeout=10,
+                               capture_output=True, check=True)
+                return f"systemd: {os.path.basename(auto.UNIT)}"
+            subprocess.run(["systemctl", "--user", "disable", os.path.basename(auto.UNIT)], timeout=10,
+                           capture_output=True)
+            if os.path.exists(auto.UNIT):
+                os.remove(auto.UNIT)
+        except (OSError, subprocess.SubprocessError):
+            return None
+        return None
+
     # -- the browser (open, issue, discuss) ------------------------------------------
 
     def open_url(self, url: str):

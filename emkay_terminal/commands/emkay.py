@@ -9,7 +9,7 @@ from . import UsageError, command
 SUB = ("status", "skills", "diff", "reset", "export")
 
 
-@command("emkay", group="emkay", usage="emkay status | skills | diff [what] | reset [what] | export <skill>")
+@command("emkay", group="emkay", usage="emkay status | skills [list|load <folder>|reload <skill>|enable|disable] | diff [what] | reset [what] | export <skill>")
 def emkay(ctx, args):
     if not args:
         args = ["status"]
@@ -32,13 +32,55 @@ def _status(ctx, args):
     return 0
 
 
-def _skills(ctx, args):
-    sub = args[0] if args else "list"
-    if sub != "list":
-        if hasattr(ctx.host, "skills_command"):
-            return ctx.host.skills_command(ctx, args)
-        ctx.err(ctx.t("not_here", what=f"emkay skills {sub}"))
+def _loaded(result, emit, ctx):
+    """What came of loading a skill: ok, how long, its intents – or why not."""
+    if result is None:
+        emit(ctx.t("not_here", what="emkay skills load") + "\n")
         return 1
+    ok = result.get("ok")
+    if ok:
+        emit(ctx.t("skill_loaded", skill=result.get("skill_id", "?"), seconds=result.get("seconds", "?"),
+                   n=len(result.get("intents") or [])) + "\n")
+    for p in result.get("problems") or []:
+        emit(f"  {style.BAD if ctx.tty else ''}✗{style.OFF if ctx.tty else ''} {p}\n")
+    if not ok and not result.get("problems"):
+        emit(ctx.t("skill_not_loaded") + "\n")
+    return 0 if ok else 1
+
+
+def _skills(ctx, args):
+    from . import Later
+    sub = args[0] if args else "list"
+    rest = args[1:]
+    if sub in ("load", "reload"):
+        if not rest:
+            raise UsageError("skill|folder")
+        what = rest[0]
+        # a folder: load the skill from it (as Emkay Code does); else a skill id
+        if what not in ctx.fs.skills() and ctx.fs.exists(what) and ctx.fs.isdir(what):
+            fn = getattr(ctx.host, "load_skill", None)
+            work = fn(ctx.fs.real(what)) if fn else None
+        else:
+            if what not in ctx.fs.skills():
+                ctx.err(ctx.t("no_skill", skill=what))
+                return 1
+            fn = getattr(ctx.host, "reload_skill", None)
+            work = fn(what) if fn else None
+        ctx.fs.forget()
+        return Later(ctx, work, lambda r, emit: _loaded(r, emit, ctx))
+    if sub in ("enable", "disable"):
+        if not rest:
+            raise UsageError("skill")
+        bus = ctx.host.bus()
+        if bus is None:
+            ctx.err(ctx.t("no_bus"))
+            return 1
+        for sid in rest:
+            bus.send("skillmanager.activate" if sub == "enable" else "skillmanager.deactivate", {"skill": sid})
+            ctx.out(ctx.t("skill_" + sub + "d", skill=sid) + "\n")
+        return 0
+    if sub != "list":
+        raise UsageError(sub)
     ctx.fs.forget()
     for skill_id, folder in ctx.fs.skills().items():
         own = ctx.session.overlay.owner(folder) if ctx.session.overlay else None

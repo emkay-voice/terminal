@@ -1,0 +1,286 @@
+"""nano (alias edit): a small editor in the terminal (terminal#5).
+
+Arrows, Home/End, PgUp/PgDn, Enter, Backspace/Delete; Ctrl+S saves, Ctrl+X
+exits (and asks when there are unsaved changes), Ctrl+K cuts the line and
+Ctrl+U pastes it, Ctrl+F (or Ctrl+W, where the browser lets it through)
+searches, Ctrl+G shows the keys. Saving goes through the terminal's files,
+so an edit inside an installed skill lands in the overlay.
+"""
+import os
+
+from .. import style
+from . import App, command, options
+
+TAB = 4
+
+
+class Nano(App):
+    def __init__(self, ctx, path, text):
+        self.ctx, self.path, self.t = ctx, path, ctx.t
+        self.lines = text.split("\n") if text else [""]
+        if len(self.lines) > 1 and self.lines[-1] == "" and text.endswith("\n"):
+            self.lines.pop()
+            self.newline = True
+        else:
+            self.newline = bool(text.endswith("\n")) or not text
+        self.y = self.x = 0
+        self.top = self.left = 0
+        self.modified = False
+        self.cut = []
+        self.last_cut = False
+        self.prompt = None        # (label, text, on_done) while asking
+        self.message = ""
+
+    # -- the screen ---------------------------------------------------------------------
+
+    def start(self, session):
+        self.s = session
+        session.raw("\x1b[?1049h")
+        self.message = self.t("nano.opened", n=len(self.lines))
+        self.draw()
+
+    @property
+    def rows(self):
+        return max(1, self.s.rows - 4)    # title, status, two help lines
+
+    def _scroll(self):
+        if self.y < self.top:
+            self.top = self.y
+        elif self.y >= self.top + self.rows:
+            self.top = self.y - self.rows + 1
+        col = self._col()
+        width = max(10, self.s.cols - 1)
+        if col < self.left:
+            self.left = max(0, col - 10)
+        elif col >= self.left + width:
+            self.left = col - width + 10
+
+    def _col(self):
+        return len(self.lines[self.y][:self.x].expandtabs(TAB))
+
+    def draw(self):
+        self._scroll()
+        cols = self.s.cols
+        name = self.ctx.fs.show(self.path)
+        title = f"  nano  {name}" + (f"  [{self.t('nano.modified')}]" if self.modified else "")
+        out = ["\x1b[?25l\x1b[H", "\x1b[7m" + title[:cols].ljust(cols) + "\x1b[0m"]
+        for i in range(self.rows):
+            n = self.top + i
+            line = self.lines[n].expandtabs(TAB)[self.left:self.left + cols] if n < len(self.lines) else ""
+            out.append("\r\n\x1b[K" + line)
+        if self.prompt:
+            label, text, _ = self.prompt
+            status = f"\x1b[7m{label}: {text}\x1b[0m"
+        else:
+            status = f"{style.DIM}{self.message}{style.OFF}" if self.message else ""
+        out.append("\r\n\x1b[K" + status)
+        for line in (self.t("nano.keys1"), self.t("nano.keys2")):
+            out.append("\r\n\x1b[K" + style.DIM + line[:cols] + style.OFF)
+        if self.prompt:
+            row, col = self.rows + 2, len(self.prompt[0]) + 3 + len(self.prompt[1])
+        else:
+            row, col = self.y - self.top + 2, self._col() - self.left + 1
+        out.append(f"\x1b[{row};{col}H\x1b[?25h")
+        self.s.raw("".join(out))
+
+    def resize(self, cols, rows):
+        self.draw()
+
+    # -- keys -----------------------------------------------------------------------------
+
+    def key(self, k):
+        if self.prompt:
+            return self._prompt_key(k)
+        self.message = ""
+        cut = False
+        line = self.lines[self.y]
+        if k == "ctrl-x":
+            if self.modified:
+                return self._ask(self.t("nano.save_ask"), "", self._exit_answer, yes_no=True)
+            return self._done()
+        elif k in ("ctrl-s", "ctrl-o"):
+            self.save()
+        elif k in ("ctrl-f", "ctrl-w"):
+            return self._ask(self.t("nano.search"), getattr(self, "_last_search", ""), self._search)
+        elif k == "ctrl-g":
+            self.message = self.t("nano.help")
+        elif k == "ctrl-k":
+            if not self.last_cut:
+                self.cut = []
+            self.cut.append(self.lines.pop(self.y))
+            if not self.lines:
+                self.lines = [""]
+            self.y = min(self.y, len(self.lines) - 1)
+            self.x = 0
+            self.modified = cut = True
+        elif k == "ctrl-u":
+            if self.cut:
+                self.lines[self.y:self.y] = list(self.cut)
+                self.y += len(self.cut)
+                self.x = 0
+                self.modified = True
+        elif k == "up":
+            self.y = max(0, self.y - 1)
+        elif k == "down":
+            self.y = min(len(self.lines) - 1, self.y + 1)
+        elif k == "left":
+            if self.x:
+                self.x -= 1
+            elif self.y:
+                self.y -= 1
+                self.x = len(self.lines[self.y])
+        elif k == "right":
+            if self.x < len(line):
+                self.x += 1
+            elif self.y < len(self.lines) - 1:
+                self.y, self.x = self.y + 1, 0
+        elif k == "home":
+            self.x = 0
+        elif k == "end":
+            self.x = len(line)
+        elif k == "pgup":
+            self.y = max(0, self.y - self.rows)
+        elif k == "pgdn":
+            self.y = min(len(self.lines) - 1, self.y + self.rows)
+        elif k == "enter":
+            indent = line[:len(line) - len(line.lstrip(" \t"))]
+            self.lines[self.y:self.y + 1] = [line[:self.x], indent + line[self.x:]]
+            self.y, self.x = self.y + 1, len(indent)
+            self.modified = True
+        elif k == "backspace":
+            if self.x:
+                self.lines[self.y] = line[:self.x - 1] + line[self.x:]
+                self.x -= 1
+                self.modified = True
+            elif self.y:
+                prev = self.lines[self.y - 1]
+                self.lines[self.y - 1:self.y + 1] = [prev + line]
+                self.y, self.x = self.y - 1, len(prev)
+                self.modified = True
+        elif k == "delete":
+            if self.x < len(line):
+                self.lines[self.y] = line[:self.x] + line[self.x + 1:]
+                self.modified = True
+            elif self.y < len(self.lines) - 1:
+                self.lines[self.y:self.y + 2] = [line + self.lines[self.y + 1]]
+                self.modified = True
+        elif k == "tab":
+            self._insert("    " if self.path.endswith(".py") else "\t")
+        elif len(k) == 1:
+            self._insert(k)
+        self.last_cut = cut
+        self.x = min(self.x, len(self.lines[self.y]))
+        self.draw()
+
+    def _insert(self, text):
+        line = self.lines[self.y]
+        self.lines[self.y] = line[:self.x] + text + line[self.x:]
+        self.x += len(text)
+        self.modified = True
+
+    # -- asking -----------------------------------------------------------------------------
+
+    def _ask(self, label, text, on_done, yes_no=False):
+        self.prompt = (label, text, on_done)
+        self._yes_no = yes_no
+        self.draw()
+
+    def _prompt_key(self, k):
+        label, text, on_done = self.prompt
+        if self._yes_no:
+            # yes in the terminal's languages: y, j (da/de/nb/sv/nl), s (es/ca/gl/it/pt), o (fr), b (eu)
+            if k.lower() in ("y", "j", "s", "o", "b", "n", "e", "c") or k in ("ctrl-c", "esc"):
+                self.prompt = None
+                on_done(k.lower() if len(k) == 1 else "c")
+            return
+        if k == "enter":
+            self.prompt = None
+            on_done(text)
+        elif k in ("ctrl-c", "esc"):
+            self.prompt = None
+            self.message = self.t("nano.cancelled")
+            self.draw()
+        elif k == "backspace":
+            self.prompt = (label, text[:-1], on_done)
+            self.draw()
+        elif len(k) == 1:
+            self.prompt = (label, text + k, on_done)
+            self.draw()
+
+    def _exit_answer(self, answer):
+        if answer in ("y", "j", "s", "o", "b"):
+            if self.save():
+                return self._done()
+        elif answer in ("n", "e"):     # e: ez (eu)
+            return self._done()
+        self.draw()
+
+    def _search(self, text):
+        self._last_search = text
+        if not text:
+            return self.draw()
+        n = len(self.lines)
+        for i in range(n + 1):
+            y = (self.y + i) % n
+            start = self.x + 1 if i == 0 else 0
+            found = self.lines[y].lower().find(text.lower(), start)
+            if found >= 0:
+                self.y, self.x = y, found
+                break
+        else:
+            self.message = self.t("nano.not_found", text=text)
+        self.draw()
+
+    # -- saving and leaving -----------------------------------------------------------------
+
+    def save(self) -> bool:
+        text = "\n".join(self.lines) + ("\n" if self.newline else "")
+        try:
+            self.ctx.fs.write_text(self.path, text)
+        except OSError as e:
+            self.message = self.t("cant_write", path=self.ctx.fs.show(self.path), why=e.strerror or str(e))
+            return False
+        self.modified = False
+        self.message = self.t("nano.saved", n=len(self.lines))
+        self.saved = True
+        return True
+
+    def _done(self):
+        self.s.raw("\x1b[?1049l")
+        if getattr(self, "saved", False):
+            sid = _skill_of(self.ctx, self.path)
+            if sid:
+                self.s.screen(self.t("nano.reload_hint", skill=sid) + "\n")
+        self.s.app_done(0)
+
+
+def _skill_of(ctx, path):
+    """The skill a file belongs to, if any (for the hint to reload it)."""
+    vpath = ctx.fs.abs(path)
+    root = ctx.fs.SKILLS + "/"
+    if vpath.startswith(root):
+        return vpath[len(root):].split("/")[0]
+    real = os.path.realpath(ctx.fs.real(vpath) or "")
+    for sid, folder in ctx.fs.skills().items():
+        if real.startswith(os.path.realpath(folder) + os.sep):
+            return sid
+    return None
+
+
+@command("nano", group="files", usage="nano <file>", aliases=("edit",))
+def nano(ctx, args):
+    _, paths = options(args)
+    if not paths:
+        ctx.err(ctx.t("missing", cmd="nano"))
+        return 1
+    path = paths[0]
+    if ctx.fs.exists(path) and ctx.fs.isdir(path):
+        ctx.err(ctx.t("is_dir", cmd="nano", path=path))
+        return 1
+    if hasattr(ctx.host, "edit") and ctx.host.edit(ctx.fs.abs(path)):   # Emkay Code: VS Code's editor
+        return 0
+    text = ctx.fs.read_text(path) if ctx.fs.exists(path) else ""
+    if not ctx.tty:
+        ctx.err(ctx.t("not_here", what="nano |"))
+        return 1
+    return Nano(ctx, ctx.fs.abs(path), text)

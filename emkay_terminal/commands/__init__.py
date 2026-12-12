@@ -42,6 +42,46 @@ class Stream:
         pass
 
 
+class Later(Stream):
+    """Something that takes a while – an install, loading a skill – without
+    holding the terminal: `work` is a result or an awaitable (Emkay's Host
+    answers with coroutines, which asyncio runs on the page's event loop);
+    on_result(result, emit) says what came of it and returns the exit status.
+    Ctrl+C stops waiting."""
+
+    def __init__(self, ctx, work, on_result):
+        self.ctx, self.work, self.on_result = ctx, work, on_result
+        self.future = None
+
+    def start(self, emit):
+        import asyncio
+        import inspect
+        if not inspect.isawaitable(self.work):
+            return self._finish(emit, result=self.work)
+        self.future = asyncio.ensure_future(self.work)
+        self.future.add_done_callback(lambda f: self._finish(emit, future=f))
+
+    def _finish(self, emit, result=None, future=None):
+        if future is not None:
+            if future.cancelled():
+                return
+            try:
+                result = future.result()
+            except Exception as e:
+                emit(f"{type(e).__name__}: {e}\n")
+                return self.ctx.session.stream_done(1)
+        try:
+            status = self.on_result(result, emit) or 0
+        except Exception as e:
+            emit(f"{type(e).__name__}: {e}\n")
+            status = 1
+        self.ctx.session.stream_done(status)
+
+    def stop(self):
+        if self.future is not None and not self.future.done():
+            self.future.cancel()
+
+
 class App:
     """Takes over the screen and the keys until it calls session.app_done()."""
 
@@ -114,4 +154,4 @@ def options(args, flags="", values="", long=None):
 
 
 def load_builtin():
-    from . import core, emkay, files, ovos, system  # noqa: F401  (they register themselves)
+    from . import core, edit, emkay, files, git, ovos, pip, system  # noqa: F401  (they register themselves)

@@ -8,8 +8,8 @@ so an edit inside an installed skill lands in the overlay.
 """
 import os
 
-from .. import style
-from . import App, command, options
+from .. import highlight, style
+from . import App, UsageError, command, options
 
 TAB = 4
 
@@ -30,6 +30,8 @@ class Nano(App):
         self.last_cut = False
         self.prompt = None        # (label, text, on_done) while asking
         self.message = ""
+        self.syntax = None        # set by nano(): python, json, ovos … or None
+        self._states = []         # [(line, state after it)] – Python's strings over lines
 
     # -- the screen ---------------------------------------------------------------------
 
@@ -64,10 +66,18 @@ class Nano(App):
         name = self.ctx.fs.show(self.path)
         title = f"  nano  {name}" + (f"  [{self.t('nano.modified')}]" if self.modified else "")
         out = ["\x1b[?25l\x1b[H", "\x1b[7m" + title[:cols].ljust(cols) + "\x1b[0m"]
+        state = self._state_at(self.top) if self.syntax else None
         for i in range(self.rows):
             n = self.top + i
-            line = self.lines[n].expandtabs(TAB)[self.left:self.left + cols] if n < len(self.lines) else ""
-            out.append("\r\n\x1b[K" + line)
+            if n >= len(self.lines):
+                out.append("\r\n\x1b[K")
+                continue
+            full = self.lines[n].expandtabs(TAB)
+            if self.syntax:
+                found, state = highlight.spans(self.syntax, full, state)
+                out.append("\r\n\x1b[K" + highlight.paint(full, found, self.left, cols))
+            else:
+                out.append("\r\n\x1b[K" + full[self.left:self.left + cols])
         if self.prompt:
             label, text, _ = self.prompt
             status = f"\x1b[7m{label}: {text}\x1b[0m"
@@ -82,6 +92,22 @@ class Nano(App):
             row, col = self.y - self.top + 2, self._col() - self.left + 1
         out.append(f"\x1b[{row};{col}H\x1b[?25h")
         self.s.raw("".join(out))
+
+    def _state_at(self, n):
+        """The highlighter's state at the start of line n, reusing what is known."""
+        if self.syntax != "python":
+            return None
+        state = None
+        for i in range(n):
+            line = self.lines[i]
+            if i < len(self._states) and self._states[i][0] == line and self._states[i][1] == state:
+                state = self._states[i][2]
+                continue
+            del self._states[i:]
+            after = highlight.spans("python", line.expandtabs(TAB), state)[1]
+            self._states.append((line, state, after))
+            state = after
+        return state
 
     def resize(self, cols, rows):
         self.draw()
@@ -267,9 +293,13 @@ def _skill_of(ctx, path):
     return None
 
 
-@command("nano", group="files", usage="nano <file>", aliases=("edit",))
+@command("nano", group="files", usage="nano [-Y python|json|yaml|markdown|shell|ovos|none] <file>",
+         aliases=("edit",))
 def nano(ctx, args):
-    _, paths = options(args)
+    opts, paths = options(args, values="Y", long={"syntax": "Y"})
+    syntax = opts.get("Y")
+    if syntax and syntax not in highlight.SYNTAXES + ("none",):
+        raise UsageError(syntax)
     if not paths:
         ctx.err(ctx.t("missing", cmd="nano"))
         return 1
@@ -283,4 +313,6 @@ def nano(ctx, args):
     if not ctx.tty:
         ctx.err(ctx.t("not_here", what="nano |"))
         return 1
-    return Nano(ctx, ctx.fs.abs(path), text)
+    editor = Nano(ctx, ctx.fs.abs(path), text)
+    editor.syntax = None if syntax == "none" else (syntax or highlight.syntax_for(path))
+    return editor

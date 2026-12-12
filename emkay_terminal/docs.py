@@ -1,6 +1,7 @@
 """The terminal's commands and pictures, for the manual (emkay-voice/manual).
 
-    python -m emkay_terminal.docs commands [--lang en]   the command list, as Markdown
+    python -m emkay_terminal.docs commands [--lang en] [--links DIR/]   the command list, as Markdown
+    python -m emkay_terminal.docs man OUTDIR [--lang en]   every command's man page, as OUTDIR/<name>.md
     python -m emkay_terminal.docs shot OUT.svg KEYS…      a picture of the terminal (needs pyte)
 
 The list is made from the same words as `help` and `man`, so the manual and the
@@ -10,6 +11,7 @@ draws the screen as an SVG.
 """
 import html
 import os
+import re
 import sys
 import tempfile
 import time
@@ -19,7 +21,70 @@ from .host import Host
 
 # -- the command list ---------------------------------------------------------------------
 
-def commands_markdown(lang="en") -> str:
+def page_name(name):
+    """A command's page: its name, when that is a safe file name (not `[` or `.`)."""
+    return name if re.fullmatch(r"[a-z0-9][a-z0-9_+-]*", name) else None
+
+
+def _commands(lang):
+    from .commands import REGISTRY, load_builtin
+    from .text import Texts
+    load_builtin()
+    seen, out = set(), []
+    for cmd in REGISTRY.values():
+        if cmd.name in seen or cmd.group == "plugins":
+            continue
+        seen.add(cmd.name)
+        out.append(cmd)
+    return out, Texts(lang)
+
+
+def man_markdown(cmd, t) -> str:
+    """`man <command>` as a Markdown page – the same words, for the manual (terminal/<name>.md)."""
+    from .commands import REGISTRY
+    from .commands.core import describe
+    from .commands.helpdata import EXAMPLES, SEE_ALSO
+    out = [f"# {cmd.name}", "", f"**{cmd.name}** – {describe(t, cmd)}", ""]
+    if cmd.aliases:
+        out += [t("man.aliases_line", names=", ".join(f"`{a}`" for a in cmd.aliases))
+                if t.has("man.aliases_line") else "Also: " + ", ".join(f"`{a}`" for a in cmd.aliases), ""]
+    out += [f"## {t('man.synopsis')}", "", "```", cmd.usage, "```", ""]
+    if t.has("about." + cmd.name):
+        out += [f"## {t('man.description')}", ""] + [p + "\n" for p in t("about." + cmd.name).split("\n")]
+    if t.has("more." + cmd.name):
+        out += [f"## {t('man.options')}", "", "```", t("more." + cmd.name), "```", ""]
+    if EXAMPLES.get(cmd.name):
+        out += [f"## {t('man.examples')}", "", "```"] + EXAMPLES[cmd.name] + ["```", ""]
+    see = []
+    for name in SEE_ALSO.get(cmd.name, []):
+        other = REGISTRY.get(name)
+        if other and page_name(other.name):
+            see.append(f"[{name}]({other.name}.md)")
+    if see:
+        out += [f"## {t('man.see_also')}", "", ", ".join(see), ""]
+    out += ["---", "", "[← The terminal's chapter](../15-terminal.md) · in the terminal: `man " + cmd.name + "`", ""]
+    return "\n".join(out)
+
+
+def write_man_pages(outdir, lang="en"):
+    """Every command's page into outdir; pages of commands that are gone are taken away."""
+    cmds, t = _commands(lang)
+    os.makedirs(outdir, exist_ok=True)
+    keep = set()
+    for cmd in cmds:
+        name = page_name(cmd.name)
+        if not name:
+            continue
+        keep.add(name + ".md")
+        with open(os.path.join(outdir, name + ".md"), "w", encoding="utf-8") as f:
+            f.write(man_markdown(cmd, t))
+    for old in os.listdir(outdir):
+        if old.endswith(".md") and old not in keep:
+            os.remove(os.path.join(outdir, old))
+    return len(keep)
+
+
+def commands_markdown(lang="en", links=None) -> str:
     from .commands import REGISTRY, load_builtin
     from .commands.core import GROUPS, describe
     from .commands.helpdata import EXAMPLES
@@ -36,7 +101,10 @@ def commands_markdown(lang="en") -> str:
     for g in sorted(groups, key=lambda g: GROUPS.index(g) if g in GROUPS else len(GROUPS)):
         out += [f"#### {t('group.' + g)}", "", "| Command | What it does | For example |", "|---|---|---|"]
         for cmd in sorted(groups[g], key=lambda c: c.name):
-            name = f"`{cmd.name}`" + (" (" + ", ".join(f"`{a}`" for a in cmd.aliases) + ")" if cmd.aliases else "")
+            name = f"`{cmd.name}`"
+            if links and page_name(cmd.name):
+                name = f"[{name}]({links}{cmd.name}.md)"
+            name += (" (" + ", ".join(f"`{a}`" for a in cmd.aliases) + ")" if cmd.aliases else "")
             ex = EXAMPLES.get(cmd.name, [""])[0]
             out.append(f"| {name} | {describe(t, cmd)} | {('`' + ex.replace('|', '&#124;') + '`') if ex else ''} |")
         out.append("")
@@ -197,9 +265,13 @@ def shot(path, keys, cols=80, rows=24, lang="en"):
 
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
+    lang = argv[argv.index("--lang") + 1] if "--lang" in argv else "en"
     if argv[:1] == ["commands"]:
-        lang = argv[argv.index("--lang") + 1] if "--lang" in argv else "en"
-        sys.stdout.write(commands_markdown(lang))
+        links = argv[argv.index("--links") + 1] if "--links" in argv else None
+        sys.stdout.write(commands_markdown(lang, links))
+        return 0
+    if argv[:1] == ["man"] and len(argv) >= 2:
+        print(f"{write_man_pages(argv[1], lang)} pages in {argv[1]}")
         return 0
     if argv[:1] == ["shot"] and len(argv) >= 2:
         shot(argv[1], argv[2:])

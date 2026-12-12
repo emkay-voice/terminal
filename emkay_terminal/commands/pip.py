@@ -56,7 +56,13 @@ def pip(ctx, args):
         if result.get("ok"):
             emit(ctx.t("pip.done") + "\n")
             ctx.fs.forget()
+            _programs_forget()
             return 0
         emit(ctx.t("pip.failed", why=(result.get("error") or "") + (" – " + result["detail"] if result.get("detail") else "")) + "\n")
         return 1
     return Later(ctx, fn(sub, packages), done)
+
+
+def _programs_forget():
+    from .. import programs
+    programs.forget()      # what it installed is a command now (Tab, terminal#49)

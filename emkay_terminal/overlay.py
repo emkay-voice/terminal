@@ -52,7 +52,8 @@ class Overlay:
         self.store = store
         self.index_file = os.path.join(store, "index.json")
         self.site = os.path.join(store, "site")
-        self._tops = None      # {(site root, top-level name): (dist name, version)}
+        self._tops = None      # {(site root, top-level name): (dist name, version)} – every package
+        self._found = {}       # the same, for the folders looked up so far
         self.stale = []        # entries not applied: their package has a new version
 
     # -- which package a file belongs to ------------------------------------------
@@ -90,13 +91,43 @@ class Overlay:
                 if e.get("top") == top and e.get("copied"):
                     return e["package"], e["version"], site, rel
             return None
-        for (root, top), (name, version) in self._packages().items():
-            if real == os.path.join(root, top) or real.startswith(os.path.join(root, top) + os.sep):
-                return name, version, root, os.path.relpath(real, root)
+        for root in self._roots():
+            if real.startswith(root + os.sep):
+                top = os.path.relpath(real, root).split(os.sep)[0]
+                if (root, top) not in self._found:
+                    self._found[(root, top)] = self._package_of(root, top)
+                hit = self._found[(root, top)]
+                if hit:
+                    return hit[0], hit[1], root, os.path.relpath(real, root)
         return None
+
+    def _roots(self) -> list:
+        """The folders on sys.path, the deepest first."""
+        site = os.path.realpath(self.site)
+        roots = {os.path.realpath(p) for p in sys.path if p and os.path.isdir(p)} - {site}
+        return sorted(roots, key=len, reverse=True)
+
+    def _package_of(self, root: str, top: str):
+        """(dist name, version) of the package with `top` in `root`.
+
+        The package named like the folder is tried first: reading every package's
+        file list takes minutes in a browser (Emkay), one takes a moment.
+        """
+        name = top[:-3] if top.endswith(".py") else top
+        for guess in dict.fromkeys((name, name.replace("_", "-"))):
+            try:
+                dist = metadata.distribution(guess)
+                if os.path.realpath(str(dist.locate_file(""))) != root:
+                    continue
+                if any(f.parts and f.parts[0] == top for f in dist.files or []):
+                    return dist.metadata["Name"], dist.version
+            except Exception:
+                continue
+        return self._packages().get((root, top))
 
     def forget(self):
         self._tops = None
+        self._found = {}
 
     # -- the index ------------------------------------------------------------------
 

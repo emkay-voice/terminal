@@ -46,7 +46,7 @@ def _bar(used, total, width=20, tty=True):
     return f"{colour}{bar}{style.OFF}" if tty else bar
 
 
-@command("df", group="system", usage="df [-h]")
+@command("df", group="system", usage="df [-h]", h_flag=True)
 def df(ctx, args):
     opts, _ = options(args, flags="hk")
     human = not opts.get("k")
@@ -66,7 +66,7 @@ def df(ctx, args):
     return 0
 
 
-@command("free", group="system", usage="free [-h]", aliases=("mem",))
+@command("free", group="system", usage="free [-h]", aliases=("mem",), h_flag=True)
 def free(ctx, args):
     opts, _ = options(args, flags="hmk")
     human = not opts.get("k")
@@ -110,7 +110,7 @@ def nproc(ctx, args):
     return 0
 
 
-@command("du", group="system", usage="du [-sh] [path…]")
+@command("du", group="system", usage="du [-sh] [path…]", h_flag=True)
 def du(ctx, args):
     opts, paths = options(args, flags="shac")
     human = bool(opts.get("h"))

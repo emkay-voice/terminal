@@ -231,5 +231,6 @@
   "ip.connection": "Konexioa",
   "ip.addresses": "Helbidea",
   "ip.browser": "Nabigatzaile batean sarea nabigatzailearena da – hemen ez du helbide propiorik.",
-  "watch.head": "{seconds}s-ro: {line}"
+  "watch.head": "{seconds}s-ro: {line}",
+  "help_hint": "Gehiago: {cmd} --help"
 }

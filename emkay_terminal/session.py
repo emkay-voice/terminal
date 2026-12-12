@@ -473,11 +473,15 @@ class Session:
             if hint:
                 ctx.err(self.t("did_you_mean", hint=hint))
             return 127
+        if "--help" in rest or (rest == ["-h"] and not cmd.h_flag):    # ls --help, sort -h
+            from .commands.core import help_
+            return help_(ctx, [name])
         try:
             return cmd.fn(ctx, rest)
         except UsageError as e:
             ctx.err(self.t("bad_option", cmd=name, opt=str(e)))
             ctx.err(self.t("usage", usage=cmd.usage))
+            ctx.err(self.t("help_hint", cmd=name))
             return 2
         except Exception as e:   # a command must never take the terminal down
             ctx.err(f"{name}: {type(e).__name__}: {e}")

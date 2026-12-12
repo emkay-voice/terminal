@@ -231,5 +231,6 @@
   "ip.connection": "Connexion",
   "ip.addresses": "Adresse",
   "ip.browser": "Dans un navigateur, le réseau est celui du navigateur – il n'a pas d'adresse propre ici.",
-  "watch.head": "Toutes les {seconds}s : {line}"
+  "watch.head": "Toutes les {seconds}s : {line}",
+  "help_hint": "Plus avec : {cmd} --help"
 }

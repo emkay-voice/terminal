@@ -231,5 +231,6 @@
   "ip.connection": "Conexión",
   "ip.addresses": "Enderezo",
   "ip.browser": "Nun navegador a rede é a do navegador – aquí non ten enderezo propio.",
-  "watch.head": "Cada {seconds}s: {line}"
+  "watch.head": "Cada {seconds}s: {line}",
+  "help_hint": "Máis con: {cmd} --help"
 }

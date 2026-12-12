@@ -231,5 +231,6 @@
   "ip.connection": "Connexió",
   "ip.addresses": "Adreça",
   "ip.browser": "En un navegador la xarxa és la del navegador – aquí no té adreça pròpia.",
-  "watch.head": "Cada {seconds}s: {line}"
+  "watch.head": "Cada {seconds}s: {line}",
+  "help_hint": "Més amb: {cmd} --help"
 }

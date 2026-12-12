@@ -259,5 +259,8 @@
   "more.alias": "alias ll='ls -l'  un nombre corto\nalias             mostrarlos todos\nLos alias se guardan hasta que los quites con unalias.",
   "more.df": "-h  tamaños para personas",
   "more.free": "-h  tamaños para personas",
-  "more.sleep": "5 / 1.5 / 2m  segundos, o con s, m o h"
+  "more.sleep": "5 / 1.5 / 2m  segundos, o con s, m o h",
+  "cmd.sh": "ejecutar un script (cd y export en él no se quedan)",
+  "cmd.source": "ejecutar un script aquí (cd, export y alias se quedan)",
+  "rc_ran": "Ejecutado {file}"
 }

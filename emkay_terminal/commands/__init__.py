@@ -171,7 +171,7 @@ FAILED = {}
 
 def load_builtin():
     from . import (bus, core, edit, emkay, files, fun, git, jq, look, net, ovos, pip,  # noqa: F401
-                   system, text, timing)
+                   script, system, text, timing)
     load_plugins()
 
 

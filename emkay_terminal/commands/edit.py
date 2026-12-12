@@ -5,10 +5,15 @@ exits (and asks when there are unsaved changes), Ctrl+K cuts the line and
 Ctrl+U pastes it, Ctrl+F (or Ctrl+W, where the browser lets it through)
 searches, Ctrl+G shows the keys. Saving goes through the terminal's files,
 so an edit inside an installed skill lands in the overlay.
+
+A JSON or YAML file is checked before it is saved (terminal#38): if it is
+broken, nano says where in plain words, moves there and asks before saving it
+anyway. Alt+Y shows a JSON file as YAML and Alt+J shows it as JSON again
+(terminal#39) – it is always saved in the file's own format.
 """
 import os
 
-from .. import highlight, style
+from .. import check, highlight, style
 from . import App, UsageError, command, options
 
 TAB = 4
@@ -31,6 +36,8 @@ class Nano(App):
         self.prompt = None        # (label, text, on_done) while asking
         self.message = ""
         self.syntax = None        # set by nano(): python, json, ovos … or None
+        self.kind = check.kind_of(path, text)   # the file's format: json, yaml or None
+        self.view = self.kind                   # what it is shown as (Alt+Y / Alt+J)
         self._states = []         # [(line, state after it)] – Python's strings over lines
 
     # -- the screen ---------------------------------------------------------------------
@@ -65,6 +72,8 @@ class Nano(App):
         cols = self.s.cols
         name = self.ctx.fs.show(self.path)
         title = f"  nano  {name}" + (f"  [{self.t('nano.modified')}]" if self.modified else "")
+        if self.view != self.kind:
+            title += f"  [{self.t('nano.shown_as', view=self.view.upper(), kind=self.kind.upper())}]"
         out = ["\x1b[?25l\x1b[H", "\x1b[7m" + title[:cols].ljust(cols) + "\x1b[0m"]
         state = self._state_at(self.top) if self.syntax else None
         for i in range(self.rows):
@@ -125,7 +134,10 @@ class Nano(App):
                 return self._ask(self.t("nano.save_ask"), "", self._exit_answer, yes_no=True)
             return self._done()
         elif k in ("ctrl-s", "ctrl-o"):
-            self.save()
+            if not self.save():
+                return
+        elif k in ("alt-y", "alt-j"):
+            return self._show_as(check.YAML if k == "alt-y" else check.JSON)
         elif k in ("ctrl-f", "ctrl-w"):
             return self._ask(self.t("nano.search"), getattr(self, "_last_search", ""), self._search)
         elif k == "ctrl-g":
@@ -235,8 +247,9 @@ class Nano(App):
 
     def _exit_answer(self, answer):
         if answer in ("y", "j", "s", "o", "b"):
-            if self.save():
+            if self.save(then=self._done):
                 return self._done()
+            return
         elif answer in ("n", "e"):     # e: ez (eu)
             return self._done()
         self.draw()
@@ -259,8 +272,60 @@ class Nano(App):
 
     # -- saving and leaving -----------------------------------------------------------------
 
-    def save(self) -> bool:
-        text = "\n".join(self.lines) + ("\n" if self.newline else "")
+    def _text(self):
+        return "\n".join(self.lines) + ("\n" if self.newline else "")
+
+    def _go(self, found):
+        """Move to where a check found a problem, and say what it is."""
+        self.y = max(0, min(found.line - 1, len(self.lines) - 1))
+        self.x = max(0, min(found.col - 1, len(self.lines[self.y])))
+        self.message = found.say(self.t)
+
+    def _show_as(self, view):
+        """Alt+Y / Alt+J: show the file as YAML or JSON; it is still saved as itself."""
+        if self.kind is None or not check.can_switch():
+            self.message = self.t("nano.no_switch")
+            return self.draw()
+        if view == self.view:
+            return self.draw()
+        text = self._text()
+        found = check.problem(self.view, text)
+        if found:
+            self._go(found)
+            self.message = self.t("nano.fix_first", why=self.message)
+            return self.draw()
+        data = check.load(self.view, text)
+        self._like = text if self.view == check.JSON else getattr(self, "_like", "")
+        new = check.dump(view, data, like=getattr(self, "_like", ""))
+        self.lines = new.split("\n")
+        if self.lines[-1] == "":
+            self.lines.pop()
+        self.newline = True
+        self.view, self.syntax = view, view
+        self.y = self.x = self.top = self.left = 0
+        self._states = []
+        self.message = (self.t("nano.as_other", view=view.upper(), kind=self.kind.upper())
+                        if view != self.kind else self.t("nano.as_own", kind=self.kind.upper()))
+        self.draw()
+
+    def save(self, force=False, then=None) -> bool:
+        """Save; a broken JSON/YAML file asks first (then: what to do after saving anyway)."""
+        text = self._text()
+        found = check.problem(self.view, text) if self.view else None
+        if found and self.view != self.kind:
+            # it can't be turned back into the file's own format while it is broken
+            self._go(found)
+            self.message = self.t("nano.fix_first", why=self.message)
+            self.draw()
+            return False
+        if found and not force:
+            self._go(found)
+            why = self.message
+            self._ask(why + " – " + self.t("nano.save_anyway"), "",
+                      lambda a: self._save_anyway(a, then), yes_no=True)
+            return False
+        if self.view != self.kind:
+            text = check.dump(self.kind, check.load(self.view, text), like=getattr(self, "_like", ""))
         try:
             self.ctx.fs.write_text(self.path, text)
         except OSError as e:
@@ -268,8 +333,18 @@ class Nano(App):
             return False
         self.modified = False
         self.message = self.t("nano.saved", n=len(self.lines))
+        if self.view != self.kind:
+            self.message += " " + self.t("nano.saved_as", kind=self.kind.upper())
         self.saved = True
         return True
+
+    def _save_anyway(self, answer, then):
+        if answer in ("y", "j", "s", "o", "b") and self.save(force=True):
+            if then:
+                return then()
+        elif answer not in ("y", "j", "s", "o", "b"):
+            self.message = self.t("nano.not_saved")
+        self.draw()
 
     def _done(self):
         self.s.raw("\x1b[?1049l")
@@ -314,5 +389,5 @@ def nano(ctx, args):
         ctx.err(ctx.t("not_here", what="nano |"))
         return 1
     editor = Nano(ctx, ctx.fs.abs(path), text)
-    editor.syntax = None if syntax == "none" else (syntax or highlight.syntax_for(path))
+    editor.syntax = None if syntax == "none" else (syntax or editor.kind or highlight.syntax_for(path))
     return editor

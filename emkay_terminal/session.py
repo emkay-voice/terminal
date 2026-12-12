@@ -49,6 +49,10 @@ def keys(data: str):
             yield _ESC.get(seq, "unknown")
             i = j + 1
             continue
+        if c == "\x1b" and i + 1 < len(data) and data[i + 1].isalnum():
+            yield "alt-" + data[i + 1].lower()
+            i += 2
+            continue
         if c == "\r" and data[i + 1:i + 2] == "\n":
             i += 1
         yield _CTRL.get(c, c) if (c in _CTRL or c >= " ") else "unknown"

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "emkay-terminal"
-version = "0.1.0a18"
+version = "0.1.0a19"
 description = "A terminal into the Emkay (or any OpenVoiceOS) that's running: files, logs, OVOS' own tools and the bus. Part of Emkay Dev, works on any OpenVoiceOS."
 readme = "README.md"
 license = {text = "Apache-2.0"}
@@ -21,7 +21,7 @@ classifiers = [
     "Topic :: System :: Shells",
     "Topic :: Multimedia :: Sound/Audio :: Speech",
 ]
-dependencies = []
+dependencies = ["PyYAML"]   # nano: check YAML and show JSON as YAML (in Pyodide too)
 
 [project.optional-dependencies]
 test = ["pytest"]

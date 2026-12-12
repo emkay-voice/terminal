@@ -62,6 +62,13 @@ A browser can't speak git to github.com, so `git` here works like Emkay's *From 
 
 `nano` colours what it shows by the kind of file: Python, JSON, YAML, Markdown, shell – and OVOS' own `.dialog` `.intent` `.voc` `.entity`, where `{slots}`, `(a|b)` and `[optional]` stand out. `nano -Y none` turns it off, `-Y python` picks one.
 
+A JSON or YAML file – `mycroft.conf` too – is checked when you save it: if a
+comma or quote is missing, nano says where in plain words, goes there and asks
+before saving it anyway. **Alt+Y** shows a JSON file as YAML, which is easier to
+type, and **Alt+J** shows it as JSON again; it is always saved in the file's
+own format. `ovos-config check` checks every layer of mycroft.conf (or
+`ovos-config check <file>`) and fails in scripts when one is broken.
+
 Aliases are kept between sessions (`alias ll='ls -l'`), and `watch -n 5 emkay status` redraws every 5 seconds.
 
 ## Python, in the OVOS that runs

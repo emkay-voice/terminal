@@ -161,3 +161,9 @@ def test_a_textual_app_runs_full_screen_and_quits():
             programs.find = saved
 
     asyncio.run(main())
+
+
+def test_tab_finds_installed_programs(term, monkeypatch):
+    monkeypatch.setattr(programs, "scripts", lambda: {"ovos-tui": _EP(lambda: 0, "ovos-tui")})
+    term.feed("ovos-t\t")
+    assert term.line == "ovos-tui "

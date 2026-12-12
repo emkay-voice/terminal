@@ -341,11 +341,11 @@ class Session:
         before = self.line[:self.pos]
         word_start = before.rfind(" ") + 1
         word = before[word_start:]
-        first = not before[:word_start].strip() or before[:word_start].rstrip().endswith(("|", ";", "&&"))
+        first = not before[:word_start].strip() or before[:word_start].rstrip().endswith(("|", ";", "&&", "||"))
         cmd = None
         if not first:
             segment = before[:word_start]
-            for sep in ("|", ";", "&&"):
+            for sep in ("||", "|", ";", "&&"):
                 segment = segment.rsplit(sep, 1)[-1]
             words = segment.split()
             cmd = REGISTRY.get(words[0]) if words else None
@@ -356,7 +356,14 @@ class Session:
             except Exception:              # Tab must never break the line
                 found = None
         if first and "/" not in word:
-            options = sorted(n for n in REGISTRY if n.startswith(word))
+            # the terminal's commands, your aliases and functions, and installed programs (ovos-tui)
+            names = set(REGISTRY) | set(self.aliases) | set(self.functions)
+            try:
+                from . import programs
+                names |= set(programs.scripts())
+            except Exception:
+                pass
+            options = sorted(n for n in names if n.startswith(word))
             done = [o + " " for o in options]
         elif found is not None:
             done = [f if f.endswith("/") else f + " " for f in found]

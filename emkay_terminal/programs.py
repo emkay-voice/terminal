@@ -25,8 +25,21 @@ from .commands import App
 GROUP = "console_scripts"
 
 
+_known = None
+
+
+def forget():
+    """A package was installed or removed: look again next time (pip)."""
+    global _known
+    _known = None
+
+
 def scripts() -> dict:
-    """{name: entry point} of every installed console script (the first found wins)."""
+    """{name: entry point} of every installed console script (the first found wins).
+    Kept until pip changes something: reading every package's entry points costs."""
+    global _known
+    if _known is not None:
+        return _known
     out = {}
     try:
         eps = metadata.entry_points(group=GROUP)
@@ -34,6 +47,7 @@ def scripts() -> dict:
         eps = metadata.entry_points().get(GROUP, [])
     for ep in eps:
         out.setdefault(ep.name, ep)
+    _known = out
     return out
 
 

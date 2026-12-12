@@ -55,7 +55,8 @@ def write_static(host):
         _write("usr/lib/os-release", text)
     _write("etc/hostname", hostname(host) + "\n")
     u = platform.uname()
-    _write("proc/version", f"{u.system} version {u.release} ({host.version()}) {u.version}\n")
+    version = (host.kernel_version() if hasattr(host, "kernel_version") else None) or u.version
+    _write("proc/version", f"{u.system} version {u.release} ({host.version()}) {version}\n")
     cores = (host.device().get("cores") if hasattr(host, "device") else None) or os.cpu_count() or 1
     _write("proc/cpuinfo", "".join(
         f"processor\t: {n}\nmodel name\t: {u.machine} ({u.system})\ncpu cores\t: {cores}\n\n" for n in range(int(cores))))

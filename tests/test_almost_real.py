@@ -29,6 +29,9 @@ class BrowserHost(Host):
     def version(self):
         return "Emkay 1.2 · build 7"
 
+    def kernel_version(self):
+        return "#7 Sat Dec 12 00:42:51 UTC 2026"
+
     def os_release(self):
         return {"NAME": "Emkay", "VERSION": "1.2 (build 7)", "ID": "emkay", "PRETTY_NAME": "Emkay 1.2"}
 
@@ -107,6 +110,8 @@ def test_uname(term):
     out = term.run("uname -a")
     assert out.startswith(platform.uname().system + " app ") and platform.uname().machine in out
     assert out.splitlines()[0].split()[-1] in ("GNU/Linux", "Emkay")
+    assert "#7 Sat Dec 12 00:42:51 UTC 2026" in out and term.run("uname -v").splitlines()[0] == "#7 Sat Dec 12 00:42:51 UTC 2026"
+    assert "#7 Sat Dec 12" in (term.root / "proc/version").read_text()
 
 
 def test_mount_lists_and_umount_takes_away(term):

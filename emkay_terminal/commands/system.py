@@ -138,6 +138,7 @@ def du(ctx, args):
             sizes[p] = os.path.getsize(real)
         elif real:
             for root, dirs, files in os.walk(real, onerror=lambda e: None):
+                ctx.tick()
                 n = 0
                 for f in files:
                     try:

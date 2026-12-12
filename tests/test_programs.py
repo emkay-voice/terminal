@@ -200,3 +200,37 @@ def test_long_work_shows_it_works_and_ctrl_c_stops_it(monkeypatch):
         asyncio.run(main())
     finally:
         REGISTRY.pop("slow-test", None)
+
+
+def test_a_busy_command_stops_on_ctrl_c_and_keys_typed_meanwhile_come_after(term, monkeypatch):
+    from emkay_terminal import session as sessmod
+    from emkay_terminal.commands import REGISTRY, command
+    clock = [0.0]
+
+    def tick_clock():
+        clock[0] += 0.2
+        return clock[0]
+    monkeypatch.setattr(sessmod.time, "monotonic", tick_clock)
+    calls = [0]
+
+    def pause():
+        calls[0] += 1
+        return "echo after\r\x03" if calls[0] == 3 else None
+    term.host.pause = pause
+    term.colour = True
+    turns = [0]
+
+    @command("busy-test", group="system")
+    def busy(ctx, args):
+        for _ in range(100000):
+            turns[0] += 1
+            ctx.tick()
+        return 0
+    try:
+        out = term.run("busy-test")
+        assert "^C" in out and turns[0] < 100000            # stopped where it was
+        assert any(c in "".join(term.screen_log) for c in sessmod.SPIN) or "after" in out
+        assert "after" in out                               # what was typed ran after
+        assert term.env["?"] == "0" and term._busy is None
+    finally:
+        REGISTRY.pop("busy-test", None)

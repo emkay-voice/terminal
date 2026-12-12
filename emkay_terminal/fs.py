@@ -24,6 +24,9 @@ def _virtual_dirs(skills: str) -> dict:
 
 
 class FS:
+    #: Session.tick: busy, show it, let Ctrl+C in
+    tick = staticmethod(lambda: None)
+
     def __init__(self, host, overlay=None):
         self.host = host
         self.overlay = overlay
@@ -96,6 +99,7 @@ class FS:
         if vpath == self.SKILLS:
             return sorted(self.skills())
         names = []
+        self.tick()
         if vpath in self._VIRTUAL_DIRS:
             if os.path.isdir(vpath):     # a real /opt: what is in it, and the made-up folder
                 names = os.listdir(vpath)
@@ -116,6 +120,7 @@ class FS:
     # -- reading and writing --------------------------------------------------------
 
     def read_bytes(self, vpath: str) -> bytes:
+        self.tick()
         with open(self.real(vpath), "rb") as f:
             return f.read()
 

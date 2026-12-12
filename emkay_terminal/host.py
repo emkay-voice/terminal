@@ -153,6 +153,20 @@ class Host:
         terminal writes it (sysfiles.py) – None on a real machine, which has its own."""
         return None
 
+    def pause(self):
+        """While a command is busy: what was typed meanwhile, or None (Session.tick).
+        Here the tty is looked at, without waiting; Emkay lets the page's messages in."""
+        if not self.tty:
+            return None
+        import select
+        fd = self.tty[0]
+        try:
+            if select.select([fd], [], [], 0)[0]:
+                return os.read(fd, 1024).decode("utf-8", errors="replace")
+        except (OSError, ValueError):
+            pass
+        return None
+
     def kernel_version(self):
         """uname -v and /proc/version's build and date ("#393 Sat Dec 12 00:42:51 UTC 2026"),
         where the machine's own isn't the one that tells (Emkay) – None: the machine's."""

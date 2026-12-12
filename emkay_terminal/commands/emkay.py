@@ -20,7 +20,7 @@ def _complete(session, args, word):
     return None
 
 
-@command("emkay", group="emkay", complete=_complete, usage="emkay status | debug [--all] | skills [list|load <folder>|reload <skill>|enable|disable] | diff [what] | reset [what] | export <skill>")
+@command("emkay", group="emkay", complete=_complete, usage="emkay status | debug [--all] [--xray [-n N]] [--trace <file>] | skills [list|load <folder>|reload <skill>|enable|disable] | diff [what] | reset [what] | export <skill>")
 def emkay(ctx, args):
     if not args:
         args = ["status"]
@@ -175,8 +175,46 @@ def _export(ctx, args):
 
 
 def _debug(ctx, args):
-    from .debug import report
-    opts, _ = options(args, flags="a", long={"all": "a"})
-    ctx.out(report(ctx, keep_said=bool(opts.get("a"))))
-    ctx.err(ctx.t("debug.kept_said") if opts.get("a") else ctx.t("debug.removed"))
+    """emkay debug [--all] [--xray [-n N]] [--trace <file>] (#23, #64)."""
+    from .debug import redact, report, trace
+    opts, _ = options(args, flags="ax", values="nt", long={"all": "a", "xray": "x", "trace": "t"})
+    keep = bool(opts.get("a"))
+    try:
+        n = int(opts.get("n") or 5)
+    except ValueError:
+        raise UsageError("-n")
+    xray = n if (opts.get("x") or "n" in opts or opts.get("t")) else 0
+    if xray:
+        from .xray import recorder
+        recorder(ctx)
+    ctx.out(report(ctx, keep_said=keep, xray=xray))
+    if opts.get("t"):
+        ctx.fs.write_text(opts["t"], _clean_trace(trace(ctx, n), keep))
+        ctx.err(ctx.t("debug.trace_saved", file=opts["t"]) + "\n")
+    ctx.err(ctx.t("debug.kept_said") if keep else ctx.t("debug.removed"))
     return 0
+
+
+def _clean_trace(text, keep_said):
+    """A trace to attach: keys, e-mails and IP addresses out of every value, and – unless
+    --all – what was said and answered blanked too. Cleaned value by value, so it stays JSON."""
+    import json
+    from .debug import redact
+    said = ("utterances", "utterance", "answer", "phrase", "transcription", "text")
+
+    def walk(v, key=""):
+        if isinstance(v, dict):
+            return {k: ("[…]" if not keep_said and k in said else walk(x, k)) for k, x in v.items()}
+        if isinstance(v, list):
+            return [walk(x, key) for x in v]
+        if isinstance(v, str):
+            return redact(f"{key}: {v}", keep_said=True)[len(key) + 2:] if key else redact(v, keep_said=True)
+        return v
+
+    turns = walk(json.loads(text))
+    if not keep_said:
+        for tu in turns:
+            for st in tu.get("steps", []):
+                if st.get("kind") in ("speak", "query"):
+                    st["line"] = "[…]"
+    return json.dumps(turns, ensure_ascii=False, indent=1) + "\n"

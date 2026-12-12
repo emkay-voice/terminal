@@ -69,3 +69,22 @@ def test_a_list_through_a_pipe(t):
 
 def test_man_xray_explains_the_pipeline(t):
     assert "fallbacks" in t.run("man xray")
+
+
+def test_debug_with_xray(t):
+    t.host.fake_bus.send("recognizer_loop:utterance", {"utterances": ["what time is it"]})
+    t.host.fake_bus.send("recognizer_loop:utterance", {"utterances": ["blorp"]})
+    out = t.run("emkay debug --xray")
+    assert "xray" in out and "my-skill.test" in out and "unhandled" in out
+    assert "what time is it" not in out and "blorp" not in out and "“[…]”" in out
+    out = t.run("emkay debug --xray -n 1 --all")
+    assert "blorp" in out and "what time is it" not in out
+
+
+def test_debug_trace_file(t):
+    t.host.fake_bus.send("recognizer_loop:utterance", {"utterances": ["what time is it"]})
+    t.run("emkay debug --trace trace.json")
+    d = json.loads(open(t.fs.home + "/trace.json").read())
+    assert d[0]["text"] == "[…]" and d[0]["messages"] and "ten past five" not in json.dumps(d)
+    t.run("emkay debug --all --trace trace.json")
+    assert "what time is it" in open(t.fs.home + "/trace.json").read()

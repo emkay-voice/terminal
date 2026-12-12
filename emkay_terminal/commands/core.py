@@ -121,6 +121,10 @@ def echo(ctx, args):
 
 @command("exit", group="terminal", aliases=("logout",))
 def exit_(ctx, args):
+    status = int(args[0]) if args and args[0].lstrip("-").isdigit() else int(ctx.env.get("?", "0") or 0)
+    if ctx.session.in_script():          # in a script: the script ends, not the terminal
+        ctx.session.control("exit", status)
+        return status
     ctx.session.close()
     return 0
 

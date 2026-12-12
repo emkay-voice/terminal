@@ -7,6 +7,7 @@ show it – xterm.js in Emkay, a pseudoterminal in Emkay Code, a real tty with
 """
 import glob as globmod
 import os
+import re
 import threading
 
 from . import __version__, style
@@ -14,7 +15,8 @@ from .commands import REGISTRY, App, Stream, UsageError, load_builtin
 from .fs import FS
 from .host import Host
 from .overlay import Overlay
-from .parse import ParseError, Pipeline, parse
+from . import shell
+from .parse import ParseError, Pipeline, Word, parse, tokens
 from .text import Texts
 
 HISTORY_KEEP = 500
@@ -57,6 +59,20 @@ def keys(data: str):
             i += 1
         yield _CTRL.get(c, c) if (c in _CTRL or c >= " ") else "unknown"
         i += 1
+
+
+#: NAME=value as a command
+_ASSIGN = re.compile(r"^[A-Za-z_]\w*=")
+
+
+class _Marker:
+    """Where a loop's turn, a function or a script ends in the queue (break, return, exit)."""
+
+    def __init__(self, kind, fn):
+        self.kind, self.fn = kind, fn
+
+    def __call__(self):
+        self.fn()
 
 
 class Ctx:
@@ -104,6 +120,9 @@ class Session:
         self.line, self.pos = "", 0
         self.hist_at = None          # where in the history arrow up/down is
         self.fg = None               # a running Stream or App
+        self.functions = {}          # name() { … } (shell.py)
+        self._control = None         # break, continue, return, exit on their way
+        self._more = ""              # an if/for/while not finished yet: the lines so far
         self.closed = False
         self.on_close = None
         #: colours and columns for output on the screen (off when it goes to a pipe outside)
@@ -127,6 +146,8 @@ class Session:
             self._write(text)
 
     def prompt_text(self) -> str:
+        if self._more:          # the rest of a for/if/while on its way
+            return f"{style.DIM}>{style.OFF} "
         where = self.fs.show(self.fs.cwd)
         return f"{style.OK}emkay@{self.host.name}{style.OFF}:{style.ACCENT}{where}{style.OFF}$ "
 
@@ -372,12 +393,25 @@ class Session:
                 self.history = self.history[-HISTORY_KEEP:]
                 self._save_history()
         try:
-            pipes = parse(line, self.env)
-        except ParseError as e:
+            nodes = shell.read(self._more + line)
+        except shell.Incomplete:
+            self._more += line + "\n"          # for …; do – the rest comes on the next lines
+            return self._after_command()
+        except (shell.ShellError, ParseError) as e:
+            self._more = ""
             self.screen(self.t("parse_error", near=str(e)) + "\n")
             self.env["?"] = "2"
-            pipes = []
-        self._queue = list(pipes)
+            return self._after_command()
+        self._more = ""
+        if shell.plain(nodes):                 # simple commands: as a line always ran
+            try:
+                self._queue = list(parse(";".join(n.text for n in nodes), self.env, self._sub))
+            except ParseError as e:
+                self.screen(self.t("parse_error", near=str(e)) + "\n")
+                self.env["?"] = "2"
+                self._queue = []
+        else:
+            self._queue = self._compile(nodes)
         self._next_pipeline()
 
     # The queue holds what is left to run: Pipelines from the line typed, and from a
@@ -392,7 +426,7 @@ class Session:
                 continue
             if isinstance(p, str):
                 try:
-                    self._queue[0:0] = parse(p, self.env)
+                    self._queue[0:0] = parse(p, self.env, self._sub)
                 except ParseError as e:
                     self.screen(self.t("parse_error", near=str(e)) + "\n")
                     self.env["?"] = "2"
@@ -402,14 +436,136 @@ class Session:
                 self._then = p.then
                 return
             self.env["?"] = str(result)
-            if p.then == "&&" and result != 0:
-                self._skip_line()
+            self._skip_after(p.then, result)
+            if self._control:
+                self._unwind()
         self._after_command()
 
     def _skip_line(self):
         """a && b: a failed, so the rest of this line is skipped – not the rest of a script."""
         while self._queue and isinstance(self._queue[0], Pipeline):
             self._queue.pop(0)
+
+    def _skip_after(self, then, status):
+        """a && b fails: b is skipped; a || b succeeds: b is skipped – and what follows b
+        by its own && or || is decided the same way (a && b || c)."""
+        skip = (then == "&&" and status != 0) or (then == "||" and status == 0)
+        while skip and self._queue and isinstance(self._queue[0], Pipeline):
+            q = self._queue.pop(0)
+            skip = (q.then == "&&" and status != 0) or (q.then == "||" and status == 0)
+
+    # -- shell structures (shell.py, terminal#52) -----------------------------------------
+
+    def _sub(self, text):
+        """$( … ) and `…`: what the command writes, without its last newlines."""
+        return self.capture(text).rstrip("\n")
+
+    def _compile(self, nodes) -> list:
+        out = []
+        for n in nodes:
+            if isinstance(n, shell.Cmd):
+                out.append(n.text)
+            elif isinstance(n, shell.Func):
+                out.append(lambda n=n: self.functions.__setitem__(n.name, n.body))
+            elif isinstance(n, shell.If):
+                out += self._if(n.branches, n.otherwise)
+            elif isinstance(n, shell.Loop):
+                out += self._loop(n, 0)
+            elif isinstance(n, shell.For):
+                out.append(lambda n=n: self._for(n))
+            elif isinstance(n, shell.Case):
+                out.append(lambda n=n: self._case(n))
+        return out
+
+    def _if(self, branches, otherwise):
+        cond, body = branches[0]
+
+        def decide():
+            if self.env.get("?") == "0":
+                self._queue[0:0] = self._compile(body)
+            elif branches[1:]:
+                self._queue[0:0] = self._if(branches[1:], otherwise)
+            elif otherwise:
+                self._queue[0:0] = self._compile(otherwise)
+            else:
+                self.env["?"] = "0"
+        return [cond, decide]
+
+    def _loop(self, n, turns):
+        def check():
+            if (self.env.get("?") == "0") == n.until:
+                self.env["?"] = "0"
+                return
+            if turns >= shell.MAX_TURNS:
+                self.screen(self.t("shell.endless", n=shell.MAX_TURNS) + "\n")
+                self.env["?"] = "1"
+                return
+            again = _Marker("loop", lambda: self._queue.__setitem__(slice(0, 0), self._loop(n, turns + 1)))
+            self._queue[0:0] = self._compile(n.body) + [again]
+        return [n.cond, check]
+
+    def _words(self, text):
+        return self._expand([w for w in tokens(text, self.env, self._sub) if isinstance(w, Word)])
+
+    def _for(self, n):
+        try:
+            if n.words is None or n.words.strip() in ('"$@"', "$@", '"${@}"', "${@}"):    # each argument
+                words = [self.env[str(i)] for i in range(1, int(self.env.get("#", "0") or 0) + 1) if str(i) in self.env]
+            else:
+                words = self._words(n.words)
+        except ParseError as e:
+            self.screen(self.t("parse_error", near=str(e)) + "\n")
+            self.env["?"] = "2"
+            return
+        if not words:
+            self.env["?"] = "0"
+
+        def turn(i):
+            if i >= len(words) or i >= shell.MAX_TURNS:
+                return
+            self.env[n.var] = words[i]
+            self._queue[0:0] = self._compile(n.body) + [_Marker("loop", lambda: turn(i + 1))]
+        turn(0)
+
+    def _case(self, n):
+        try:
+            word = " ".join(w.text for w in tokens(n.word, self.env, self._sub) if isinstance(w, Word))
+            for pats, body in n.arms:
+                pats = [" ".join(w.text for w in tokens(pt, self.env, self._sub) if isinstance(w, Word)) or pt
+                        for pt in pats]
+                if shell.matches(word, pats):
+                    self._queue[0:0] = self._compile(body)
+                    return
+        except ParseError as e:
+            self.screen(self.t("parse_error", near=str(e)) + "\n")
+            self.env["?"] = "2"
+            return
+        self.env["?"] = "0"
+
+    def control(self, kind, status=0):
+        """break, continue, return, exit in a script: the queue is taken away up to where
+        they belong (a loop's end, a function's or a script's)."""
+        self._control = (kind, status)
+
+    def in_script(self) -> bool:
+        return any(isinstance(q, _Marker) and q.kind == "script" for q in self._queue or [])
+
+    def _unwind(self):
+        kind, n = self._control
+        self._control = None
+        want = {"break": ("loop",), "continue": ("loop",), "return": ("func", "script"), "exit": ("script",)}[kind]
+        count = n if kind in ("break", "continue") else 1
+        while self._queue:
+            q = self._queue.pop(0)
+            if isinstance(q, _Marker) and q.kind in want:
+                count -= 1
+                if count > 0:
+                    continue
+                if kind in ("return", "exit"):
+                    self.env["?"] = str(n)
+                if kind != "break":
+                    q()
+                return
 
     def run_script(self, text: str, args=(), keep: bool = False):
         """Run a script's lines after the current command: `source` (keep=True) runs
@@ -442,7 +598,14 @@ class Session:
             out = "".join(self.capture(l) for l in lines)
             done()
             return out
-        self._queue[0:0] = lines + [done]
+        try:
+            nodes = shell.read(text)
+        except (shell.ShellError, ParseError) as e:
+            done()
+            self.screen(self.t("parse_error", near=str(e)) + "\n")
+            self.env["?"] = "2"
+            return None
+        self._queue[0:0] = self._compile(nodes) + [_Marker("script", done)]
         return None
 
     def _after_command(self):
@@ -474,8 +637,9 @@ class Session:
     def _finished(self, status: int):
         self.fg = None
         self.env["?"] = str(status)
-        if status != 0 and getattr(self, "_then", ";") == "&&":
-            self._skip_line()
+        self._skip_after(getattr(self, "_then", ";"), status)
+        if self._control:
+            self._unwind()
         self._after_command()
 
     def stop_fg(self):
@@ -565,9 +729,18 @@ class Session:
             pass   # never a reason for a command not to run
 
     def _call(self, ctx, args):
+        while args and _ASSIGN.match(args[0]):       # x=1 (and local x=1)
+            k, _, v = args[0].partition("=")
+            self.env[k] = v
+            args = args[1:]
         if not args:
             return 0
         self._system_files()
+        fn = self.functions.get(args[0])
+        if fn is not None and not self._capturing:
+            return self._call_function(fn, args[1:])
+        if "/" in args[0] and args[0] not in REGISTRY:          # ./script.sh
+            return self._run_file(ctx, args)
         if args[0] in self.aliases:                  # alias ll='ls -l'
             import shlex
             try:
@@ -601,12 +774,44 @@ class Session:
             ctx.err(f"{name}: {type(e).__name__}: {e}")
             return 1
 
+    def _call_function(self, body, args):
+        keep = {k: v for k, v in self.env.items() if k.isdigit() or k in ("@", "#")}
+        for k in list(keep):
+            del self.env[k]
+        self.env.update({str(i): a for i, a in enumerate(args, 1)})
+        self.env["@"], self.env["#"] = " ".join(args), str(len(args))
+
+        def back():
+            for k in [k for k in self.env if k.isdigit() or k in ("@", "#")]:
+                del self.env[k]
+            self.env.update(keep)
+        self._queue[0:0] = self._compile(body) + [_Marker("func", back)]
+        return 0
+
+    def _run_file(self, ctx, args):
+        """./script.sh: a file that may be run (chmod +x) – sh, or python by its #! line."""
+        real = self.fs.real(args[0])
+        if not real or not os.path.isfile(real):
+            ctx.err(self.t("not_found", cmd=args[0]))
+            return 127
+        if not os.access(real, os.X_OK):
+            ctx.err(self.t("shell.not_runnable", path=args[0]))
+            return 126
+        text = self.fs.read_text(args[0])
+        first = text.split("\n", 1)[0]
+        if first.startswith("#!") and "python" in first:
+            return self._call(ctx, ["python", args[0]] + list(args[1:]))
+        out = self.run_script(text, args[1:])
+        if out:
+            ctx.out(out)
+        return 0
+
     def capture(self, line: str) -> str:
         """Run a line and give back what it writes (watch, time): no prompt, nothing
         that keeps running – a Stream or an App in it is left out."""
         out = []
         try:
-            pipes = parse(line, self.env)
+            pipes = parse(line, self.env, self._sub)
         except ParseError as e:
             return self.t("parse_error", near=str(e)) + "\n"
         self._capturing += 1

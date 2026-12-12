@@ -50,6 +50,20 @@ SKILLS = ["ovos-skill-date-time.openvoiceos", "ovos-skill-weather.openvoiceos", 
           "ovos-skill-karaoke.emkay-voice", "ovos-skill-hygge.emkay-voice", "ovos-skill-timer.openvoiceos"]
 
 
+DEMO_SKILL = '''"""Says hello – the smallest skill there is."""
+from ovos_workshop.decorators import intent_handler
+from ovos_workshop.skills import OVOSSkill
+
+
+class HelloSkill(OVOSSkill):
+    @intent_handler("hello.intent")
+    def handle_hello(self, message):
+        # one of the lines in locale/<lang>/hello.dialog, said out loud
+        self.speak_dialog("hello")
+        self.log.info("said hello %d times", 1)
+'''
+
+
 class _Bus:
     def __init__(self):
         self.fns = []
@@ -84,7 +98,7 @@ class DemoHost(Host):
             pkg = os.path.join(root, "site", sid.split(".")[0].replace("-", "_"))
             os.makedirs(os.path.join(pkg, "locale", "en-us"), exist_ok=True)
             with open(os.path.join(pkg, "__init__.py"), "w") as f:
-                f.write("from ovos_workshop.skills import OVOSSkill\n")
+                f.write(DEMO_SKILL)
             with open(os.path.join(pkg, "locale", "en-us", "hello.dialog"), "w") as f:
                 f.write("Hello there\nHi, nice to see you\n")
 

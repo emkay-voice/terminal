@@ -303,9 +303,24 @@ class Session:
         word_start = before.rfind(" ") + 1
         word = before[word_start:]
         first = not before[:word_start].strip() or before[:word_start].rstrip().endswith(("|", ";", "&&"))
+        cmd = None
+        if not first:
+            segment = before[:word_start]
+            for sep in ("|", ";", "&&"):
+                segment = segment.rsplit(sep, 1)[-1]
+            words = segment.split()
+            cmd = REGISTRY.get(words[0]) if words else None
+        found = None
+        if cmd is not None and cmd.complete:
+            try:
+                found = cmd.complete(self, words[1:], word)
+            except Exception:              # Tab must never break the line
+                found = None
         if first and "/" not in word:
             options = sorted(n for n in REGISTRY if n.startswith(word))
             done = [o + " " for o in options]
+        elif found is not None:
+            done = [f if f.endswith("/") else f + " " for f in found]
         else:
             folder, sep, part = word.rpartition("/")
             vfolder = self.fs.abs(folder or "/") if sep else self.fs.cwd

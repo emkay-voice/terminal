@@ -9,7 +9,7 @@ import json
 import os
 
 from .. import style
-from . import Stream, UsageError, command, options
+from . import Stream, UsageError, command, options, skill_ids
 
 DOCS = {
     "docs-community": "https://openvoiceos.github.io/community-docs/",
@@ -275,7 +275,7 @@ def _examples(folder, lang):
     return "", []
 
 
-@command("ovos-commands", group="ovos", usage="ovos-commands [skill]")
+@command("ovos-commands", group="ovos", usage="ovos-commands [skill]", complete=skill_ids)
 def ovos_commands(ctx, args):
     skills = ctx.host.skill_dirs()
     if args:

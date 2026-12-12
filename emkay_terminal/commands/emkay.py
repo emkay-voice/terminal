@@ -4,17 +4,29 @@ import os
 import zipfile
 
 from .. import __version__, style
-from . import UsageError, command
+from . import UsageError, command, options, skill_ids
 
 SUB = ("status", "skills", "diff", "reset", "export")
 
 
-@command("emkay", group="emkay", usage="emkay status | skills [list|load <folder>|reload <skill>|enable|disable] | diff [what] | reset [what] | export <skill>")
+def _complete(session, args, word):
+    """emkay <Tab>, emkay skills <Tab>, emkay skills reload <Tab>."""
+    if not args:
+        return [w for w in ("status", "skills", "diff", "reset", "export", "debug") if w.startswith(word)]
+    if args == ["skills"]:
+        return [w for w in ("list", "load", "reload", "enable", "disable") if w.startswith(word)]
+    if args[0] in ("export", "diff", "reset") or (args[0] == "skills" and args[1:2] in (["reload"], ["enable"], ["disable"])):
+        return skill_ids(session, args, word)
+    return None
+
+
+@command("emkay", group="emkay", complete=_complete, usage="emkay status | debug [--all] | skills [list|load <folder>|reload <skill>|enable|disable] | diff [what] | reset [what] | export <skill>")
 def emkay(ctx, args):
     if not args:
         args = ["status"]
     sub, rest = args[0], args[1:]
-    fn = {"status": _status, "skills": _skills, "diff": _diff, "reset": _reset, "export": _export}.get(sub)
+    fn = {"status": _status, "skills": _skills, "diff": _diff, "reset": _reset, "export": _export,
+          "debug": _debug}.get(sub)
     if not fn:
         raise UsageError(sub)
     return fn(ctx, rest)
@@ -151,4 +163,12 @@ def _export(ctx, args):
     with open(out, "wb") as f:
         f.write(buf.getvalue())
     ctx.out(ctx.t("export_done", path=ctx.fs.show(out)) + "\n")
+    return 0
+
+
+def _debug(ctx, args):
+    from .debug import report
+    opts, _ = options(args, flags="a", long={"all": "a"})
+    ctx.out(report(ctx, keep_said=bool(opts.get("a"))))
+    ctx.err(ctx.t("debug.kept_said") if opts.get("a") else ctx.t("debug.removed"))
     return 0

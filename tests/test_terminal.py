@@ -246,3 +246,15 @@ def test_every_command_has_words():
     for cmd in REGISTRY.values():
         assert "cmd." + cmd.name in en, cmd.name
         assert "group." + cmd.group in en, cmd.group
+
+
+def test_every_command_has_a_page():
+    """man <command> says what it does in plain words and shows an example, for every built-in one."""
+    import json
+    from emkay_terminal.commands import REGISTRY, load_builtin
+    from emkay_terminal.commands.helpdata import EXAMPLES
+    load_builtin()
+    en = json.load(open(Path(__file__).parent.parent / "emkay_terminal/locale/en.json", encoding="utf-8"))
+    names = {c.name for c in REGISTRY.values() if c.group != "plugins"}
+    assert sorted(n for n in names if "about." + n not in en) == []
+    assert sorted(n for n in names if n not in EXAMPLES) == []

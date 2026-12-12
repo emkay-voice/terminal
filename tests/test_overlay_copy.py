@@ -87,3 +87,26 @@ def test_owner_without_reading_every_package(tmp_path):
     ov._packages = lambda: (_ for _ in ()).throw(AssertionError("read every package"))
     package, _, _, path = ov.owner(pluggy.__file__)
     assert package.lower() == "pluggy" and path.startswith("pluggy" + os.sep)
+
+
+def test_a_new_file_in_a_read_only_package(tmp_path, monkeypatch):
+    # echo … >> a file that isn't in the skill yet: it goes into the copy
+    from emkay_terminal.fs import FS
+    site, pkg, info = _ro_dist(tmp_path, monkeypatch)
+    ov = Overlay(str(tmp_path / "ov"))
+    try:
+        import ro_skill  # noqa: F401 – Emkay has the skill imported (from the bundle) before
+        fs = FS(type("Host", (), {"skill_dirs": lambda self: {}})(), overlay=ov)
+        fs.write_text(str(pkg / "locale" / "probe.dialog"), "Probe was here\n", append=True)
+        copy = os.path.join(ov.site, "ro_skill", "locale", "probe.dialog")
+        assert open(copy).read() == "Probe was here\n"
+        assert not (pkg / "locale" / "probe.dialog").exists()      # the bundle is untouched
+        assert "+Probe was here" in ov.diff("ro-skill")
+        # the skill's folder is the copy now, even though it was imported from the bundle
+        from emkay_terminal.host import _module_dir
+        assert _module_dir("ro_skill") == os.path.join(ov.site, "ro_skill")
+    finally:
+        sys.modules.pop("ro_skill", None)
+        _writable_again(pkg)
+        while ov.site in sys.path:
+            sys.path.remove(ov.site)

@@ -128,8 +128,9 @@ class FS:
             moved = self.overlay.before_write(real) or real
             if moved != real:          # the package was copied to the overlay: write there
                 self.forget()          # and its skill folder is the copy from now on
-                if append and not os.path.exists(moved):
+                if append and not os.path.exists(moved) and os.path.exists(real):
                     shutil.copyfile(real, moved)
+                os.makedirs(os.path.dirname(moved), exist_ok=True)
                 real = moved
         with open(real, "ab" if append else "wb") as f:
             f.write(data)

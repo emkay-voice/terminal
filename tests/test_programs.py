@@ -167,3 +167,36 @@ def test_tab_finds_installed_programs(term, monkeypatch):
     monkeypatch.setattr(programs, "scripts", lambda: {"ovos-tui": _EP(lambda: 0, "ovos-tui")})
     term.feed("ovos-t\t")
     assert term.line == "ovos-tui "
+
+
+def test_long_work_shows_it_works_and_ctrl_c_stops_it(monkeypatch):
+    from emkay_terminal.commands import REGISTRY, Steps, command
+    done = []
+
+    @command("slow-test", group="system")
+    def slow(ctx, args):
+        def steps():
+            for i in range(10000):
+                done.append(i)
+                yield f"{i}\n" if i % 1000 == 0 else None
+        return Steps(ctx, steps())
+    monkeypatch.setattr(Steps, "SHOW_AFTER", 0)
+
+    async def main():
+        screen = []
+        s = Session(screen.append, host=InProcessHost(), lang="en", history_file=None)
+        s.start()
+        s.feed("slow-test\r")
+        for _ in range(30):
+            await asyncio.sleep(0)
+        assert s.fg is not None and 0 < len(done) < 10000      # going, and the loop got turns
+        assert any(c in "".join(screen) for c in Steps.SPIN)     # it shows it is working
+        s.feed("\x03")
+        n = len(done)
+        for _ in range(30):
+            await asyncio.sleep(0)
+        assert s.fg is None and len(done) == n and s.env["?"] == "130"
+    try:
+        asyncio.run(main())
+    finally:
+        REGISTRY.pop("slow-test", None)

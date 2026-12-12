@@ -93,12 +93,16 @@ def _skills(ctx, args):
         return 0
     if sub != "list":
         raise UsageError(sub)
+    from . import Steps
     ctx.fs.forget()
-    for skill_id, folder in ctx.fs.skills().items():
-        own = ctx.session.overlay.owner(folder) if ctx.session.overlay else None
-        version = own[1] if own else ""
-        ctx.out(f"{skill_id}  {style.DIM}{version}{style.OFF}\n" if ctx.tty else f"{skill_id}\t{version}\n")
-    return 0
+
+    def steps():
+        versions = ctx.host.skill_versions() if hasattr(ctx.host, "skill_versions") else {}
+        yield None
+        for skill_id in ctx.fs.skills():
+            version = versions.get(skill_id, "")
+            yield f"{skill_id}  {style.DIM}{version}{style.OFF}\n" if ctx.tty else f"{skill_id}\t{version}\n"
+    return Steps(ctx, steps())
 
 
 def _what(ctx, args):

@@ -43,8 +43,26 @@ def _installed() -> dict:
 
 
 def _writable(path: str) -> bool:
+    """Can this file really be written? os.access only reads the mode, and in
+    Emkay's browser the bundle's folders can look writable and still refuse a new
+    file (EPERM) – so a new file is tried for real, with a file of our own."""
     folder = path if os.path.isdir(path) else os.path.dirname(path)
-    return os.access(folder, os.W_OK) and (not os.path.exists(path) or os.access(path, os.W_OK))
+    if not os.access(folder, os.W_OK):
+        return False
+    if os.path.exists(path) and not os.path.isdir(path):
+        try:
+            with open(path, "ab"):
+                return True
+        except OSError:
+            return False
+    try_file = os.path.join(folder, f".emkay-terminal-{os.getpid()}.try")
+    try:
+        with open(try_file, "wb"):
+            pass
+        os.remove(try_file)
+        return True
+    except OSError:
+        return False
 
 
 class Overlay:

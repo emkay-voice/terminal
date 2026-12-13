@@ -110,3 +110,38 @@ def test_a_new_file_in_a_read_only_package(tmp_path, monkeypatch):
         _writable_again(pkg)
         while ov.site in sys.path:
             sys.path.remove(ov.site)
+
+
+def test_folder_that_only_looks_writable_is_copied(tmp_path, monkeypatch):
+    """Emkay's bundle: the mode says writable, a new file is refused all the same."""
+    import builtins
+    from emkay_terminal import overlay as overlay_mod
+    site, pkg, info = _ro_dist(tmp_path, monkeypatch)
+    _writable_again(pkg)                      # the mode says yes …
+    real_open = builtins.open
+    bundle = str(pkg)
+
+    def refusing_open(file, mode="r", *a, **kw):   # … the file system says no
+        if str(file).startswith(bundle) and any(c in mode for c in "wa"):
+            raise PermissionError(1, "Operation not permitted", str(file))
+        return real_open(file, mode, *a, **kw)
+
+    monkeypatch.setattr(builtins, "open", refusing_open)
+    ov = Overlay(str(tmp_path / "ov"))
+    try:
+        new_file = str(pkg / "locale" / "probe.dialog")
+        assert not overlay_mod._writable(new_file)
+        assert not overlay_mod._writable(str(pkg / "locale" / "hi.dialog"))
+        target = ov.before_write(new_file)
+        assert target == os.path.join(ov.site, "ro_skill", "locale", "probe.dialog")
+    finally:
+        monkeypatch.undo()
+        while ov.site in sys.path:
+            sys.path.remove(ov.site)
+
+
+def test_writable_folder_is_written_in_place(tmp_path):
+    from emkay_terminal import overlay as overlay_mod
+    (tmp_path / "a").mkdir()
+    assert overlay_mod._writable(str(tmp_path / "a" / "new.txt"))
+    assert not os.listdir(tmp_path / "a")      # the try leaves nothing behind

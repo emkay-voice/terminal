@@ -1,0 +1,21 @@
+# The bus messages this repo sends and hears – read by the Emkay technical manual
+# (emkay.ai/technical-manual), format: github.com/emkay-voice/design/blob/main/guide/bus.md
+
+about: The terminal hears every message, to show and filter them; what it sends is what its commands do.
+emits:
+  configuration.updated:
+    when: a command changed the configuration
+  mycroft.mic.listen:
+    when: a command makes Emkay listen for a question
+  recognizer_loop:utterance:
+    when: a command hands a typed sentence to OVOS as if it was said (also for the x-ray)
+    data: '{lang, utterances}'
+  skillmanager.activate:
+    when: a command switches a skill on
+    data: '{skill}'
+  skillmanager.deactivate:
+    when: a command switches a skill off
+    data: '{skill}'
+  speak:
+    when: a command has Emkay say the words typed
+    data: '{lang, utterance}'

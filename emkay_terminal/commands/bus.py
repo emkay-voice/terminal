@@ -9,7 +9,7 @@ import fnmatch
 import json
 import time
 
-from .. import style
+from .. import family, style
 from . import Stream, UsageError, command, options
 
 #: messages too chatty to show in watch
@@ -62,7 +62,7 @@ def _json_line(ctx, m, data_only):
     return f"{m['type']} {text}" if data_only else text
 
 
-@command("bus", group="bus", usage="bus watch | listen [-d] [type …] | emit <type> ['{json}']")
+@command("bus", group="bus", usage="bus watch | listen [-d] [-e] [type …] | emit <type> ['{json}']")
 def bus(ctx, args):
     if not args:
         args = ["watch"]
@@ -75,11 +75,18 @@ def bus(ctx, args):
         ctx.session.screen(f"{style.DIM if ctx.tty else ''}{ctx.t('bus.watching')}{style.OFF if ctx.tty else ''}\n")
         return _Feed(ctx, b, lambda m: _watch_line(ctx, m))
     if sub == "listen":
-        opts, types = options(rest, flags="d", long={"data": "d"})
+        opts, types = options(rest, flags="de", long={"data": "d", "explain": "e"})
         def line(m):
             if types and not any(fnmatch.fnmatch(m["type"], t) for t in types):
                 return None
-            return _json_line(ctx, m, bool(opts.get("d")))
+            text = _json_line(ctx, m, bool(opts.get("d")))
+            if opts.get("e"):
+                # what the message is for, from the technical manual (explain) – brought along, so offline too
+                what = family.describe(m["type"])
+                if what:
+                    dim, o = (style.DIM, style.OFF) if ctx.tty else ("", "")
+                    text += f"\n  {dim}↳ {what}{o}"
+            return text
         return _Feed(ctx, b, line)
     if sub == "emit":
         if not rest:

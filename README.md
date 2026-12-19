@@ -156,6 +156,23 @@ xray | issue                # straight into an issue
 `why` and `test` use [ovos-routing-judge](https://github.com/emkay-voice/ovos-routing-judge)
 when it is installed – the same judge as the routing test in Emkay.
 
+## What is that message? – explain
+
+`explain` says what a bus message, a component of the Emkay family or a setting
+is – from the [technical manual](https://emkay.ai/technical-manual/), whose data
+comes with the package, so it works without a network too.
+
+```
+explain ovos.home.get        # what it does, who sends it, who hears it, its data
+explain intercom             # a component: what it is, its messages and settings
+explain intercom/receive     # a setting: its label, hint, default and choices
+explain 'ovos.peers.*'       # every message that fits, with what each does
+explain lights               # everything with the word in it
+bus listen -e                # the messages as they come, each with what it is for
+```
+
+The copy is kept up to date by a nightly workflow (`.github/workflows/family.yml`).
+
 ## A link to a log – pastebin
 
 `emkay debug | pastebin` puts the text on [paste.gg](https://paste.gg) and gives you a link for whoever

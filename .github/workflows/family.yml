@@ -1,0 +1,34 @@
+# Keep the copy of the technical manual's family.json up to date (emkay_terminal/data/family.json):
+# explain and bus listen -e read it, so they work without a network. Every night; a change is
+# committed only when the family changed, not just the date it was made.
+name: family
+on:
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: The family from the technical manual
+        run: |
+          curl -fsSL https://emkay.ai/technical-manual/family.json -o /tmp/family.json
+          python3 - <<'PY'
+          import json
+          new = json.load(open("/tmp/family.json"))
+          old = json.load(open("emkay_terminal/data/family.json"))
+          strip = lambda d: {k: v for k, v in d.items() if k != "made"}
+          if strip(new) != strip(old):
+              json.dump(new, open("emkay_terminal/data/family.json", "w"), ensure_ascii=False, separators=(",", ":"))
+              print("updated")
+          else:
+              print("as it is")
+          PY
+          git diff --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -qam "family.json: the family as the technical manual has it now"
+          git push -q

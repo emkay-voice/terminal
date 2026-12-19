@@ -43,4 +43,4 @@ Icon = "https://raw.githubusercontent.com/emkay-voice/terminal/main/icon.png"
 packages = ["emkay_terminal", "emkay_terminal.commands"]
 
 [tool.setuptools.package-data]
-emkay_terminal = ["locale/*.json", "locale/fortunes/*.json"]
+emkay_terminal = ["locale/*.json", "locale/fortunes/*.json", "data/*.json"]

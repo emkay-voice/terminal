@@ -21,7 +21,10 @@ classifiers = [
     "Topic :: System :: Shells",
     "Topic :: Multimedia :: Sound/Audio :: Speech",
 ]
-dependencies = ["PyYAML"]   # nano: check YAML and show JSON as YAML (in Pyodide too)
+dependencies = [
+    "PyYAML",                    # nano: check YAML and show JSON as YAML (in Pyodide too)
+    "ovos-bus-names>=0.1.0a1",   # each bus message once, under its old name (commands one_name)
+]
 
 [project.optional-dependencies]
 test = ["pytest"]

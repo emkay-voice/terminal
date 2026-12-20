@@ -18,7 +18,7 @@ import os
 import time
 
 from .. import style
-from . import Stream, UsageError, command, options, skill_ids
+from . import Stream, UsageError, command, one_name, options, skill_ids
 
 KEEP = 20          # questions kept
 WAIT = 15.0        # seconds to wait for an answer
@@ -39,8 +39,7 @@ class Turn:
         step = _step(m)
         if step:
             self.steps.append((now - self.t0, *step))
-        if m["type"] in ("ovos.utterance.handled", "complete_intent_failure", "ovos.intent.unmatched",
-                         "mycroft.skill.handler.error"):
+        if m["type"] in ("ovos.utterance.handled", "complete_intent_failure", "mycroft.skill.handler.error"):
             self.end = self.end or now
 
     def done(self, now):
@@ -57,7 +56,7 @@ class Recorder:
 
     def __init__(self, bus):
         self.turns, self.current, self.followers = [], None, []
-        self._stop = bus.listen(self.on)
+        self._stop = bus.listen(one_name(self.on))     # each message once, under its old name
 
     def on(self, m):
         now = time.time()
@@ -108,11 +107,11 @@ def _step(m):
         return "query", f"{_short(d.get('skill_id'))}: {str(d.get('answer'))[:60]}"
     if t == "question:action":
         return "query", f"{_short(d.get('skill_id'))} answers"
-    if t in ("complete_intent_failure", "ovos.intent.unmatched"):
+    if t == "complete_intent_failure":
         return "unmatched", ""
     if t == "mycroft.skill.handler.error":
         return "error", f"{d.get('name', '')}: {d.get('exception') or d.get('error') or ''}"
-    if t in ("speak", "ovos.utterance.speak"):
+    if t == "speak":
         return "speak", str(d.get("utterance", ""))
     if t == "ovos.utterance.handled":
         return "handled", ""

@@ -283,3 +283,22 @@ def load_plugins():
         if callable(obj) and ep.name not in REGISTRY and not any(c.fn is obj for c in REGISTRY.values()):
             REGISTRY[ep.name] = Command(ep.name, obj, "plugins", ep.name, (), (obj.__doc__ or "").strip().split("\n")[0])
 
+
+def one_name(on, window=30):
+    """`on(m)` for a bus.listen(), with each message once and under its
+    Mycroft-era name. OpenVoiceOS' specs give the old bus names new ovos.*
+    ones: a stable OVOS sends the old, an alpha one both (Emkay's too, where a
+    message comes on only after its handlers ran - hence the long window). The
+    second is a copy and is left out (ovos-bus-names); `bus listen` shows the
+    bus as it is."""
+    from ovos_bus_names import Mirror, legacy
+    mirror = Mirror(window)
+
+    def heard(m):
+        t = m.get("type")
+        if not t:
+            return on(m)
+        if mirror.is_copy(t, m.get("data"), m.get("context")):
+            return None
+        return on(m if legacy(t) == t else {**m, "type": legacy(t)})
+    return heard

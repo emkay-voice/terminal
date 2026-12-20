@@ -10,7 +10,7 @@ import json
 import time
 
 from .. import family, style
-from . import Stream, UsageError, command, options
+from . import Stream, UsageError, command, one_name, options
 
 #: messages too chatty to show in watch
 QUIET = ("gui.", "ovos.common_play.", "mycroft.audio.service.", "ovos.phal.", "mycroft.skills.fallback",
@@ -18,8 +18,8 @@ QUIET = ("gui.", "ovos.common_play.", "mycroft.audio.service.", "ovos.phal.", "m
 
 
 class _Feed(Stream):
-    def __init__(self, ctx, bus, line):
-        self.ctx, self.bus, self.line = ctx, bus, line
+    def __init__(self, ctx, bus, line, as_is=False):
+        self.ctx, self.bus, self.line, self.as_is = ctx, bus, line, as_is
         self._stop = None
 
     def start(self, emit):
@@ -27,7 +27,7 @@ class _Feed(Stream):
             text = self.line(m)
             if text:
                 emit(text + "\n")
-        self._stop = self.bus.listen(on)
+        self._stop = self.bus.listen(on if self.as_is else one_name(on))
 
     def stop(self):
         if self._stop:
@@ -41,7 +41,7 @@ def _watch_line(ctx, m):
     stamp = f"{dim}{time.strftime('%H:%M:%S')}{o} "
     if t == "recognizer_loop:utterance":
         return stamp + f"{a}{ctx.t('bus.heard')}{o} " + " | ".join(d.get("utterances") or [])
-    if t in ("speak", "ovos.utterance.speak"):   # today's OpenVoiceOS says ovos.utterance.speak
+    if t == "speak":                            # or ovos.utterance.speak: one_name
         return stamp + f"{ok}{ctx.t('bus.said')}{o} " + str(d.get("utterance", ""))
     if t.endswith(".intent_handler.start") or t.endswith(":handler.start") or t == "mycroft.skill.handler.start":
         return stamp + f"{warn}{ctx.t('bus.intent')}{o} " + str(d.get("name") or t.rsplit(".", 2)[0])
@@ -87,7 +87,7 @@ def bus(ctx, args):
                     dim, o = (style.DIM, style.OFF) if ctx.tty else ("", "")
                     text += f"\n  {dim}↳ {what}{o}"
             return text
-        return _Feed(ctx, b, line)
+        return _Feed(ctx, b, line, as_is=True)      # the bus as it is: both names
     if sub == "emit":
         if not rest:
             raise UsageError("type")

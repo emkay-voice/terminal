@@ -122,6 +122,29 @@ def test_say_to(term):
     assert "» Sunny." in term.run('ovos-say-to "what is the weather"')
 
 
+def test_say_to_on_a_bus_that_sends_both_names(term):
+    """OVOS on the alpha channel sends a message under its old and its
+    ovos.* name: the answer is shown once, and an ovos.* "nobody understood"
+    ends it as the old one does."""
+    bus = term.host.fake_bus
+    send = bus.send
+
+    def alpha(t, data=None, context=None):
+        if t != "recognizer_loop:utterance":
+            return send(t, data, context)
+        bus.sent.append((t, data or {}))
+        if "weather" in data["utterances"][0]:
+            for name in ("ovos.utterance.speak", "speak"):
+                bus.deliver({"type": name, "data": {"utterance": "Sunny."}, "context": {"s": 1}})
+            bus.deliver({"type": "ovos.utterance.handled", "data": {}, "context": {}})
+        else:
+            bus.deliver({"type": "ovos.intent.unmatched", "data": {}, "context": {}})
+    bus.send = alpha
+    assert term.run('ovos-say-to "what is the weather"').count("» Sunny.") == 1
+    assert "Nothing understood that." in term.run('ovos-say-to "blah"')
+    assert term.fg is None
+
+
 def test_a_sentence_is_offered_to_the_assistant(term):
     assert 'Did you mean: ovos-say-to "what time is it"' in term.run("what time is it")
 

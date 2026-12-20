@@ -9,7 +9,7 @@ import json
 import os
 
 from .. import check, style
-from . import Stream, UsageError, command, options, skill_ids
+from . import Stream, UsageError, command, one_name, options, skill_ids
 
 DOCS = {
     "docs-community": "https://openvoiceos.github.io/community-docs/",
@@ -35,7 +35,7 @@ class _Watch(Stream):
 
     def start(self, emit):
         self.emit = emit
-        self._stops.append(self.bus.listen(lambda m: None if self.finished else self.on(m, emit, self)))
+        self._stops.append(self.bus.listen(one_name(lambda m: None if self.finished else self.on(m, emit, self))))
         if self.seconds:
             self._stops.append(self.ctx.host.every(self.seconds, lambda: self.done()))
         if self.first:
@@ -57,10 +57,6 @@ class _Watch(Stream):
         self._stops = []
 
 
-#: what a skill says: "speak" before, "ovos.utterance.speak" in today's OpenVoiceOS (both are heard)
-SPEAK = ("speak", "ovos.utterance.speak")
-
-
 @command("ovos-say-to", group="ovos", usage='ovos-say-to "sentence"')
 def say_to(ctx, args):
     if not args:
@@ -74,7 +70,7 @@ def say_to(ctx, args):
 
     def on(m, emit, w):
         kind = m["type"]
-        if kind in SPEAK:
+        if kind == "speak":                     # or ovos.utterance.speak (one_name)
             emit(f"{a}»{o} {m['data'].get('utterance', '')}\n")
         elif kind.endswith(".intent_handler.start") or kind == "mycroft.skill.handler.start":
             name = m["data"].get("name") or kind.rsplit(".", 2)[0]

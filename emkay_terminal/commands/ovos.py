@@ -298,11 +298,13 @@ def _version_of(ctx, folder):
 def ls_skills(ctx, args):
     skills = ctx.host.skill_dirs()
     loaded = ctx.host.loaded_skills() if hasattr(ctx.host, "loaded_skills") else None
+    # from the entry points: looking up the package of each folder took half a minute in a house
+    versions = ctx.host.skill_versions() if hasattr(ctx.host, "skill_versions") else {}
     width = max((len(s) for s in skills), default=10) + 2
     ok, d, o = (style.OK, style.DIM, style.OFF) if ctx.tty else ("", "", "")
     for sid, folder in skills.items():
         mark = "" if loaded is None else (f"{ok}●{o} " if sid in loaded else f"{d}○{o} ")
-        ctx.out(f"{mark}{sid.ljust(width)}{d}{_version_of(ctx, folder)}{o}\n")
+        ctx.out(f"{mark}{sid.ljust(width)}{d}{versions.get(sid) or _version_of(ctx, folder)}{o}\n")
     ctx.out(f"{d}{ctx.t('skills_count', n=len(skills))}{o}\n")
     return 0
 

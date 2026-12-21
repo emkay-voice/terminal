@@ -22,7 +22,10 @@ emkay@app:~$ emkay diff
 
 - **In Emkay** – *About Emkay → Terminal*, behind the settings lock. Not on by default and not on phones: the first time, it asks to turn it on and installs itself like a skill. On a wide screen it opens beside Emkay, which stays in a phone-wide column on the right; on a narrow one it opens over the face ([the manual's chapter](https://emkay.ai/manual/15-terminal.html), [emkay#305](https://github.com/emkay-voice/emkay/issues/305)).
 - **In Emkay Code** – a VS Code terminal over the dev bridge, also in vscode.dev ([code#25](https://github.com/emkay-voice/code/issues/25)).
+- **On the house's page** – *About Emkay Home → Emkay Terminal* in [Emkay Home](https://github.com/emkay-voice/emkay-home), once Emkay Dev is on: the real thing, where the house's OVOS runs ([emkay-home#111](https://github.com/emkay-voice/emkay-home/issues/111)).
 - **On a real machine** (Emkay Home, raspOVOS, a PC with OVOS) – `emkay-terminal` in your own terminal ([emkay-home#82](https://github.com/emkay-voice/emkay-home/issues/82)).
+
+`python -m emkay_terminal.serve` is how the house does it: it opens a terminal for whoever asks on OVOS' bus, each in a pseudoterminal of its own, and carries the keys and the screen as bus messages (`ovos.emkay_terminal.*`). It doesn't ask who you are, so whoever puts it on the bus decides who gets in, and the bus must be the machine's own. With `--until FILE` it runs only while the file holds a time that isn't past.
 
 It is the same terminal everywhere: one Python `Session` that reads keystrokes and writes a terminal stream, so any window can show it.
 

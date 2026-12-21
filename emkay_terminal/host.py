@@ -47,6 +47,8 @@ class Bus:
                 msg = json.loads(raw) if isinstance(raw, str) else json.loads(raw.serialize())
             except Exception:
                 return
+            if msg.get("type", "").startswith("ovos.emkay_terminal."):
+                return      # this terminal's own keys and screen (serve.py): shown, they would come again
             fn({"type": msg.get("type", ""), "data": msg.get("data") or {}, "context": msg.get("context") or {}})
         self.client.on("message", handler)
         return lambda: self.client.remove("message", handler)
@@ -344,8 +346,15 @@ class Host:
         return {"ok": code == 0, "error": errors[-1] if code and errors else ""}
 
     def restart(self) -> bool:
-        """reboot: start the assistant again. False when that can't be done from here."""
+        """reboot: start the assistant again. False when that can't be done from here.
+        In a container the one who runs it does it, asked on the bus (serve.py --restart-with)."""
         import subprocess
+        ask = os.environ.get("EMKAY_TERMINAL_RESTART")
+        if ask:
+            bus = self.bus()
+            if bus is not None:
+                bus.send(ask)
+            return bus is not None
         try:
             subprocess.run(["systemctl", "--user", "restart", "ovos.service"], timeout=30, check=True)
             return True

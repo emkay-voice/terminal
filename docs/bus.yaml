@@ -7,6 +7,15 @@ emits:
     when: a command changed the configuration
   mycroft.mic.listen:
     when: a command makes Emkay listen for a question
+  ovos.emkay_terminal.closed:
+    when: 'a terminal over the bus closed: exit, closed by the page, or nobody looked at it any more'
+    data: '{sid}'
+  ovos.emkay_terminal.open.response:
+    when: answers ovos.emkay_terminal.open
+    data: '{ok} or {error}'
+  ovos.emkay_terminal.output:
+    when: a terminal over the bus wrote on its screen
+    data: '{sid, n, data}'
   recognizer_loop:utterance:
     when: a command hands a typed sentence to OVOS as if it was said (also for the x-ray)
     data: '{lang, utterances}'
@@ -19,3 +28,19 @@ emits:
   speak:
     when: a command has Emkay say the words typed
     data: '{lang, utterance}'
+listens:
+  ovos.emkay_terminal.alive:
+    does: 'keeps a terminal over the bus open: without it for a minute, it is closed'
+    data: '{sid}'
+  ovos.emkay_terminal.close:
+    does: closes a terminal over the bus
+    data: '{sid}'
+  ovos.emkay_terminal.input:
+    does: 'the keys typed in a terminal over the bus, numbered so they stay in order'
+    data: '{sid, n, data}'
+  ovos.emkay_terminal.open:
+    does: 'opens a terminal where OVOS runs, for a page that shows it (Emkay Home, with Emkay Dev on)'
+    data: '{sid, cols, rows, lang}'
+  ovos.emkay_terminal.resize:
+    does: the size of the page's terminal window
+    data: '{sid, cols, rows}'

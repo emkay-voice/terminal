@@ -81,6 +81,7 @@ def _batch(args, write):
 
 def _start_here(session):
     """On a real machine the terminal starts in the folder it was started from, as a shell does."""
+    session.host.name = os.environ.get("EMKAY_TERMINAL_NAME") or session.host.name
     here = os.getcwd()
     if session.fs.isdir(here):
         session.fs.cwd = here

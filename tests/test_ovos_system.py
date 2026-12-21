@@ -206,3 +206,12 @@ def test_top(term):
     assert "speak" in ANSI.sub("", "".join(term.screen_log))
     term.feed("q")
     assert term.fg is None
+
+
+def test_ls_skills_takes_the_versions_from_the_entry_points(term, monkeypatch):
+    """Not a search through every installed package for each skill (35 s in a house)."""
+    monkeypatch.setattr(type(term.host), "skill_versions", lambda self: {"my-skill.test": "1.2.3"}, raising=False)
+    from emkay_terminal.commands import ovos
+    monkeypatch.setattr(ovos, "_version_of", lambda *a: 1 / 0)
+    out = term.run("ls-skills")
+    assert "my-skill.test" in out and "1.2.3" in out

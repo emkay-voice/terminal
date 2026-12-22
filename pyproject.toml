@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "emkay-terminal"
-version = "0.1.0a43"
+version = "0.1.0a44"
 description = "A terminal into the Emkay (or any OpenVoiceOS) that's running: files, logs, OVOS' own tools and the bus. Part of Emkay Dev, works on any OpenVoiceOS."
 readme = "README.md"
 license = {text = "Apache-2.0"}
@@ -30,6 +30,8 @@ dependencies = [
 test = ["pytest"]
 # over OVOS' bus, for a page somewhere else (python -m emkay_terminal.serve); an OVOS has it already
 serve = ["ovos-bus-client"]
+# its window for a page (python -m emkay_terminal.web): Emkay Home, an Emkay on a device
+web = ["ovos-bus-client", "websockets>=13"]
 # pictures of the terminal for the manual: python -m emkay_terminal.docs shot …
 docs = ["pyte"]
 # xray why / xray test judge with the same rules as the routing test in Emkay
@@ -48,4 +50,4 @@ Icon = "https://raw.githubusercontent.com/emkay-voice/terminal/main/icon.png"
 packages = ["emkay_terminal", "emkay_terminal.commands"]
 
 [tool.setuptools.package-data]
-emkay_terminal = ["locale/*.json", "locale/fortunes/*.json", "data/*.json"]
+emkay_terminal = ["locale/*.json", "locale/fortunes/*.json", "data/*.json", "web/*", "web/xterm/*"]

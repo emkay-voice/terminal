@@ -1,0 +1,11 @@
+/* Emkay Terminal's window (emkay_terminal.web), as in an Emkay (emkay's web/emkay.css, .terminal) */
+html, body { height: 100%; margin: 0; background: #000; color: #fff; }
+body { display: flex; flex-direction: column; height: 100dvh; }
+.terminal-bar { display: flex; align-items: center; gap: 10px; padding: 6px 10px; background: #111; color: #9ab; }
+.terminal-bar img { width: 24px; height: 24px; }
+.terminal-bar b { flex: 1; font: 300 18px system-ui, sans-serif; letter-spacing: .04em; color: #fff; }
+.terminal-bar button, .terminal-bar a { background: #222; color: #fff; border: 0; border-radius: 10px; padding: 6px 12px;
+  font: 14px system-ui, sans-serif; text-decoration: none; cursor: pointer; }
+.terminal-bar [hidden] { display: none; }
+.terminal-bar :focus-visible { outline: 2px solid #22a7f0; outline-offset: 2px; }
+.terminal-screen { flex: 1; min-height: 0; padding: 6px 8px; }

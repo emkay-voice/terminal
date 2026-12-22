@@ -27,6 +27,8 @@ emkay@app:~$ emkay diff
 
 `python -m emkay_terminal.serve` is how the house does it: it opens a terminal for whoever asks on OVOS' bus, each in a pseudoterminal of its own, and carries the keys and the screen as bus messages (`ovos.emkay_terminal.*`). It doesn't ask who you are, so whoever puts it on the bus decides who gets in, and the bus must be the machine's own. With `--until FILE` it runs only while the file holds a time that isn't past.
 
+`python -m emkay_terminal.web` is the other half, the window: xterm.js in the look it has in an Emkay, and a websocket to the terminal over the bus (`pip install emkay-terminal[web]`). Every place that shows Emkay Terminal in a page uses it, so the window is one – an Emkay on a device ([emkay-bootable](https://github.com/emkay-voice/emkay-bootable)) runs it on port 8091; a host with its own web server (tornado in Emkay Home) can use its `Bridge` and the files in `emkay_terminal/web/` instead. Who may open one is the host's to say: it writes a one-time token in `--tokens`, and the window brings it (`/?t=…&back=…&lang=…`).
+
 It is the same terminal everywhere: one Python `Session` that reads keystrokes and writes a terminal stream, so any window can show it.
 
 ## Commands

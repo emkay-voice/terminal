@@ -44,3 +44,9 @@ listens:
   ovos.emkay_terminal.resize:
     does: the size of the page's terminal window
     data: '{sid, cols, rows}'
+  ovos.emkay_terminal.output:
+    does: 'the window (emkay_terminal.web): what the terminal wrote, on to the page'
+    data: '{sid, n, data}'
+  ovos.emkay_terminal.closed:
+    does: 'the window (emkay_terminal.web): the terminal closed, so the page''s window does too'
+    data: '{sid}'

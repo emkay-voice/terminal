@@ -145,3 +145,17 @@ def test_writable_folder_is_written_in_place(tmp_path):
     (tmp_path / "a").mkdir()
     assert overlay_mod._writable(str(tmp_path / "a" / "new.txt"))
     assert not os.listdir(tmp_path / "a")      # the try leaves nothing behind
+
+
+def test_a_file_that_opens_but_refuses_the_first_byte(tmp_path, monkeypatch):
+    # Emkay's bundle opens a skill's file for writing, and says no (EIO) when something
+    # is written: the package is copied, as with a folder that can't be written
+    site, pkg, info = _ro_dist(tmp_path, monkeypatch)
+    os.chmod(pkg / "__init__.py", 0o644)          # opens, but its folder takes no new file
+    ov = Overlay(str(tmp_path / "ov"))
+    try:
+        assert ov.before_write(str(pkg / "__init__.py")) == os.path.join(ov.site, "ro_skill", "__init__.py")
+    finally:
+        _writable_again(pkg)
+        while ov.site in sys.path:
+            sys.path.remove(ov.site)

@@ -43,7 +43,7 @@ class _Out(io.TextIOBase):
         return len(text)
 
 
-class _Exit(Exception):
+class _Exit(SystemExit):     # code.InteractiveConsole prints any other exception and goes on
     pass
 
 

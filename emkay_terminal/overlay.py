@@ -50,9 +50,11 @@ def _writable(path: str) -> bool:
     if not os.access(folder, os.W_OK):
         return False
     if os.path.exists(path) and not os.path.isdir(path):
+        # opening is not enough: Emkay's bundle opens a file for writing, and says
+        # no (EIO) to the first byte – so the folder is tried below as well
         try:
             with open(path, "ab"):
-                return True
+                pass
         except OSError:
             return False
     try_file = os.path.join(folder, f".emkay-terminal-{os.getpid()}.try")

@@ -64,3 +64,17 @@ def test_mount_my_folder(t):
     assert "/mnt/music" in t.run("mount -p")
     t.host.mount_folder = lambda: None
     assert "No folder" in t.run("myfolder")
+
+
+def test_exit_leaves_pythons_prompt():
+    # exit() showed a traceback and stayed: InteractiveConsole only lets SystemExit through
+    import code
+
+    import pytest
+
+    from emkay_terminal.commands.python import _Exit
+
+    def leave():
+        raise _Exit()
+    with pytest.raises(SystemExit):
+        code.InteractiveConsole({"exit": leave}).push("exit()")

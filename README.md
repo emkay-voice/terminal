@@ -38,7 +38,7 @@ It is the same terminal everywhere: one Python `Session` that reads keystrokes a
 | | |
 |---|---|
 | **Files** | `download` `upload` `ls` `cd` `pwd` `cat` `less` `nano` (`edit`) `find` `cp` `mv` `rm` `mkdir` `touch` |
-| **git** (over GitHub's API) | `git clone github.com/owner/repo` · `git status` · `git diff` · `git pull` · `git log` |
+| **git** (over GitHub's API) | `git clone github.com/owner/repo` · `git status` · `git diff` · `git pull` · `git log` · `propose` |
 | **Text** | `clip` `paste` `head` `tail [-f]` `grep [-rinvc]` `wc` `diff` `echo` `sort` `uniq` `cut` `tr` `sed` `nl` `tee` `rev` `column -t` `jq` |
 | **OpenVoiceOS** (as on raspOVOS) | `python` `ovos-say-to "…"` `ovos-speak "…"` `ovos-listen` `ovos-config show/get/set` `ologs [-f] [-l level] [word]` `ls-skills` `ovos-commands` `docs-community` |
 | **What's going on** | `df` `free` (`mem`) `top` `ps` `uptime` `uname` `nproc` `du` `systemctl status` `reboot` `kill <skill>` |
@@ -61,7 +61,10 @@ cd ovos-skill-hello-example
 nano ovos_skill_hello_example/locale/en-us/hello.dialog
 emkay skills load .
 ovos-say-to "hello"
+propose
 ```
+
+`propose` is the way back: it opens GitHub's own editor on the file you changed, with your version on the clipboard. You paste it and press *Propose changes* yourself, and GitHub makes the fork, the branch and the pull request. Nothing is sent from the terminal, and there is no key to make. It takes one file at a time; `propose <file> --to you:patch-1` puts the next one in the same pull request. If the file has changed on GitHub since you cloned it, it says so and stops, as what you paste is the whole file.
 
 A browser can't speak git to github.com, so `git` here works like Emkay's *From GitHub*: GitHub's API says which commit and files, the files come from raw.githubusercontent.com, and `.emkay-git` keeps each file's git hash, so `status`, `diff` and `pull` are exact. `pip install ./folder` installs a clean clone from its commit.
 

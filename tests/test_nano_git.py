@@ -211,3 +211,45 @@ def test_pip_shows_its_own_lines(term):
 def test_pip_from_an_older_host_shows_its_output(term):
     term.host.pip = lambda sub, packages: {"ok": True, "output": "Requirement already satisfied: hello==1.0"}
     assert "Requirement already satisfied: hello==1.0" in term.run("pip install hello")
+
+
+@pytest.fixture
+def clone(term, monkeypatch):
+    fake_github(monkeypatch, {"a.py": b"x = 1\n", "locale/en-us/hi.dialog": b"hi\n"})
+    term.opened, term.clip = [], []
+    term.host.open_url = lambda url: term.opened.append(url) or True
+    term.host.clipboard_write = lambda text: term.clip.append(text) or True
+    term.run("git clone github.com/me/hello")
+    term.run("cd hello")
+    return term
+
+
+def test_propose_opens_githubs_editor_with_the_file_on_the_clipboard(clone):
+    assert "nothing to propose" in clone.run("propose")
+    (clone.tmp / "hello/locale/en-us/hi.dialog").write_text("hi there\n")
+    out = clone.run("propose")
+    assert clone.opened == ["https://github.com/me/hello/edit/main/locale/en-us/hi.dialog"]
+    assert clone.clip == ["hi there\n"] and "Propose changes" in out
+    assert "propose" in clone.run("git push")
+
+
+def test_propose_one_file_at_a_time(clone):
+    (clone.tmp / "hello/a.py").write_text("x = 2\n")
+    (clone.tmp / "hello/new file.txt").write_text("n & m\n")
+    out = clone.run("propose")
+    assert "a.py" in out and "new file.txt" in out and not clone.opened
+    clone.run("cd locale")
+    clone.run("propose ../a.py")
+    assert clone.opened[-1].endswith("/edit/main/a.py")
+    clone.run("propose 'new file.txt' --to you:patch-1")
+    assert clone.opened[-1] == "https://github.com/you/hello/new/patch-1?filename=new+file.txt&value=n+%26+m%0A"
+    assert clone.clip == ["x = 2\n"]            # a new file comes along in the address
+    (clone.tmp / "hello/a.py").unlink()
+    clone.run("propose a.py")
+    assert clone.opened[-1].endswith("/delete/main/a.py")
+
+
+def test_propose_doesnt_undo_what_others_did(clone):
+    (clone.tmp / "hello/a.py").write_text("x = 2\n")
+    fake_github.files["a.py"] = b"x = 3\n"
+    assert "git pull" in clone.run("propose") and not clone.opened

@@ -168,6 +168,7 @@ def git(ctx, args):
     if not fn:
         if sub in ("commit", "push", "add", "checkout", "merge", "rebase", "fetch", "init"):
             ctx.err(ctx.t("git.not_yet", what=f"git {sub}"))
+            ctx.err(f"propose – {ctx.t('cmd.propose')}")
             return 1
         raise UsageError(sub)
     try:
@@ -326,3 +327,85 @@ def _branch(ctx, args):
         return 128
     ctx.out(f"* {_state(root)['branch']}\n")
     return 0
+
+
+# -- propose: from a change here to a pull request, on GitHub's own pages ----
+
+def _complete_propose(session, args, word):
+    root = _root(session.fs, ".")
+    return sorted(p for p in sum(changes(root), []) if p.startswith(word)) if root else []
+
+
+@command("propose", group="git", usage="propose [file] [--to you:branch]", complete=_complete_propose)
+def propose(ctx, args):
+    """Open GitHub's own editor on a file you changed, with your version on the clipboard.
+
+    You press Propose changes yourself, as yourself, and GitHub makes the fork, the branch and
+    the pull request – so no token, and nothing is sent from here."""
+    opts, rest = options(args, values="t", long={"to": "t"})
+    root = _need_root(ctx)
+    if not root:
+        return 128
+    st = _state(root)
+    modified, added, deleted = changes(root)
+    every = modified + added + deleted
+    if rest:
+        given = rest[0]
+        real = os.path.relpath(ctx.fs.real(ctx.fs.abs(given)) or root, root).replace(os.sep, "/")
+        path = given if given in every else real
+    else:
+        path = every[0] if len(every) == 1 else None
+    if path not in every:
+        if every and not rest:
+            ctx.out(ctx.t("propose.pick") + "\n" + "".join(f"  {p}\n" for p in every))
+        else:
+            ctx.err(ctx.t("propose.nothing"))
+        return 1
+    owner, branch = st["owner"], st["branch"]
+    if "t" in opts:                                    # a second file: into the branch GitHub made for the first
+        owner, _, branch = opts["t"].partition(":")
+        if not owner or not branch:
+            raise UsageError(opts["t"])
+    else:
+        try:
+            now = _tree(owner, st["repo"], branch)[2].get(path)
+        except GitError as e:
+            return _error(ctx, e)
+        if now != st["files"].get(path):               # the whole file is pasted: it would undo theirs
+            ctx.err(ctx.t("propose.stale", path=path))
+            return 1
+    from urllib.parse import quote, urlencode
+
+    from .clip import osc52
+    from .share import MAX_URL, _open
+    base = f"https://github.com/{owner}/{st['repo']}"
+    where = f"{quote(branch)}/{_quote(path)}"
+    ctx.out(f"→ {owner}/{st['repo']} · {branch} · {path}\n")
+    if path in deleted:
+        url = f"{base}/delete/{where}"
+    else:
+        with open(os.path.join(root, *path.split("/")), "rb") as f:
+            data = f.read()
+        try:
+            text = data.decode("utf-8")
+        except UnicodeDecodeError:
+            text = "\0"
+        if "\0" in text:
+            ctx.err(ctx.t("propose.binary", path=path))
+            return 1
+        url = f"{base}/edit/{where}"
+        paste = True
+        if path in added:                              # a new file can come along in the address
+            url = f"{base}/new/{quote(branch)}?" + urlencode({"filename": path})
+            whole = url + "&" + urlencode({"value": text})
+            paste = len(whole) > MAX_URL
+            url = url if paste else whole
+        if paste:
+            write = getattr(ctx.host, "clipboard_write", None)
+            if not (write and write(text)):
+                ctx.session.raw(osc52(text))
+            ctx.out(ctx.t("propose.paste") + "\n")
+    ctx.out(ctx.t("propose.then") + "\n")
+    if len(every) > 1:
+        ctx.out(ctx.t("propose.next") + "\n")
+    return _open(ctx, url)

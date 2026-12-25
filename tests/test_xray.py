@@ -115,3 +115,15 @@ def test_profile_scripts_named_in_the_welcome(term):
     out = "".join(term.screen_log)
     assert "Review" in out and "sh ~/scripts/routing.sh" in out and "example.org" in out
     assert "ten past five" not in out          # named, never run by itself
+
+
+def test_the_one_that_was_chosen_took_it_not_the_first_that_offered(monkeypatch):
+    """Common query asks everybody: an offer isn't an answer yet."""
+    import sys
+    monkeypatch.setitem(sys.modules, "ovos_routing_judge", None)
+
+    class Turn:
+        end = 1.0
+        steps = [(0.1, "query", "tower.test: 330 metres"), (0.1, "query", "boaster.test: about as tall as a cow"),
+                 (6.3, "intent", "boaster.test → action.boaster.test")]
+    assert X._verdict(Turn)["taker"] == "boaster.test"

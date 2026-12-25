@@ -53,6 +53,12 @@ def _packaged(ctx, cmd, path) -> bool:
     return False
 
 
+def _is_home_link(fs, vpath):
+    """~/.config and ~/.local when they are links: Emkay started from a profile keeps them
+    somewhere of its own. They are the home folder's all the same (terminal#76)."""
+    return vpath in (fs.home + "/.config", fs.home + "/.local")
+
+
 def _walk(fs, vpath):
     """Every path below a folder (virtual paths), folders first, without following loops."""
     seen = set()
@@ -70,7 +76,8 @@ def _walk(fs, vpath):
         for n in names:
             child = v.rstrip("/") + "/" + n
             yield child
-            if fs.isdir(child) and not (fs.real(child) and os.path.islink(fs.real(child))):
+            if fs.isdir(child) and (_is_home_link(fs, child)
+                                    or not (fs.real(child) and os.path.islink(fs.real(child)))):
                 yield from go(child)
     yield from go(vpath)
 
@@ -288,9 +295,9 @@ class Pager(App):
         self.draw()
 
 
-@command("grep", group="text", usage="grep [-ivncrlF] pattern [file…]")
+@command("grep", group="text", usage="grep [-ivncrlEF] pattern [file…]")
 def grep(ctx, args):
-    opts, rest = options(args, flags="ivncrlFHh", values="e")
+    opts, rest = options(args, flags="ivncrlEFHh", values="e")   # -E: the patterns are extended already
     if "e" in opts:
         pattern, paths = opts["e"], rest
     elif rest:

@@ -286,3 +286,17 @@ def test_fortunes_in_every_language():
         assert len(lines) == 15, code
     assert "Der er intet sted som ~" in _fortunes("da-DK")
     assert "Não há lugar como ~" in _fortunes("pt-br") and _fortunes("xx") == _fortunes("en")
+
+
+def test_find_and_grep_go_into_the_home_folders_that_are_links(term):
+    """Emkay from a profile: ~/.local and ~/.config are links, and were passed over in silence (terminal#76)."""
+    kept = term.tmp / "kept"
+    (kept / "state").mkdir(parents=True)
+    (kept / "state" / "said.txt").write_text("the bicycle key is in the blue jar\n")
+    (term.tmp / "home").mkdir()
+    term.fs.home = term.fs.cwd = str(term.tmp / "home")
+    (term.tmp / "home" / ".local").symlink_to(kept)
+    (term.tmp / "home" / "elsewhere").symlink_to(kept)          # any other link stays a link, as in Linux
+    assert term.run("find . -type f").split() == ["./.local/state/said.txt"]
+    assert term.run("grep -rl bicycle .").strip() == ".local/state/said.txt"
+    assert term.run("grep -rE 'bicycle|car' .").count("blue jar") == 1

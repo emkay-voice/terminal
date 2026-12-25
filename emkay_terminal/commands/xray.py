@@ -128,9 +128,10 @@ def _verdict(turn, own=None):
     except Exception:
         pass
     taker = ""
+    # common query's offers ("query" with a colon) come before the answer it chose: they took nothing
     for _, kind, line in turn.steps:
-        if kind in ("intent", "query"):
-            taker = line.split(" ")[0].rstrip(":")
+        if kind == "intent" or (kind == "query" and line.endswith(" answers")):
+            taker = line.split(" ")[0]
             break
     if any(k == "unmatched" for _, k, _ in turn.steps):
         kind = "unhandled"

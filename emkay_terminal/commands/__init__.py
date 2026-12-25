@@ -255,6 +255,8 @@ GROUP = "emkay.terminal.command"
 _loaded = False
 #: entry points that failed to load: {name: why} (shown by `help --plugins`)
 FAILED = {}
+#: the commands that came from a package: {entry point's name}
+_plugins = set()
 
 
 def load_builtin():
@@ -263,18 +265,30 @@ def load_builtin():
     load_plugins()
 
 
-def load_plugins():
-    """Commands from installed packages; built-in ones win a name clash."""
+def load_plugins(again=False):
+    """Commands from installed packages; built-in ones win a name clash.
+    again=True: pip changed something. What it brought is a command at once,
+    and what it took away is gone (terminal#75)."""
     global _loaded
-    if _loaded:
+    if _loaded and not again:
         return
     _loaded = True
+    import importlib
     from importlib import metadata
+    importlib.invalidate_caches()
     try:
         eps = metadata.entry_points(group=GROUP)
     except TypeError:   # Python < 3.10
         eps = metadata.entry_points().get(GROUP, [])
+    eps = list(eps)
+    for name in _plugins - {ep.name for ep in eps}:
+        REGISTRY.pop(name, None)
+        _plugins.discard(name)
+    FAILED.clear()
     for ep in eps:
+        if ep.name in _plugins and ep.name in REGISTRY:
+            continue
+        before = set(REGISTRY)
         try:
             obj = ep.load()
         except Exception as e:
@@ -282,6 +296,8 @@ def load_plugins():
             continue
         if callable(obj) and ep.name not in REGISTRY and not any(c.fn is obj for c in REGISTRY.values()):
             REGISTRY[ep.name] = Command(ep.name, obj, "plugins", ep.name, (), (obj.__doc__ or "").strip().split("\n")[0])
+        if ep.name in set(REGISTRY) - before:
+            _plugins.add(ep.name)
 
 
 def one_name(on, window=30):

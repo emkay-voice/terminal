@@ -96,4 +96,6 @@ def _takes_say(fn):
 
 def _programs_forget():
     from .. import programs
+    from . import load_plugins
     programs.forget()      # what it installed is a command now (Tab, terminal#49)
+    load_plugins(again=True)   # … also one made for the terminal (terminal#75)

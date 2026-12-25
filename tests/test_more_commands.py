@@ -152,6 +152,37 @@ def test_a_plugin_command(term, monkeypatch):
         REGISTRY.pop("hello-plugin", None)
 
 
+def test_a_command_is_there_after_pip_install_and_gone_after_uninstall(term, monkeypatch):
+    """terminal#75: the packages were only looked through once, when the terminal started."""
+    class EP:
+        name = "just-came"
+
+        def load(self):
+            def just_came(ctx, args):
+                """it came with pip"""
+                ctx.out("here already\n")
+                return 0
+            return just_came
+
+    from importlib import metadata
+
+    import emkay_terminal.commands as c
+    installed = []
+    monkeypatch.setattr(metadata, "entry_points", lambda group=None: list(installed) if group == c.GROUP else [])
+
+    def pip(sub, packages, say=None):
+        installed[:] = [EP()] if sub == "install" else []
+        return {"ok": True}
+    monkeypatch.setattr(term.host, "pip", pip, raising=False)
+    assert "here already" not in term.run("just-came")
+    term.run("pip install just-came")
+    assert "here already" in term.run("just-came")
+    term.run("pip install just-came")                    # again: still one, still there
+    assert "here already" in term.run("just-came")
+    term.run("pip uninstall just-came")
+    assert "here already" not in term.run("just-came")
+
+
 def test_help_with_dash_dash_help_and_dash_h(t):
     out = t.run("sort --help")
     assert "sort" in out and "Usage: sort" in out

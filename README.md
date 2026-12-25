@@ -215,7 +215,7 @@ fortune
 
 ## Commands from your own package
 
-A skill or plugin can bring its own commands: point an entry point in the `emkay.terminal.command` group at a function `(ctx, args) -> int`. Its first doc line shows in `help` under *From plugins*.
+A skill or plugin can bring its own commands: point an entry point in the `emkay.terminal.command` group at a function `(ctx, args) -> int`. Its first doc line shows in `help` under *From plugins*. It is there as soon as `pip install` is done.
 
 ```toml
 [project.entry-points."emkay.terminal.command"]

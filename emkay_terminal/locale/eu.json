@@ -66,6 +66,7 @@
   "more.ls": "-l luzea, -a ezkutukoak ere, -1 bat lerroko, -h tamaina irakurgarriak.\nSkill bakoitzaren karpeta /opt/emkay/skills-en dago.",
   "no_bus": "Hemendik ez dago OpenVoiceOS busik eskura.",
   "handled_by": "{who}-k erantzuna",
+  "waits": "Zure erantzunaren zain dago: esan ovos-say-to erabiliz.",
   "not_understood": "Ezerk ez du ulertu.",
   "listening": "Entzuten – esan zerbait.",
   "no_config": "Ezin dut OpenVoiceOS-en konfigurazioa hemen irakurri.",

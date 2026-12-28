@@ -66,6 +66,7 @@
   "more.ls": "-l long, -a hidden files too, -1 one per line, -h sizes for people.\nEvery skill's folder is in /opt/emkay/skills.",
   "no_bus": "There's no OpenVoiceOS bus to reach from here.",
   "handled_by": "answered by {who}",
+  "waits": "It's waiting for your answer: say it with ovos-say-to.",
   "not_understood": "Nothing understood that.",
   "listening": "Listening – say something.",
   "no_config": "Can't read OpenVoiceOS' configuration here.",

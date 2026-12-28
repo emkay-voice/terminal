@@ -66,6 +66,7 @@
   "more.ls": "-l lang, -a også skjulte filer, -1 én pr. linje, -h størrelser for mennesker.\nHver skills mappe ligger i /opt/emkay/skills.",
   "no_bus": "Der er ingen OpenVoiceOS-bus at nå herfra.",
   "handled_by": "svaret af {who}",
+  "waits": "Den venter på dit svar: sig det med ovos-say-to.",
   "not_understood": "Intet forstod det.",
   "listening": "Lytter – sig noget.",
   "no_config": "Kan ikke læse OpenVoiceOS' konfiguration her.",

@@ -122,6 +122,30 @@ def test_say_to(term):
     assert "» Sunny." in term.run('ovos-say-to "what is the weather"')
 
 
+def test_say_to_a_skill_that_asks_back(term):
+    """A joke waits for "who's there?": the prompt comes back to answer, and the answer's own
+    line ends when the skill has said what it says to it – not when the answer was taken."""
+    bus = term.host.fake_bus
+
+    def say(t, data=None, context=None):
+        if t != "recognizer_loop:utterance":
+            return
+        s = data["utterances"][0]
+        if s == "tell me a joke":
+            bus.deliver({"type": "speak", "data": {"utterance": "Knock knock!"}, "context": {}})
+            bus.deliver({"type": "joke-skill.get_response.waiting", "data": {}, "context": {}})
+        else:
+            bus.deliver({"type": "ovos.utterance.handled", "data": {}, "context": {}})
+            assert term.fg is not None                    # taken, but the skill hasn't answered yet
+            bus.deliver({"type": "speak", "data": {"utterance": "Ha ha!"}, "context": {}})
+            bus.deliver({"type": "ovos.utterance.handled", "data": {}, "context": {}})
+    bus.send = say
+    out = term.run('ovos-say-to "tell me a joke"')
+    assert "» Knock knock!" in out and "waiting for your answer" in out and term.fg is None
+    assert "» Ha ha!" in term.run('ovos-say-to "who is there"')
+    assert term.fg is None and not term.asked
+
+
 def test_say_to_on_a_bus_that_sends_both_names(term):
     """OVOS on the alpha channel sends a message under its old and its
     ovos.* name: the answer is shown once, and an ovos.* "nobody understood"

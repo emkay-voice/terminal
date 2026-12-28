@@ -66,6 +66,7 @@
   "more.ls": "-l lang, -a ook verborgen bestanden, -1 één per regel, -h leesbare groottes.\nDe map van elke skill staat in /opt/emkay/skills.",
   "no_bus": "Er is hier geen OpenVoiceOS-bus te bereiken.",
   "handled_by": "beantwoord door {who}",
+  "waits": "Hij wacht op je antwoord: zeg het met ovos-say-to.",
   "not_understood": "Niets begreep dat.",
   "listening": "Luistert – zeg iets.",
   "no_config": "Kan de configuratie van OpenVoiceOS hier niet lezen.",

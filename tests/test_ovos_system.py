@@ -132,13 +132,16 @@ def test_say_to_a_skill_that_asks_back(term):
             return
         s = data["utterances"][0]
         if s == "tell me a joke":
+            bus.deliver({"type": "mycroft.skill.handler.start", "data": {"name": "Joke.tell"}, "context": {}})
             bus.deliver({"type": "speak", "data": {"utterance": "Knock knock!"}, "context": {}})
             bus.deliver({"type": "joke-skill.get_response.waiting", "data": {}, "context": {}})
         else:
             bus.deliver({"type": "ovos.utterance.handled", "data": {}, "context": {}})
             assert term.fg is not None                    # taken, but the skill hasn't answered yet
             bus.deliver({"type": "speak", "data": {"utterance": "Ha ha!"}, "context": {}})
-            bus.deliver({"type": "ovos.utterance.handled", "data": {}, "context": {}})
+            bus.deliver({"type": "mycroft.skill.handler.complete", "data": {"name": "Other.converse"}, "context": {}})
+            assert term.fg is not None                    # another skill's
+            bus.deliver({"type": "mycroft.skill.handler.complete", "data": {"name": "Joke.tell"}, "context": {}})
     bus.send = say
     out = term.run('ovos-say-to "tell me a joke"')
     assert "» Knock knock!" in out and "waiting for your answer" in out and term.fg is None

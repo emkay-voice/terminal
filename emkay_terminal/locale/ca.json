@@ -66,6 +66,7 @@
   "more.ls": "-l llarg, -a també ocults, -1 un per línia, -h mides llegibles.\nLa carpeta de cada skill és a /opt/emkay/skills.",
   "no_bus": "No hi ha cap bus d’OpenVoiceOS a l’abast des d’aquí.",
   "handled_by": "respost per {who}",
+  "waits": "Espera la teva resposta: digues-la amb ovos-say-to.",
   "not_understood": "Res no ho ha entès.",
   "listening": "Escoltant – digues alguna cosa.",
   "no_config": "No puc llegir la configuració d’OpenVoiceOS aquí.",

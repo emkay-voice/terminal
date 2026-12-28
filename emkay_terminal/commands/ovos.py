@@ -67,14 +67,25 @@ def say_to(ctx, args):
     sentence = " ".join(args)
     lang = ctx.host.lang
     a, d, o = (style.ACCENT, style.DIM, style.OFF) if ctx.tty else ("", "", "")
+    # a skill may have asked something (a joke's "who's there?"): then this sentence is the answer, and what
+    # comes of it is said by the skill that asked, after the answer itself is handled
+    answering = getattr(ctx.session, "asked", False)
+    ctx.session.asked = False
 
     def on(m, emit, w):
+        nonlocal answering
         kind = m["type"]
         if kind == "speak":                     # or ovos.utterance.speak (one_name)
             emit(f"{a}»{o} {m['data'].get('utterance', '')}\n")
         elif kind.endswith(".intent_handler.start") or kind == "mycroft.skill.handler.start":
             name = m["data"].get("name") or kind.rsplit(".", 2)[0]
             emit(f"{d}{ctx.t('handled_by', who=name)}{o}\n")
+        elif kind.endswith(".get_response.waiting"):    # it asks, and waits: the prompt is yours, to answer
+            emit(f"{d}{ctx.t('waits')}{o}\n")
+            ctx.session.asked = True
+            w.done(0)
+        elif answering and kind == "ovos.utterance.handled":
+            answering = False                            # the answer was taken: now what the skill says to it
         elif kind in ("ovos.utterance.handled", "complete_intent_failure"):
             if kind == "complete_intent_failure":
                 emit(f"{d}{ctx.t('not_understood')}{o}\n")

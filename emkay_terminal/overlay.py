@@ -296,9 +296,9 @@ class Overlay:
             except OSError:
                 continue
             label = f"{e['package']} {e['version']}/{e['path']}"
-            out.extend(difflib.unified_diff(before, after, f"a/{label}", f"b/{label}"))
-            if out and not out[-1].endswith("\n"):
-                out[-1] += "\n"
+            # a file's last line may have no line break: every line of the diff gets its own
+            out.extend(line if line.endswith("\n") else line + "\n"
+                       for line in difflib.unified_diff(before, after, f"a/{label}", f"b/{label}"))
         return "".join(out)
 
     def reset(self, what=None) -> int:

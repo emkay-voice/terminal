@@ -165,6 +165,32 @@ def test_git_clone_status_diff_pull(term, monkeypatch):
     assert (term.tmp / "hello" / "locale" / "en-us" / "hi.dialog.remote").read_text() == "hello\n"
 
 
+def test_git_asks_again_when_github_answers_503(monkeypatch):
+    waited, answers = [], [(503, b""), (503, b""), (200, b"x = 1\n")]
+    monkeypatch.setattr(gitmod.time, "sleep", waited.append)
+    monkeypatch.setattr(gitmod, "_ask", lambda url: answers.pop(0))
+    assert gitmod._get("https://example.org/a.py", raw=True) == b"x = 1\n"
+    assert waited == [2, 5]
+
+
+def test_git_gives_up_when_github_stays_down(monkeypatch):
+    waited = []
+    monkeypatch.setattr(gitmod.time, "sleep", waited.append)
+    monkeypatch.setattr(gitmod, "_ask", lambda url: (503, b""))
+    with pytest.raises(gitmod.GitError, match="503"):
+        gitmod._get("https://example.org/a.py", raw=True)
+    assert waited == list(gitmod.WAITS)
+
+
+def test_git_asks_once_for_what_is_not_there(monkeypatch):
+    waited = []
+    monkeypatch.setattr(gitmod.time, "sleep", waited.append)
+    monkeypatch.setattr(gitmod, "_ask", lambda url: (404, b""))
+    with pytest.raises(gitmod.GitError, match="404"):
+        gitmod._get("https://example.org/a.py", raw=True)
+    assert waited == []
+
+
 def test_git_outside_and_unknown(term, monkeypatch):
     fake_github(monkeypatch, {})
     assert "Not in a folder cloned with git clone." in term.run("git status")

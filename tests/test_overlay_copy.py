@@ -59,6 +59,26 @@ def test_read_only_package_is_copied(tmp_path, monkeypatch):
             sys.path.remove(ov.site)
 
 
+def test_diff_of_a_file_without_a_last_line_break(tmp_path, monkeypatch):
+    # the new line is a line of its own, not the end of the one that went
+    site, pkg, info = _ro_dist(tmp_path, monkeypatch)
+    original = pkg / "locale" / "hi.dialog"
+    os.chmod(original, 0o644)
+    original.write_text("hello\ngood day")
+    os.chmod(original, 0o444)
+    ov = Overlay(str(tmp_path / "ov"))
+    try:
+        target = ov.before_write(str(original))
+        with open(target, "w") as f:
+            f.write("hi there")
+        ov.after_write(target)
+        assert ov.diff("ro-skill").splitlines()[-3:] == ["-hello", "-good day", "+hi there"]
+    finally:
+        _writable_again(pkg)
+        while ov.site in sys.path:
+            sys.path.remove(ov.site)
+
+
 def test_copy_of_an_old_version_goes(tmp_path, monkeypatch):
     site, pkg, info = _ro_dist(tmp_path, monkeypatch)
     ov = Overlay(str(tmp_path / "ov"))

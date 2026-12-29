@@ -13,6 +13,7 @@ import hashlib
 import json
 import os
 import re
+import time
 
 from .. import style
 from . import UsageError, command, options
@@ -26,13 +27,17 @@ SPEC = re.compile(r"^(?:https?://)?(?:www\.)?(?:github\.com[/:])?(?P<owner>[A-Za
                   r"(?P<repo>[A-Za-z0-9._-]{1,100}?)(?:\.git)?/?$")
 
 
+#: seconds to wait before asking again, each time a server answers 5xx
+WAITS = (2, 5, 15, 30)
+
+
 class GitError(RuntimeError):
     pass
 
 
-def _get(url: str, raw: bool = False):
-    """GET a URL: JSON (the API) or bytes (raw). requests where there is one (in
-    Emkay it goes through the browser and its network log), else urllib."""
+def _ask(url: str):
+    """(status, body) of a URL. requests where there is one (in Emkay it goes
+    through the browser and its network log), else urllib."""
     headers = {"User-Agent": "emkay-terminal", "Accept": "application/vnd.github+json"}
     try:
         import requests
@@ -46,6 +51,18 @@ def _get(url: str, raw: bool = False):
                 status, body = r.status, r.read()
         except urllib.error.HTTPError as e:
             status, body = e.code, e.read()
+    return status, body
+
+
+def _get(url: str, raw: bool = False):
+    """GET a URL: JSON (the API) or bytes (raw). GitHub's file server now and
+    then answers 503 for a single file, and a repo is fetched file by file: so
+    a server error is asked again, after each of WAITS."""
+    for wait in (*WAITS, None):
+        status, body = _ask(url)
+        if status < 500 or wait is None:
+            break
+        time.sleep(wait)
     if status == 403 and b"rate limit" in body.lower():
         raise GitError("rate")
     if status == 404:

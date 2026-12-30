@@ -78,7 +78,7 @@ class FS:
             if not folder:
                 return os.path.join("/nonexistent-skill", rest[0])
             return os.path.join(folder, rest[1]) if len(rest) > 1 else folder
-        return vpath
+        return self.overlay.current(vpath) if self.overlay else vpath
 
     # -- questions ----------------------------------------------------------------
 

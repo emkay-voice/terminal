@@ -75,6 +75,30 @@ class Overlay:
         self._tops = None      # {(site root, top-level name): (dist name, version)} – every package
         self._found = {}       # the same, for the folders looked up so far
         self.stale = []        # entries not applied: their package has a new version
+        self._moved = ((), {})  # (the index as it was, {folder of a copied package: its copy})
+
+    # -- where a file is now ---------------------------------------------------------
+
+    def current(self, real: str) -> str:
+        """The file that is used: in the package's copy, when the package has one.
+
+        /lib/emkay/ovos_padatious/x.py is still there after an edit, as it came. What
+        Python imports, and what the next edit must build on, is the copy.
+        """
+        if not real:
+            return real
+        try:
+            st = os.stat(self.index_file)
+        except OSError:
+            return real
+        seen = (st.st_mtime_ns, st.st_size)
+        if self._moved[0] != seen:
+            self._moved = (seen, {os.path.join(e["root"], e["top"]): os.path.join(self.site, e["top"])
+                                  for e in self.entries() if e.get("copied")})
+        for folder, copy in self._moved[1].items():
+            if (real == folder or real.startswith(folder + os.sep)) and os.path.exists(copy):
+                return copy + real[len(folder):]
+        return real
 
     # -- which package a file belongs to ------------------------------------------
 

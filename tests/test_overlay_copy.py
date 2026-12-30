@@ -179,3 +179,30 @@ def test_a_file_that_opens_but_refuses_the_first_byte(tmp_path, monkeypatch):
         _writable_again(pkg)
         while ov.site in sys.path:
             sys.path.remove(ov.site)
+
+
+def test_the_next_edit_builds_on_the_last_one(tmp_path, monkeypatch):
+    # the bundle's file is still there, as it came: its path must give the edited file,
+    # or the second edit starts from the original and the first one is lost
+    from emkay_terminal.fs import FS
+    site, pkg, info = _ro_dist(tmp_path, monkeypatch)
+    ov = Overlay(str(tmp_path / "ov"))
+    path = str(pkg / "locale" / "hi.dialog")
+    try:
+        fs = FS(type("Host", (), {"skill_dirs": lambda self: {}})(), overlay=ov)
+        assert fs.read_text(path) == "hello\n"
+        fs.write_text(path, "hello\nfirst\n")
+        assert fs.read_text(path) == "hello\nfirst\n"
+        # another terminal, or Emkay Code's editor, with an overlay of its own
+        other = FS(type("Host", (), {"skill_dirs": lambda self: {}})(), overlay=Overlay(str(tmp_path / "ov")))
+        other.write_text(path, other.read_text(path) + "second\n")
+        assert fs.read_text(path) == "hello\nfirst\nsecond\n"
+        assert fs.read_text(str(pkg / "__init__.py")) == "WORD = 'original'\n"     # not edited, the same
+        assert (pkg / "locale" / "hi.dialog").read_text() == "hello\n"             # the bundle is untouched
+        # taken back: the original again
+        ov.reset("ro-skill")
+        assert fs.read_text(path) == other.read_text(path) == "hello\n"
+    finally:
+        _writable_again(pkg)
+        while ov.site in sys.path:
+            sys.path.remove(ov.site)

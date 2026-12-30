@@ -565,5 +565,22 @@
   "explain.more": "explain {word} – voor een ervan",
   "explain.message": "bericht",
   "explain.component": "onderdeel",
-  "explain.setting": "instelling"
+  "explain.setting": "instelling",
+  "cmd.ovos-ask": "de assistent iets vragen en het antwoord controleren",
+  "about.ovos-ask": "Geeft de assistent een zin en wacht op het antwoord, zoals ovos-say-to, maar kan het ook controleren: de juiste skill, de juiste woorden. Een script kan dan doorgaan of stoppen (&& en if). Als een skill iets terugvraagt, is de volgende ovos-ask jouw antwoord.",
+  "more.ovos-ask": "--skill TEXT       de skill die antwoordt moet dit in zijn naam hebben\n--expect TEXT      een antwoord moet dit bevatten\n--timeout SECONDS  hoe lang er gewacht wordt (30)",
+  "cmd.ovos-wait-for": "wachten op een bericht op de bus",
+  "about.ovos-wait-for": "Wacht tot er een bericht op de bus komt en toont het. Handig in scripts, in plaats van te raden hoe lang je moet wachten. Zet wat alles start achter --: het draait zodra de terminal luistert, zodat een snel antwoord niet gemist wordt.",
+  "more.ovos-wait-for": "--match TEXT       alleen een bericht dat dit bevat\n--timeout SECONDS  hoe lang er gewacht wordt (30)\n-- command         voer dit uit zodra er geluisterd wordt",
+  "cmd.ovos-stop": "stoppen wat er bezig is",
+  "about.ovos-stop": "Stopt waar de assistent mee bezig is – praten, afspelen, een spel – alsof je stop had gezegd.",
+  "cmd.ovos-status": "zijn de onderdelen van de assistent klaar?",
+  "about.ovos-status": "Vraagt de onderdelen van de assistent of ze klaar zijn: skills, audio (hij kan praten) en voice (hij kan luisteren). Goed als eerste regel van een script, met --wait.",
+  "more.ovos-status": "--wait SECONDS  opnieuw vragen tot ze klaar zijn, hooguit zo lang\nskills audio    alleen deze vragen",
+  "ask.late": "Er gingen {seconds} seconden voorbij.",
+  "ask.wrong_skill": "Het had {want} moeten zijn, maar het was {who}.",
+  "ask.no_words": "Geen antwoord met “{want}” erin.",
+  "status.ready": "klaar",
+  "status.not_ready": "niet klaar",
+  "status.no_answer": "geen antwoord"
 }

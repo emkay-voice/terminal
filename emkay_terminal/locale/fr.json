@@ -565,5 +565,22 @@
   "explain.more": "explain {word} – pour l'un d'eux",
   "explain.message": "message",
   "explain.component": "composant",
-  "explain.setting": "réglage"
+  "explain.setting": "réglage",
+  "cmd.ovos-ask": "demander quelque chose à l'assistant et vérifier la réponse",
+  "about.ovos-ask": "Donne une phrase à l'assistant et attend la réponse, comme ovos-say-to, mais peut aussi la vérifier : le bon skill, les bons mots. Un script peut alors continuer ou s'arrêter (&& et if). Quand un skill pose une question en retour, le prochain ovos-ask est votre réponse.",
+  "more.ovos-ask": "--skill TEXT       le skill qui répond doit avoir ceci dans son nom\n--expect TEXT      une réponse doit contenir ceci\n--timeout SECONDS  combien de temps attendre (30)",
+  "cmd.ovos-wait-for": "attendre un message sur le bus",
+  "about.ovos-wait-for": "Attend qu'un message arrive sur le bus, et le montre. Pratique dans les scripts, au lieu de deviner combien de temps attendre. Mettez ce qui déclenche le tout après -- : c'est lancé une fois que le terminal écoute, pour ne pas manquer une réponse rapide.",
+  "more.ovos-wait-for": "--match TEXT       seulement un message contenant ceci\n--timeout SECONDS  combien de temps attendre (30)\n-- command         lancer ceci une fois à l'écoute",
+  "cmd.ovos-stop": "arrêter ce qui est en cours",
+  "about.ovos-stop": "Arrête ce que fait l'assistant – parler, lire de la musique, un jeu – comme si vous aviez dit stop.",
+  "cmd.ovos-status": "les parties de l'assistant sont-elles prêtes ?",
+  "about.ovos-status": "Demande aux parties de l'assistant si elles sont prêtes : skills, audio (il peut parler) et voice (il peut écouter). Bien comme première ligne d'un script, avec --wait.",
+  "more.ovos-status": "--wait SECONDS  redemander jusqu'à ce qu'elles soient prêtes, au plus ce temps\nskills audio    demander seulement à celles-ci",
+  "ask.late": "{seconds} secondes ont passé.",
+  "ask.wrong_skill": "Cela aurait dû être {want}, mais c'était {who}.",
+  "ask.no_words": "Aucune réponse contenant « {want} ».",
+  "status.ready": "prêt",
+  "status.not_ready": "pas prêt",
+  "status.no_answer": "pas de réponse"
 }

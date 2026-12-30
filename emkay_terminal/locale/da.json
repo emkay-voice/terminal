@@ -565,5 +565,22 @@
   "explain.more": "explain {word} – for én af dem",
   "explain.message": "besked",
   "explain.component": "komponent",
-  "explain.setting": "indstilling"
+  "explain.setting": "indstilling",
+  "cmd.ovos-ask": "spørg assistenten om noget og tjek svaret",
+  "about.ovos-ask": "Giver assistenten en sætning og venter på svaret som ovos-say-to, men kan også tjekke det: den rigtige skill, de rigtige ord. Et script kan så gå videre eller stoppe (&& og if). Når en skill spørger tilbage, er den næste ovos-ask dit svar.",
+  "more.ovos-ask": "--skill TEXT       skillen, der svarer, skal have dette i sit navn\n--expect TEXT      et svar skal have dette i sig\n--timeout SECONDS  hvor længe der ventes (30)",
+  "cmd.ovos-wait-for": "vent på en besked på bussen",
+  "about.ovos-wait-for": "Venter, til der kommer en besked på bussen, og viser den. Praktisk i scripts i stedet for at gætte, hvor længe der skal soves. Skriv det, der sætter det hele i gang, efter --: det kører, når terminalen lytter, så et hurtigt svar ikke bliver overset.",
+  "more.ovos-wait-for": "--match TEXT       kun en besked med dette i sig\n--timeout SECONDS  hvor længe der ventes (30)\n-- command         kør dette, når der lyttes",
+  "cmd.ovos-stop": "stop det, der er i gang",
+  "about.ovos-stop": "Stopper det, assistenten er i gang med – tale, musik, et spil – som om du havde sagt stop.",
+  "cmd.ovos-status": "er assistentens dele klar?",
+  "about.ovos-status": "Spørger assistentens dele, om de er klar: skills, audio (den kan tale) og voice (den kan lytte). God som første linje i et script, med --wait.",
+  "more.ovos-status": "--wait SECONDS  spørg igen, til de er klar, højst så længe\nskills audio    spørg kun disse",
+  "ask.late": "Der gik {seconds} sekunder.",
+  "ask.wrong_skill": "Det skulle have været {want}, men det var {who}.",
+  "ask.no_words": "Intet svar med “{want}” i sig.",
+  "status.ready": "klar",
+  "status.not_ready": "ikke klar",
+  "status.no_answer": "intet svar"
 }

@@ -565,5 +565,22 @@
   "explain.more": "explain {word} – para un deles",
   "explain.message": "mensaxe",
   "explain.component": "compoñente",
-  "explain.setting": "axuste"
+  "explain.setting": "axuste",
+  "cmd.ovos-ask": "preguntarlle algo ao asistente e comprobar a resposta",
+  "about.ovos-ask": "Dálle unha frase ao asistente e agarda a resposta, coma ovos-say-to, pero tamén a pode comprobar: o skill correcto, as palabras correctas. Así un script pode seguir ou parar (&& e if). Cando un skill pregunta algo de volta, o seguinte ovos-ask é a túa resposta.",
+  "more.ovos-ask": "--skill TEXT       o skill que responde debe ter isto no nome\n--expect TEXT      unha resposta debe conter isto\n--timeout SECONDS  canto agardar (30)",
+  "cmd.ovos-wait-for": "agardar unha mensaxe no bus",
+  "about.ovos-wait-for": "Agarda a que chegue unha mensaxe no bus e amósaa. Útil en scripts, en lugar de adiviñar canto agardar. Pon o que o inicia todo despois de --: execútase cando o terminal xa escoita, así non se perde unha resposta rápida.",
+  "more.ovos-wait-for": "--match TEXT       só unha mensaxe que conteña isto\n--timeout SECONDS  canto agardar (30)\n-- command         executar isto cando xa escoita",
+  "cmd.ovos-stop": "parar o que está en marcha",
+  "about.ovos-stop": "Para o que está a facer o asistente – falar, reproducir, un xogo – coma se dixeses para.",
+  "cmd.ovos-status": "están listas as partes do asistente?",
+  "about.ovos-status": "Pregúntalles ás partes do asistente se están listas: skills, audio (pode falar) e voice (pode escoitar). Boa como primeira liña dun script, con --wait.",
+  "more.ovos-status": "--wait SECONDS  preguntar de novo ata que estean listas, como moito este tempo\nskills audio    preguntar só a estas",
+  "ask.late": "Pasaron {seconds} segundos.",
+  "ask.wrong_skill": "Debía ser {want}, pero foi {who}.",
+  "ask.no_words": "Ningunha resposta con “{want}”.",
+  "status.ready": "listo",
+  "status.not_ready": "non está listo",
+  "status.no_answer": "sen resposta"
 }

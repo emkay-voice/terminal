@@ -6,6 +6,7 @@ import os
 import shutil
 import signal
 import sys
+import time
 
 
 def main(argv=None):
@@ -74,8 +75,14 @@ def _batch(args, write):
     session.redraw = lambda: None
     _start_here(session)
     session.colour = sys.stdout.isatty()
-    for line in lines:
-        session.run_line(line)
+    try:
+        for line in lines:
+            session.run_line(line)
+            while (session.fg is not None or session._queue) and not session.closed:
+                time.sleep(0.05)        # a sleep, an ovos-ask: the next line, and the exit status, wait for it
+    except KeyboardInterrupt:
+        session.stop_fg()
+        return 130
     return int(session.env.get("?", "0") or 0)
 
 

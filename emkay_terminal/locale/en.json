@@ -565,5 +565,22 @@
   "explain.more": "explain {word} – for one of them",
   "explain.message": "message",
   "explain.component": "component",
-  "explain.setting": "setting"
+  "explain.setting": "setting",
+  "cmd.ovos-ask": "ask the assistant something and check the answer",
+  "about.ovos-ask": "Gives the assistant a sentence and waits for the answer, like ovos-say-to, but can also check it: the right skill, the right words. A script can go on or stop from there (&& and if). When a skill asks something back, the next ovos-ask is your answer.",
+  "more.ovos-ask": "--skill TEXT       the skill that answers must have this in its name\n--expect TEXT      an answer must have this in it\n--timeout SECONDS  how long to wait (30)",
+  "cmd.ovos-wait-for": "wait for a message on the bus",
+  "about.ovos-wait-for": "Waits until a message comes on the bus, and shows it. Handy in scripts, instead of guessing how long to sleep. Put what starts it all after --: it runs when the terminal is listening, so a quick answer isn't missed.",
+  "more.ovos-wait-for": "--match TEXT       only a message with this in it\n--timeout SECONDS  how long to wait (30)\n-- command         run this once it is listening",
+  "cmd.ovos-stop": "stop what is going on",
+  "about.ovos-stop": "Stops what the assistant is doing – talking, playing, a game – as if you had said stop.",
+  "cmd.ovos-status": "are the assistant's parts ready?",
+  "about.ovos-status": "Asks the parts of the assistant whether they are ready: skills, audio (it can speak) and voice (it can listen). Good as the first line of a script, with --wait.",
+  "more.ovos-status": "--wait SECONDS  ask again until they are ready, at most this long\nskills audio    ask only these",
+  "ask.late": "{seconds} seconds went by.",
+  "ask.wrong_skill": "It should have been {want}, but it was {who}.",
+  "ask.no_words": "No answer with “{want}” in it.",
+  "status.ready": "ready",
+  "status.not_ready": "not ready",
+  "status.no_answer": "no answer"
 }

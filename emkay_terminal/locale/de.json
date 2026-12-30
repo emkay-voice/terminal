@@ -565,5 +565,22 @@
   "explain.more": "explain {word} – für eines davon",
   "explain.message": "Nachricht",
   "explain.component": "Komponente",
-  "explain.setting": "Einstellung"
+  "explain.setting": "Einstellung",
+  "cmd.ovos-ask": "den Assistenten etwas fragen und die Antwort prüfen",
+  "about.ovos-ask": "Gibt dem Assistenten einen Satz und wartet auf die Antwort, wie ovos-say-to, kann sie aber auch prüfen: der richtige Skill, die richtigen Wörter. Ein Skript kann danach weitermachen oder aufhören (&& und if). Fragt ein Skill zurück, ist das nächste ovos-ask deine Antwort.",
+  "more.ovos-ask": "--skill TEXT       der Skill, der antwortet, muss das im Namen haben\n--expect TEXT      eine Antwort muss das enthalten\n--timeout SECONDS  wie lange gewartet wird (30)",
+  "cmd.ovos-wait-for": "auf eine Nachricht auf dem Bus warten",
+  "about.ovos-wait-for": "Wartet, bis eine Nachricht auf dem Bus kommt, und zeigt sie. Praktisch in Skripten, statt zu raten, wie lange man warten muss. Schreib das, was alles auslöst, hinter --: Es läuft, sobald das Terminal zuhört, so geht eine schnelle Antwort nicht verloren.",
+  "more.ovos-wait-for": "--match TEXT       nur eine Nachricht, die das enthält\n--timeout SECONDS  wie lange gewartet wird (30)\n-- command         das ausführen, sobald zugehört wird",
+  "cmd.ovos-stop": "stoppen, was gerade läuft",
+  "about.ovos-stop": "Stoppt, was der Assistent gerade tut – sprechen, abspielen, ein Spiel – als hättest du Stopp gesagt.",
+  "cmd.ovos-status": "sind die Teile des Assistenten bereit?",
+  "about.ovos-status": "Fragt die Teile des Assistenten, ob sie bereit sind: skills, audio (er kann sprechen) und voice (er kann zuhören). Gut als erste Zeile eines Skripts, mit --wait.",
+  "more.ovos-status": "--wait SECONDS  erneut fragen, bis sie bereit sind, höchstens so lange\nskills audio    nur diese fragen",
+  "ask.late": "{seconds} Sekunden sind vergangen.",
+  "ask.wrong_skill": "Es sollte {want} sein, aber es war {who}.",
+  "ask.no_words": "Keine Antwort, die „{want}“ enthält.",
+  "status.ready": "bereit",
+  "status.not_ready": "nicht bereit",
+  "status.no_answer": "keine Antwort"
 }

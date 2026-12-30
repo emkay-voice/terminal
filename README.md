@@ -40,7 +40,7 @@ It is the same terminal everywhere: one Python `Session` that reads keystrokes a
 | **Files** | `download` `upload` `ls` `cd` `pwd` `cat` `less` `nano` (`edit`) `find` `cp` `mv` `rm` `mkdir` `touch` |
 | **git** (over GitHub's API) | `git clone github.com/owner/repo` · `git status` · `git diff` · `git pull` · `git log` · `propose` |
 | **Text** | `clip` `paste` `head` `tail [-f]` `grep [-rinvc]` `wc` `diff` `echo` `sort` `uniq` `cut` `tr` `sed` `nl` `tee` `rev` `column -t` `jq` |
-| **OpenVoiceOS** (as on raspOVOS) | `python` `ovos-say-to "…"` `ovos-speak "…"` `ovos-listen` `ovos-config show/get/set` `ologs [-f] [-l level] [word]` `ls-skills` `ovos-commands` `docs-community` |
+| **OpenVoiceOS** (as on raspOVOS) | `python` `ovos-say-to "…"` `ovos-ask "…" [--skill X] [--expect Y]` `ovos-wait-for <type>` `ovos-speak "…"` `ovos-listen` `ovos-stop` `ovos-status` `ovos-config show/get/set` `ologs [-f] [-l level] [word]` `ls-skills` `ovos-commands` `docs-community` |
 | **What's going on** | `df` `free` (`mem`) `top` `ps` `uptime` `uname` `nproc` `du` `systemctl status` `reboot` `kill <skill>` |
 | **Emkay** | `emkay status` · `emkay debug` · `emkay skills [load <folder>\|reload <skill>\|enable\|disable]` · `emkay diff` · `emkay reset` · `emkay export` · `pip install/uninstall/list` |
 | **The bus** | `bus watch` (what was heard, which intent, what was said) · `bus listen [-d] [type…]` (raw JSON, `*` wildcards) · `bus emit <type> '{json}'` |
@@ -52,6 +52,16 @@ It is the same terminal everywhere: one Python `Session` that reads keystrokes a
 Pipes and redirection work between them: `cat a.dialog | grep -c hello`, `ls -1 /opt/emkay/skills > skills.txt`, `mkdir x && cd x`. History with ↑, Tab completes commands and paths, Ctrl+C stops `tail -f`.
 
 Type a sentence that isn't a command, and the terminal offers `ovos-say-to "…"`. In a browser, `df`, `free`, `ps` and `top` show what *Emkay* has – the browser's storage for it, the memory Python has, the services and skills in its worker – not the PC's.
+
+**In a script**, for a test or a demo, `ovos-ask` says a sentence and checks what came of it, and `ovos-wait-for` waits for a message instead of a guessed `sleep`:
+
+```sh
+ovos-status --wait 60
+ovos-ask "what time is it" --skill date-time --expect "o'clock"
+ovos-wait-for ovos.audio.output.ended -- ovos-speak "That was the time."
+```
+
+They end with 0 when it went as it should and 1 when not, so `&&` and `if` work, and `ovos-say-to` ends with 1 when nothing understood the sentence. Typed by hand they have short names too: `say-to` `ask` `wait-for` `speak` `listen` `stop` `status`. Use the `ovos-` names in a script you share: they are the names of OpenVoiceOS' own tools, and the new ones are [proposed there](https://github.com/OpenVoiceOS/ovos-bus-client/pull/508) with the same options.
 
 **A skill from GitHub, changed and running, without leaving the terminal:**
 

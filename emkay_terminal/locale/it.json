@@ -565,5 +565,22 @@
   "explain.more": "explain {word} – per uno di essi",
   "explain.message": "messaggio",
   "explain.component": "componente",
-  "explain.setting": "impostazione"
+  "explain.setting": "impostazione",
+  "cmd.ovos-ask": "chiedere qualcosa all'assistente e controllare la risposta",
+  "about.ovos-ask": "Dà una frase all'assistente e aspetta la risposta, come ovos-say-to, ma può anche controllarla: lo skill giusto, le parole giuste. Uno script può poi continuare o fermarsi (&& e if). Quando uno skill chiede qualcosa a sua volta, il prossimo ovos-ask è la tua risposta.",
+  "more.ovos-ask": "--skill TEXT       lo skill che risponde deve avere questo nel nome\n--expect TEXT      una risposta deve contenere questo\n--timeout SECONDS  quanto aspettare (30)",
+  "cmd.ovos-wait-for": "aspettare un messaggio sul bus",
+  "about.ovos-wait-for": "Aspetta che arrivi un messaggio sul bus e lo mostra. Utile negli script, invece di indovinare quanto aspettare. Metti ciò che avvia tutto dopo --: parte quando il terminale è già in ascolto, così una risposta veloce non va persa.",
+  "more.ovos-wait-for": "--match TEXT       solo un messaggio che contiene questo\n--timeout SECONDS  quanto aspettare (30)\n-- command         esegui questo quando è in ascolto",
+  "cmd.ovos-stop": "fermare ciò che è in corso",
+  "about.ovos-stop": "Ferma ciò che l'assistente sta facendo – parlare, riprodurre, un gioco – come se avessi detto stop.",
+  "cmd.ovos-status": "le parti dell'assistente sono pronte?",
+  "about.ovos-status": "Chiede alle parti dell'assistente se sono pronte: skills, audio (può parlare) e voice (può ascoltare). Buona come prima riga di uno script, con --wait.",
+  "more.ovos-status": "--wait SECONDS  chiedi di nuovo finché sono pronte, al massimo per questo tempo\nskills audio    chiedi solo a queste",
+  "ask.late": "Sono passati {seconds} secondi.",
+  "ask.wrong_skill": "Doveva essere {want}, ma era {who}.",
+  "ask.no_words": "Nessuna risposta con “{want}”.",
+  "status.ready": "pronto",
+  "status.not_ready": "non pronto",
+  "status.no_answer": "nessuna risposta"
 }

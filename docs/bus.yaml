@@ -5,8 +5,16 @@ about: The terminal hears every message, to show and filter them; what it sends 
 emits:
   configuration.updated:
     when: a command changed the configuration
+  mycroft.audio.is_ready:
+    when: a command asks if it can speak
   mycroft.mic.listen:
     when: a command makes Emkay listen for a question
+  mycroft.skills.is_ready:
+    when: a command asks if the skills are ready
+  mycroft.stop:
+    when: a command stops what is going on
+  mycroft.voice.is_ready:
+    when: a command asks if it can listen
   ovos.emkay_terminal.closed:
     when: 'a terminal over the bus closed: exit, closed by the page, or nobody looked at it any more'
     data: '{sid}'

@@ -565,5 +565,22 @@
   "explain.more": "explain {word} – per a un d'ells",
   "explain.message": "missatge",
   "explain.component": "component",
-  "explain.setting": "paràmetre"
+  "explain.setting": "paràmetre",
+  "cmd.ovos-ask": "preguntar alguna cosa a l'assistent i comprovar la resposta",
+  "about.ovos-ask": "Dona una frase a l'assistent i espera la resposta, com ovos-say-to, però també la pot comprovar: l'skill correcte, les paraules correctes. Així un script pot continuar o aturar-se (&& i if). Quan un skill pregunta alguna cosa, el següent ovos-ask és la teva resposta.",
+  "more.ovos-ask": "--skill TEXT       l'skill que respon ha de tenir això al nom\n--expect TEXT      una resposta ha de contenir això\n--timeout SECONDS  quant de temps esperar (30)",
+  "cmd.ovos-wait-for": "esperar un missatge al bus",
+  "about.ovos-wait-for": "Espera que arribi un missatge al bus i el mostra. Útil en scripts, en lloc d'endevinar quant de temps cal esperar. Posa el que ho inicia tot després de --: s'executa quan el terminal ja escolta, així no es perd una resposta ràpida.",
+  "more.ovos-wait-for": "--match TEXT       només un missatge que contingui això\n--timeout SECONDS  quant de temps esperar (30)\n-- command         executa això quan ja escolta",
+  "cmd.ovos-stop": "aturar el que està en marxa",
+  "about.ovos-stop": "Atura el que fa l'assistent – parlar, reproduir, un joc – com si haguessis dit atura't.",
+  "cmd.ovos-status": "estan a punt les parts de l'assistent?",
+  "about.ovos-status": "Pregunta a les parts de l'assistent si estan a punt: skills, audio (pot parlar) i voice (pot escoltar). Bona com a primera línia d'un script, amb --wait.",
+  "more.ovos-status": "--wait SECONDS  torna a preguntar fins que estiguin a punt, com a màxim aquest temps\nskills audio    pregunta només a aquestes",
+  "ask.late": "Han passat {seconds} segons.",
+  "ask.wrong_skill": "Havia de ser {want}, però ha estat {who}.",
+  "ask.no_words": "Cap resposta amb “{want}”.",
+  "status.ready": "a punt",
+  "status.not_ready": "no està a punt",
+  "status.no_answer": "sense resposta"
 }

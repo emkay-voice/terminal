@@ -565,5 +565,22 @@
   "explain.more": "explain {word} – horietako baterako",
   "explain.message": "mezua",
   "explain.component": "osagaia",
-  "explain.setting": "ezarpena"
+  "explain.setting": "ezarpena",
+  "cmd.ovos-ask": "laguntzaileari zerbait galdetu eta erantzuna egiaztatu",
+  "about.ovos-ask": "Esaldi bat ematen dio laguntzaileari eta erantzunaren zain geratzen da, ovos-say-to bezala, baina egiaztatu ere egin dezake: skill egokia, hitz egokiak. Script batek aurrera egin edo gelditu daiteke gero (&& eta if). Skill batek zerbait galdetzen duenean, hurrengo ovos-ask zure erantzuna da.",
+  "more.ovos-ask": "--skill TEXT       erantzuten duen skillak hau izan behar du izenean\n--expect TEXT      erantzun batek hau eduki behar du\n--timeout SECONDS  zenbat itxaron (30)",
+  "cmd.ovos-wait-for": "busean mezu baten zain egon",
+  "about.ovos-wait-for": "Busean mezu bat iritsi arte itxaroten du, eta erakutsi egiten du. Erabilgarria scriptetan, zenbat itxaron asmatzen ibili beharrean. Jarri dena abiarazten duena --ren ondoren: terminala entzuten ari denean exekutatzen da, erantzun azkar bat gal ez dadin.",
+  "more.ovos-wait-for": "--match TEXT       hau duen mezu bat bakarrik\n--timeout SECONDS  zenbat itxaron (30)\n-- command         exekutatu hau entzuten ari denean",
+  "cmd.ovos-stop": "martxan dagoena gelditu",
+  "about.ovos-stop": "Laguntzailea egiten ari dena gelditzen du – hitz egitea, erreproduzitzea, joko bat – gelditu esan bazenu bezala.",
+  "cmd.ovos-status": "prest daude laguntzailearen atalak?",
+  "about.ovos-status": "Laguntzailearen atalei prest dauden galdetzen die: skills, audio (hitz egin dezake) eta voice (entzun dezake). Ona script baten lehen lerro gisa, --wait erabiliz.",
+  "more.ovos-status": "--wait SECONDS  galdetu berriro prest egon arte, gehienez denbora honetan\nskills audio    galdetu hauei bakarrik",
+  "ask.late": "{seconds} segundo igaro dira.",
+  "ask.wrong_skill": "{want} izan behar zuen, baina {who} izan da.",
+  "ask.no_words": "Ez dago “{want}” duen erantzunik.",
+  "status.ready": "prest",
+  "status.not_ready": "ez dago prest",
+  "status.no_answer": "erantzunik ez"
 }

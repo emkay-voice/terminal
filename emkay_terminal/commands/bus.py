@@ -62,7 +62,8 @@ def _json_line(ctx, m, data_only):
     return f"{m['type']} {text}" if data_only else text
 
 
-@command("bus", group="bus", usage="bus watch | listen [-d] [-e] [type …] | emit <type> ['{json}']")
+@command("bus", group="bus", usage="bus watch | listen [-d] [-e] [type …] | emit <type> ['{json}']",
+         aliases=("ovos-bus",))
 def bus(ctx, args):
     if not args:
         args = ["watch"]

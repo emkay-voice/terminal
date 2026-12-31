@@ -1,12 +1,16 @@
 """OpenVoiceOS' own tools, as on raspOVOS (terminal#3).
 
 ovos-say-to, ovos-speak, ovos-listen, ovos-config, ologs/ovos-logs,
-ls-skills, ovos-commands, docs-*. Where OVOS' tool would open a websocket to
+ls-skills, ovos-commands, docs-*. For scripts: ovos-ask, ovos-wait-for,
+ovos-stop, ovos-status – the same names, options and exit codes as proposed
+for ovos-bus-client (its #508), so a script runs on any OVOS. Where OVOS' tool would open a websocket to
 the bus, these use the bus the Host gives them – in Emkay the one in the
 worker, on a real OVOS the usual one.
 """
 import json
 import os
+import re
+import time
 
 from .. import check, style
 from . import Stream, UsageError, command, one_name, options, skill_ids
@@ -26,10 +30,12 @@ def _bus(ctx):
 
 
 class _Watch(Stream):
-    """Listen on the bus until done() or `seconds` have passed; on(msg, emit) gets each message."""
+    """Listen on the bus until done() or `seconds` have passed; on(msg, emit) gets each message.
+    late(emit) gives the exit status when the time was up."""
 
-    def __init__(self, ctx, bus, on, seconds=None, start=None):
+    def __init__(self, ctx, bus, on, seconds=None, start=None, late=None):
         self.ctx, self.bus, self.on, self.seconds, self.first = ctx, bus, on, seconds, start
+        self.late = late
         self._stops = []
         self.finished = False
 
@@ -37,15 +43,21 @@ class _Watch(Stream):
         self.emit = emit
         self._stops.append(self.bus.listen(one_name(lambda m: None if self.finished else self.on(m, emit, self))))
         if self.seconds:
-            self._stops.append(self.ctx.host.every(self.seconds, lambda: self.done()))
+            self._stops.append(self.ctx.host.every(self.seconds, self._time_is_up))
         if self.first:
             self.first()
 
-    def done(self, status=0):
+    def _time_is_up(self):
+        if not self.finished:
+            self.done(self.late(self.emit) if self.late else 0)
+
+    def done(self, status=0, text=""):
         if self.finished:
             return
         self.finished = True
         self.stop()
+        if text:
+            self.emit(text)
         self.ctx.session.stream_done(status)
 
     def stop(self):
@@ -57,15 +69,28 @@ class _Watch(Stream):
         self._stops = []
 
 
-@command("ovos-say-to", group="ovos", usage='ovos-say-to "sentence"')
-def say_to(ctx, args):
+class _Answer:
+    """What came of a sentence."""
+
+    def __init__(self):
+        self.said, self.who, self.understood, self.late = [], None, True, False
+
+
+def _say(ctx, args, seconds, verdict, sure=lambda answer: bool(answer.said or answer.who)):
+    """Say a sentence and show what comes of it. verdict(answer, emit) gives the exit status.
+
+    On a real machine the bus' messages are handled in threads, so the last of them can
+    be a moment behind the one that ends it: unless sure(answer), it waits that moment."""
     if not args:
         raise UsageError("sentence")
     bus = _bus(ctx)
     if not bus:
         return 1
-    sentence = " ".join(args)
     lang = ctx.host.lang
+    if len(args) == 2 and " " in args[0] and re.fullmatch(r"[a-z]{2,3}-[A-Za-z]{2,4}", args[1]):
+        args, lang = args[:1], args[1]          # as OVOS' own: ovos-say-to "que horas são" pt-pt
+    sentence = " ".join(args)
+    answer = _Answer()
     a, d, o = (style.ACCENT, style.DIM, style.OFF) if ctx.tty else ("", "", "")
     # a skill may have asked something (a joke's "who's there?"): then this sentence is the answer, and what
     # comes of it is said by the skill that asked, until its handler (`answering`) is done
@@ -73,11 +98,18 @@ def say_to(ctx, args):
     ctx.session.asked = None
     handler = answering
 
+    def end(emit, w):
+        if not w.finished:
+            w.done(verdict(answer, emit))
+
     def on(m, emit, w):
         nonlocal handler
         kind = m["type"]
+        if kind in ("speak", "ovos.intent.matched"):
+            answer.who = m["data"].get("skill_id") or m["context"].get("skill_id") or answer.who
         if kind == "speak":                     # or ovos.utterance.speak (one_name)
-            emit(f"{a}»{o} {m['data'].get('utterance', '')}\n")
+            answer.said.append(m["data"].get("utterance", ""))
+            emit(f"{a}»{o} {answer.said[-1]}\n")
         elif kind.endswith(".intent_handler.start") or kind == "mycroft.skill.handler.start":
             name = m["data"].get("name") or kind.rsplit(".", 2)[0]
             handler = handler or name
@@ -85,23 +117,206 @@ def say_to(ctx, args):
         elif kind.endswith(".get_response.waiting"):    # it asks, and waits: the prompt is yours, to answer
             emit(f"{d}{ctx.t('waits')}{o}\n")
             ctx.session.asked = handler or "?"
-            w.done(0)
+            end(emit, w)
         elif answering and kind.endswith("handler.complete") and m["data"].get("name") in (answering, None):
-            w.done(0)
+            end(emit, w)
         elif answering and kind == "ovos.utterance.handled":
             # taken: the skill goes on with it – or it had given up waiting, and this was a sentence of its own
-            w._stops.append(ctx.host.every(10, lambda: w.done(0)))
-        elif kind in ("ovos.utterance.handled", "complete_intent_failure"):
-            if kind == "complete_intent_failure":
-                emit(f"{d}{ctx.t('not_understood')}{o}\n")
-            w.done(0)
+            w._stops.append(ctx.host.every(10, lambda: end(emit, w)))
+        elif kind == "complete_intent_failure":
+            answer.understood = False
+            emit(f"{d}{ctx.t('not_understood')}{o}\n")
+            end(emit, w)
+        elif kind == "ovos.utterance.handled":
+            if sure(answer):
+                end(emit, w)
+            else:
+                w._stops.append(ctx.host.every(0.3, lambda: end(emit, w)))
 
     first = lambda: bus.send("recognizer_loop:utterance", {"utterances": [sentence], "lang": lang},
                              {"source": "terminal", "destination": ["skills"]})
-    return _Watch(ctx, bus, on, seconds=60, start=first)
+
+    def late(emit):
+        answer.late = True
+        return verdict(answer, emit)
+    return _Watch(ctx, bus, on, seconds=seconds, start=first, late=late)
 
 
-@command("ovos-speak", group="ovos", usage='ovos-speak "text"')
+@command("ovos-say-to", group="ovos", usage='ovos-say-to "sentence" [lang]', aliases=("say-to",))
+def say_to(ctx, args):
+    return _say(ctx, args, 60, lambda answer, emit: 0 if answer.understood else 1)
+
+
+def _seconds(opts, default=30):
+    try:
+        return float(opts.get("t", default))
+    except ValueError:
+        raise UsageError(f"--timeout {opts['t']}")
+
+
+@command("ovos-ask", group="ovos", aliases=("ask",),
+         usage='ovos-ask "sentence" [lang] [--skill TEXT] [--expect TEXT] [--timeout SECONDS]')
+def ask(ctx, args):
+    opts, args = options(args, values="set", long={"skill": "s", "expect": "e", "timeout": "t"})
+    seconds = _seconds(opts)
+    skill, expect = opts.get("s", ""), opts.get("e", "")
+
+    def right_skill(answer):
+        return skill.casefold() in (answer.who or "").casefold()
+
+    def right_words(answer):
+        return not expect or any(expect.casefold() in said.casefold() for said in answer.said)
+
+    def verdict(answer, emit):
+        wrong = []
+        if answer.late:
+            wrong.append(ctx.t("ask.late", seconds=f"{seconds:g}"))
+        if not right_skill(answer):
+            wrong.append(ctx.t("ask.wrong_skill", want=skill, who=answer.who or "–"))
+        if not right_words(answer):
+            wrong.append(ctx.t("ask.no_words", want=expect))
+        for line in wrong:
+            ctx.err(style.bad(line) if ctx.session.colour else f"✗ {line}")
+        return 1 if wrong or not answer.understood else 0
+
+    return _say(ctx, args, seconds, verdict,
+                sure=lambda answer: (answer.said or answer.who) and right_skill(answer) and right_words(answer))
+
+
+class _Inside:
+    """The session as a command inside another one sees it: when it is done, `done` is told
+    and the outer one goes on."""
+
+    def __init__(self, session, done):
+        self.__dict__.update(_session=session, _done=done)
+
+    def __getattr__(self, name):
+        return getattr(self._session, name)
+
+    def __setattr__(self, name, value):
+        setattr(self._session, name, value)
+
+    def stream_done(self, status=0):
+        self._done()
+
+
+@command("ovos-wait-for", group="ovos", aliases=("wait-for",),
+         usage="ovos-wait-for <type> [--match TEXT] [--timeout SECONDS] [-- command …]")
+def wait_for(ctx, args):
+    from ovos_bus_names import legacy
+    line = []
+    if "--" in args:
+        at = args.index("--")
+        args, line = args[:at], args[at + 1:]
+    opts, args = options(args, values="mt", long={"match": "m", "timeout": "t"})
+    if len(args) != 1:
+        raise UsageError("type")
+    if line and (line[0] in ("sh", "bash", "source", ".") or "/" in line[0] or line[0] in ctx.session.functions):
+        raise UsageError(line[0])       # their lines run when this one is done: it would wait for itself
+    seconds = _seconds(opts)
+    bus = _bus(ctx)
+    if not bus:
+        return 1
+    want, match = legacy(args[0]), opts.get("m", "").casefold()
+
+    found, busy = [], False
+
+    def on(m, emit, w):
+        if not found and legacy(m["type"]) == want \
+                and match in json.dumps(m["data"], ensure_ascii=False).casefold():
+            found.append(json.dumps(m, ensure_ascii=False) + "\n")
+            if not busy:
+                w.done(0, found[0])
+
+    def late(emit):
+        if found:                       # it came, but the command goes on and on
+            emit(found[0])
+            return 0
+        ctx.err(ctx.t("ask.late", seconds=f"{seconds:g}"))
+        return 1
+
+    watch = _Watch(ctx, bus, on, seconds=seconds, late=late)
+
+    def command_done():
+        nonlocal busy
+        busy = False
+        if found:
+            watch.done(0, found[0])
+
+    def start():
+        # what the command writes is not the message: it goes to the screen, never down the pipe
+        nonlocal busy
+        busy = True
+        inside = type(ctx)(_Inside(ctx.session, command_done))
+        result = ctx.session._call(inside, line)
+        if inside.text():
+            ctx.session.screen(inside.text())
+        if isinstance(result, Stream):
+            watch._stops.append(result.stop)
+            result.start(ctx.session.screen)
+        else:
+            command_done()
+    if line:
+        watch.first = start
+    return watch
+
+
+@command("ovos-stop", group="ovos", aliases=("stop",))
+def stop(ctx, args):
+    if args:
+        raise UsageError(args[0])
+    bus = _bus(ctx)
+    if not bus:
+        return 1
+    bus.send("mycroft.stop")
+    return 0
+
+
+@command("ovos-status", group="ovos", usage="ovos-status [service …] [--wait SECONDS]", aliases=("status",))
+def status(ctx, args):
+    opts, services = options(args, values="t", long={"wait": "t"})
+    seconds = _seconds(opts, 0)
+    services = services or ["skills", "audio", "voice"]
+    bus = _bus(ctx)
+    if not bus:
+        return 1
+    states = dict.fromkeys(services, "status.no_answer")
+    began = time.monotonic()
+
+    def query():
+        for s in services:
+            if states[s] != "status.ready":
+                bus.send(f"mycroft.{s}.is_ready")
+
+    def all_ready():
+        return set(states.values()) == {"status.ready"}
+
+    def show():
+        rows = [(states[s] == "status.ready", f"{s}: {ctx.t(states[s])}") for s in services]
+        watch.done(0 if all_ready() else 1,
+                   "".join((style.ok if ok else style.bad)(text) if ctx.tty else text + "\n" for ok, text in rows))
+
+    def on(m, emit, w):
+        for s in services:
+            if m["type"] == f"mycroft.{s}.is_ready.response":
+                states[s] = "status.ready" if m["data"].get("status") else "status.not_ready"
+        if all_ready():
+            show()
+
+    def again():        # each second: who hasn't answered, or wasn't ready
+        if watch.finished:
+            return
+        if time.monotonic() - began >= seconds:
+            show()
+        else:
+            query()
+
+    watch = _Watch(ctx, bus, on, start=query)
+    watch._stops.append(ctx.host.every(1, again))
+    return watch
+
+
+@command("ovos-speak", group="ovos", usage='ovos-speak "text"', aliases=("speak",))
 def speak(ctx, args):
     if not args:
         raise UsageError("text")
@@ -112,7 +327,7 @@ def speak(ctx, args):
     return 0
 
 
-@command("ovos-listen", group="ovos")
+@command("ovos-listen", group="ovos", aliases=("listen",))
 def listen(ctx, args):
     bus = _bus(ctx)
     if not bus:

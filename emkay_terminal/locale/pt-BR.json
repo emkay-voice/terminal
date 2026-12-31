@@ -565,5 +565,22 @@
   "explain.more": "explain {word} – para um deles",
   "explain.message": "mensagem",
   "explain.component": "componente",
-  "explain.setting": "configuração"
+  "explain.setting": "configuração",
+  "cmd.ovos-ask": "perguntar algo ao assistente e verificar a resposta",
+  "about.ovos-ask": "Dá uma frase ao assistente e espera a resposta, como ovos-say-to, mas também pode verificá-la: o skill certo, as palavras certas. Um script pode então continuar ou parar (&& e if). Quando um skill pergunta algo de volta, o próximo ovos-ask é a sua resposta.",
+  "more.ovos-ask": "--skill TEXT       o skill que responde deve ter isto no nome\n--expect TEXT      uma resposta deve conter isto\n--timeout SECONDS  quanto tempo esperar (30)",
+  "cmd.ovos-wait-for": "esperar uma mensagem no bus",
+  "about.ovos-wait-for": "Espera até chegar uma mensagem no bus e a mostra. Útil em scripts, em vez de adivinhar quanto tempo esperar. Coloque o que inicia tudo depois de --: roda quando o terminal já está ouvindo, para não perder uma resposta rápida.",
+  "more.ovos-wait-for": "--match TEXT       só uma mensagem que contenha isto\n--timeout SECONDS  quanto tempo esperar (30)\n-- command         rodar isto quando já está ouvindo",
+  "cmd.ovos-stop": "parar o que está em andamento",
+  "about.ovos-stop": "Para o que o assistente está fazendo – falar, reproduzir, um jogo – como se você tivesse dito pare.",
+  "cmd.ovos-status": "as partes do assistente estão prontas?",
+  "about.ovos-status": "Pergunta às partes do assistente se estão prontas: skills, audio (pode falar) e voice (pode ouvir). Boa como primeira linha de um script, com --wait.",
+  "more.ovos-status": "--wait SECONDS  perguntar de novo até estarem prontas, no máximo este tempo\nskills audio    perguntar só a estas",
+  "ask.late": "Passaram {seconds} segundos.",
+  "ask.wrong_skill": "Deveria ter sido {want}, mas foi {who}.",
+  "ask.no_words": "Nenhuma resposta com “{want}”.",
+  "status.ready": "pronto",
+  "status.not_ready": "não está pronto",
+  "status.no_answer": "sem resposta"
 }

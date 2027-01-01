@@ -326,11 +326,11 @@ class Host:
                 rows.append({"name": parts[0].removesuffix(".service"), "active": parts[2] == "active", "since": None})
         return rows
 
-    def pip(self, sub: str, packages: list, say=None) -> dict:
+    def pip(self, sub: str, packages: list, say=None, pre: bool = False) -> dict:
         """pip install/uninstall: {"ok", "error", "detail"} (Emkay's Host answers with a coroutine).
         say(line) gets pip's own lines as they come (terminal#67)."""
         import subprocess
-        cmd = [sys.executable, "-m", "pip", sub] + (["-y"] if sub == "uninstall" else []) + list(packages)
+        cmd = [sys.executable, "-m", "pip", sub] + (["-y"] if sub == "uninstall" else []) + (["--pre"] if pre and sub == "install" else []) + list(packages)
         lines = []
         try:
             p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)

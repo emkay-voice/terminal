@@ -234,6 +234,18 @@ def test_pip_shows_its_own_lines(term):
     assert out.index("Collecting") < out.index("Successfully installed hello-1.0")
 
 
+def test_pip_takes_pre(term):
+    """`pip install --pre` is what OpenVoiceOS' instructions say."""
+    asked = []
+    term.host.pip = lambda sub, packages: asked.append(packages) or {"ok": True, "output": ""}
+    term.run('pip install --pre "phoonnx[espeak]"')
+    assert asked == [["phoonnx[espeak]"]]
+    term.host.pip = lambda sub, packages, pre=False: asked.append(pre) or {"ok": True, "output": ""}
+    term.run("pip install --pre phoonnx")
+    term.run("pip install phoonnx")
+    assert asked[1:] == [True, False]
+
+
 def test_pip_from_an_older_host_shows_its_output(term):
     term.host.pip = lambda sub, packages: {"ok": True, "output": "Requirement already satisfied: hello==1.0"}
     assert "Requirement already satisfied: hello==1.0" in term.run("pip install hello")

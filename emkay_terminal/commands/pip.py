@@ -39,6 +39,9 @@ def pip(ctx, args):
         return 0
     if sub not in ("install", "uninstall"):
         raise UsageError(sub)
+    # --pre, as OpenVoiceOS' own instructions say; Emkay's Host has no pre=, it takes the alphas anyway
+    pre = "--pre" in rest
+    rest = [a for a in rest if a != "--pre"]
     _, packages = options(rest, flags="Uqy", long={"upgrade": "U", "yes": "y", "quiet": "q"})
     if not packages:
         raise UsageError("package")
@@ -73,7 +76,10 @@ def pip(ctx, args):
             return 0
         emit(ctx.t("pip.failed", why=(result.get("error") or "") + (" – " + result["detail"] if result.get("detail") else "")) + "\n")
         return 1
-    work = fn(sub, packages, say=say) if _takes_say(fn) else fn(sub, packages)
+    more = {"say": say} if _takes(fn, "say") else {}
+    if pre and _takes(fn, "pre"):
+        more["pre"] = True
+    work = fn(sub, packages, **more)
     later = Later(ctx, work, done)
     start = later.start
 
@@ -84,14 +90,14 @@ def pip(ctx, args):
     return later
 
 
-def _takes_say(fn):
-    """A Host from before terminal#67 has no say= for pip's lines."""
+def _takes(fn, name):
+    """Not every Host has say= for pip's lines (terminal#67), or pre=."""
     import inspect
     try:
         params = inspect.signature(fn).parameters
     except (TypeError, ValueError):
         return False
-    return "say" in params or any(p.kind is p.VAR_KEYWORD for p in params.values())
+    return name in params
 
 
 def _programs_forget():
